@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SES-01 Manajemen Konflik — ISP Nasional</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0f2b5b;
+      --navy-light: #1e4280;
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --teal-bg: #f0fdfa;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --amber-border: #fcd34d;
+      --red: #b91c1c;
+      --red-bg: #fef2f2;
+      --bg: #f3f6fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #dce3ee;
+      --radius: 14px;
+      --shadow: 0 4px 18px rgba(15, 43, 91, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      padding-bottom: 48px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, var(--navy) 0%, #193e7a 65%, #125673 100%);
+      color: #fff;
+      padding: 28px 20px 64px;
+    }
+
+    .hero-inner {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+
+    .brand-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .logo-pill {
+      background: #ffffff;
+      border-radius: 11px;
+      padding: 6px 12px;
+      display: inline-flex;
+      align-items: center;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.14);
+    }
+
+    .logo-svg {
+      height: 36px;
+      width: auto;
+      display: block;
+    }
+
+    @media (max-width: 600px) {
+      .logo-svg { height: 30px; }
+      .logo-pill { padding: 5px 9px; }
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .badge.status-online {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: rgba(110, 231, 183, 0.45);
+      color: #d1fae5;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      display: inline-block;
+    }
+
+    .hero h1 {
+      font-size: clamp(22px, 4.2vw, 30px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .hero p {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .container {
+      max-width: 820px;
+      margin: -42px auto 0;
+      padding: 0 16px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: #e9eef6;
+      padding: 6px;
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(15, 43, 91, 0.10);
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: #334155;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 11px 10px;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      text-align: center;
+      position: relative;
+    }
+
+    .tab-btn span.tab-sub {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--navy);
+      box-shadow: 0 2px 8px rgba(15, 43, 91, 0.10);
+    }
+
+    .tab-btn.active span.tab-sub {
+      color: var(--teal-dark);
+    }
+
+    .tab-done-pill {
+      display: none;
+      font-size: 10px;
+      font-weight: 700;
+      background: #dcfce7;
+      color: #166534;
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin-top: 2px;
+    }
+
+    .tab-btn.is-done .tab-done-pill {
+      display: inline-block;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+
+    .card-desc {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .info-banner {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: #78350f;
+      border-radius: 11px;
+      padding: 12px 14px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    .info-banner strong { color: #78350f; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .card { padding: 18px 16px; }
+      .tab-btn { font-size: 12px; padding: 10px 6px; }
+      .tab-btn span.tab-sub { display: none; }
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    label.flabel {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+
+    label.flabel .req {
+      color: #dc2626;
+      margin-left: 2px;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="url"],
+    select,
+    textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      background: #fff;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .field-error {
+      border-color: #dc2626 !important;
+      background: #fef2f2 !important;
+    }
+
+    /* Progress bar for posttest */
+    .progress-wrap {
+      position: sticky;
+      top: 10px;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(15, 43, 91, 0.08);
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    .progress-bar {
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--teal), #10b981);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Question card */
+    .q-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 12px;
+      transition: border-color 0.2s ease;
+    }
+
+    .q-card.unanswered-highlight {
+      border-color: #dc2626;
+      background: #fffafa;
+    }
+
+    .q-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .q-num {
+      background: var(--navy);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .q-topic {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .q-case {
+      background: #f8fafc;
+      border-left: 3px solid var(--navy-light);
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 0;
+      font-size: 13.5px;
+      color: #334155;
+      margin-bottom: 10px;
+    }
+
+    .q-text {
+      font-size: 14px;
+      font-weight: 600;
+      color: #0f172a;
+      margin-bottom: 12px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .opt-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      font-size: 13.5px;
+    }
+
+    .opt-label:hover {
+      border-color: var(--teal);
+      background: #f8fffe;
+    }
+
+    .opt-label input[type="radio"] {
+      margin-top: 3px;
+      accent-color: var(--teal);
+      flex-shrink: 0;
+    }
+
+    .opt-label.selected {
+      border-color: var(--teal);
+      background: var(--teal-bg);
+      box-shadow: 0 0 0 1px var(--teal);
+    }
+
+    .opt-key {
+      font-weight: 700;
+      color: var(--navy);
+      min-width: 18px;
+    }
+
+    /* Rating buttons */
+    .rating-row {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #fafcff;
+    }
+
+    .rating-row.unanswered-highlight {
+      border-color: #dc2626;
+      background: #fffafa;
+    }
+
+    .rating-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .rating-pills {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .rate-btn {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      border-radius: 10px;
+      padding: 10px 4px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .rate-btn span {
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .rate-btn:hover {
+      border-color: var(--teal);
+    }
+
+    .rate-btn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
+    }
+
+    .rate-btn.active span {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    /* Study case block */
+    .case-slot {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: #fafcff;
+    }
+
+    .case-slot-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .case-slot-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--teal-dark);
+      background: var(--teal-bg);
+      border: 1px solid #99f6e4;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .case-preview {
+      display: none;
+      margin-top: 10px;
+      margin-bottom: 12px;
+      padding: 12px 14px;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--teal);
+      border-radius: 0 10px 10px 0;
+      font-size: 13.5px;
+    }
+
+    .case-preview.show { display: block; }
+    .case-preview p.cp-q {
+      margin-top: 8px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .char-count {
+      text-align: right;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .rubric-box {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .rubric-box { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .rubric-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .rubric-item strong {
+      display: block;
+      font-size: 18px;
+      color: var(--navy);
+    }
+
+    .rubric-item span {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      border: none;
+      border-radius: 11px;
+      padding: 13px 20px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      color: #fff;
+      flex: 1 1 240px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--navy-light);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+      flex: 0 1 auto;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #cbd5e1;
+    }
+
+    .btn-small {
+      font-size: 12.5px;
+      padding: 8px 13px;
+      border-radius: 9px;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      color: var(--navy);
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-small:hover {
+      border-color: var(--teal);
+      background: var(--teal-bg);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Alerts / Success */
+    .alert {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 500;
+      margin-top: 14px;
+    }
+
+    .alert.show { display: block; }
+    .alert.error {
+      background: var(--red-bg);
+      border: 1px solid #fca5a5;
+      color: var(--red);
+    }
+
+    .success-box {
+      display: none;
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      border-radius: var(--radius);
+      padding: 26px 22px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .success-box.show { display: block; }
+
+    .success-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #10b981;
+      color: #fff;
+      font-size: 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .success-box h3 {
+      font-size: 18px;
+      color: #065f46;
+      margin-bottom: 6px;
+    }
+
+    .success-box p {
+      font-size: 13.5px;
+      color: #047857;
+      margin-bottom: 14px;
+    }
+
+    footer {
+      max-width: 820px;
+      margin: 26px auto 0;
+      padding: 0 16px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .identity-chip {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      margin-bottom: 14px;
+    }
+    .identity-chip.show { display: flex; }
+  </style>
+</head>
+<body>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="brand-bar">
+        <div class="logo-pill"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 112" class="logo-svg logo-isp" role="img" aria-label="Logo ISP Investor Saham Pemula">
+  <g transform="translate(8,8)">
+    <!-- Swoosh abu-abu atas -->
+    <path d="M 32 72 C 4 58, 12 16, 62 12 C 92 9, 108 26, 108 42 C 102 26, 82 22, 58 26 C 28 31, 18 54, 32 72 Z" fill="#888A8C"/>
+    <!-- 3 batang grafik biru tua -->
+    <polygon points="39,65 39,52 51,46 51,63" fill="#0B5477"/>
+    <polygon points="54,62 54,43 66,37 66,59" fill="#0B5477"/>
+    <polygon points="69,58 69,34 81,28 81,54" fill="#0B5477"/>
+    <!-- Swoosh panah biru tua bawah -->
+    <path d="M 10 48 C 2 76, 30 92, 68 82 C 80 79, 90 73, 97 67 L 103 74 L 106 46 L 83 56 L 89 61 C 80 68, 69 73, 56 75 C 30 78, 11 66, 10 48 Z" fill="#0B5477"/>
+    <!-- Teks ISP -->
+    <text x="122" y="75" font-family="Inter, Arial, sans-serif" font-size="82" font-weight="800" fill="#0B5477" letter-spacing="-2">ISP</text>
+    <!-- Teks Investor Saham Pemula -->
+    <text x="4" y="99" font-family="Inter, Arial, sans-serif" font-size="22.5" font-weight="500" fill="#1E293B" letter-spacing="-0.2">Investor Saham Pemula</text>
+  </g>
+</svg></div>
+        <div class="logo-pill"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 112" class="logo-svg logo-isca" role="img" aria-label="Logo ISCA ISP Capital Academy">
+  <defs>
+    <linearGradient id="iscaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#062863"/>
+      <stop offset="55%" stop-color="#0044AA"/>
+      <stop offset="100%" stop-color="#006CFF"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(8,10)">
+    <!-- Kotak gradasi biru dengan 3 bar putih -->
+    <rect x="0" y="0" width="94" height="92" fill="url(#iscaGrad)"/>
+    <rect x="14" y="48" width="18" height="44" fill="#FFFFFF"/>
+    <rect x="38" y="34" width="18" height="58" fill="#FFFFFF"/>
+    <rect x="62" y="14" width="18" height="72" fill="#FFFFFF"/>
+    <!-- Teks ISCA -->
+    <text x="108" y="64" font-family="Inter, Arial, sans-serif" font-size="68" font-weight="900" fill="#052659" letter-spacing="1">ISCA</text>
+    <!-- Teks ISP Capital Academy. -->
+    <text x="110" y="88" font-family="Inter, Arial, sans-serif" font-size="20.5" font-weight="500" fill="#052659" letter-spacing="0.1">ISP Capital Academy.</text>
+  </g>
+</svg></div>
+      </div>
+      <div class="badge-row">
+        <span class="badge">SES-01 • ISP Nasional</span>
+        <span class="badge status-online" id="connBadge"><span class="dot"></span> Terhubung ke Rekap HRD</span>
+      </div>
+      <h1>Pelatihan Manajemen Konflik</h1>
+      <p>Sabtu, 19 Desember 2026 • 19.00–21.00 WIB • Online via Zoom</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs" aria-label="Menu Pelatihan">
+      <button type="button" class="tab-btn active" data-tab="posttest" id="tabBtn-posttest">
+        <span>1. Absen &amp; Post-test</span>
+        <span class="tab-sub">10 soal kasus mini</span>
+        <span class="tab-done-pill">Terkirim ✓</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="feedback" id="tabBtn-feedback">
+        <span>2. Feedback</span>
+        <span class="tab-sub">Penilaian sesi (1–5)</span>
+        <span class="tab-done-pill">Terkirim ✓</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="tugas" id="tabBtn-tugas">
+        <span>3. Tugas H+7</span>
+        <span class="tab-sub">Tenggat 26 Des 2026</span>
+        <span class="tab-done-pill">Terkirim ✓</span>
+      </button>
+    </nav>
+
+    <!-- ===================== PANEL 1: ABSEN & POST-TEST ===================== -->
+    <section class="panel active" id="panel-posttest">
+      <div class="success-box" id="success-posttest">
+        <div class="success-icon">✓</div>
+        <h3 id="success-posttest-title">Berhasil Terkirim!</h3>
+        <p id="success-posttest-desc">Absensi dan jawaban Post-test kamu sudah tercatat otomatis di rekap HRD ISP Nasional.</p>
+        <div class="btn-row" style="justify-content:center; margin-top:8px;">
+          <button type="button" class="btn btn-primary" style="flex:0 1 auto;" onclick="switchTab('feedback')">Lanjut ke Feedback →</button>
+          <button type="button" class="btn btn-secondary" onclick="resetSection('posttest')">Isi Ulang</button>
+        </div>
+      </div>
+
+      <form id="form-posttest" novalidate>
+        <div class="card">
+          <div class="card-title">Data Diri &amp; Kehadiran</div>
+          <div class="card-desc">Isi satu kali saja. Nama dan kontak akan otomatis terbawa ke menu Feedback dan Tugas H+7.</div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label class="flabel" for="p_nama">Nama Lengkap <span class="req">*</span></label>
+              <input type="text" id="p_nama" placeholder="Contoh: Nadia Rahma" required>
+            </div>
+            <div class="field">
+              <label class="flabel" for="p_regional">Regional / Departemen <span class="req">*</span></label>
+              <input type="text" id="p_regional" placeholder="Contoh: Bandung / Media" required>
+            </div>
+            <div class="field">
+              <label class="flabel" for="p_wa">Nomor WhatsApp <span class="req">*</span></label>
+              <input type="tel" id="p_wa" placeholder="Contoh: 081234567890" required>
+            </div>
+            <div class="field">
+              <label class="flabel" for="p_email">Email <span class="req">*</span></label>
+              <input type="email" id="p_email" placeholder="Contoh: nama@gmail.com" required>
+            </div>
+            <div class="field">
+              <label class="flabel" for="p_status">Status Kehadiran <span class="req">*</span></label>
+              <select id="p_status" required>
+                <option value="Hadir Penuh">Hadir Penuh</option>
+                <option value="Hadir Sebagian">Hadir Sebagian</option>
+                <option value="Izin">Izin</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="flabel" for="p_keaktifan">Keaktifan di Sesi <span class="req">*</span></label>
+              <select id="p_keaktifan" required>
+                <option value="Aktif">Aktif (ikut diskusi / chat)</option>
+                <option value="Sangat Aktif">Sangat Aktif (tanya / bicara di Zoom)</option>
+                <option value="Cukup">Cukup (menyimak penuh)</option>
+                <option value="Pasif">Pasif</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:14px;">
+            <label class="flabel" for="p_ket">Catatan Tambahan (Opsional)</label>
+            <input type="text" id="p_ket" placeholder="Misal: sempat terkendala sinyal 10 menit / izin keluar lebih awal">
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-top">
+            <span>Post-test • 10 Soal Studi Kasus Mini (KKM 75)</span>
+            <span id="posttestProgressText">Terjawab: 0 / 10</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="posttestProgressFill"></div></div>
+        </div>
+
+        <div id="questionsContainer">
+          <div class="card" style="text-align:center; color:#64748b;">Memuat 10 soal Post-test...</div>
+        </div>
+
+        <div class="alert error" id="alert-posttest"></div>
+
+        <div class="card" style="padding:18px 20px;">
+          <div class="btn-row" style="margin-top:0;">
+            <button type="submit" class="btn btn-primary" id="btnSubmitBoth">Kirim Absen &amp; Post-test</button>
+            <button type="button" class="btn btn-secondary" id="btnSubmitPresensiOnly">Kirim Absen Saja</button>
+          </div>
+          <p class="hint" style="margin-top:10px; text-align:center;">Jika baru mulai sesi dan belum selesai mengerjakan soal, kamu bisa klik <strong>Kirim Absen Saja</strong> dulu lalu kembali lagi nanti.</p>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===================== PANEL 2: FEEDBACK ===================== -->
+    <section class="panel" id="panel-feedback">
+      <div class="success-box" id="success-feedback">
+        <div class="success-icon">✓</div>
+        <h3>Terima Kasih atas Masukannya!</h3>
+        <p>Penilaian dan saran kamu sudah tersimpan otomatis di rekap HRD ISP Nasional.</p>
+        <div class="btn-row" style="justify-content:center; margin-top:8px;">
+          <button type="button" class="btn btn-primary" style="flex:0 1 auto;" onclick="switchTab('tugas')">Lihat Tugas H+7 →</button>
+          <button type="button" class="btn btn-secondary" onclick="resetSection('feedback')">Isi Lagi</button>
+        </div>
+      </div>
+
+      <form id="form-feedback" novalidate>
+        <div class="card">
+          <div class="card-title">Feedback &amp; Kepuasan Peserta</div>
+          <div class="card-desc">Beri nilai 1 (Kurang) sampai 5 (Sangat Baik). Nama boleh dikosongkan jika ingin anonim.</div>
+
+          <div class="identity-chip" id="fbIdentityChip">
+            <span id="fbIdentityText"></span>
+            <button type="button" class="btn-small" onclick="clearFeedbackName()">Kosongkan (Anonim)</button>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:16px;">
+            <div class="field">
+              <label class="flabel" for="f_nama">Nama Lengkap (Opsional)</label>
+              <input type="text" id="f_nama" placeholder="Kosongkan jika ingin anonim">
+            </div>
+            <div class="field">
+              <label class="flabel" for="f_regional">Regional / Departemen (Opsional)</label>
+              <input type="text" id="f_regional" placeholder="Contoh: Semarang / HRD">
+            </div>
+          </div>
+
+          <div class="rating-row" data-rating-key="rating_materi">
+            <div class="rating-title">1. Kualitas &amp; kejelasan materi pelatihan <span class="req" style="color:#dc2626">*</span></div>
+            <div class="rating-pills"></div>
+          </div>
+
+          <div class="rating-row" data-rating-key="rating_pemateri">
+            <div class="rating-title">2. Cara penyampaian pemateri <span class="req" style="color:#dc2626">*</span></div>
+            <div class="rating-pills"></div>
+          </div>
+
+          <div class="rating-row" data-rating-key="rating_teknis">
+            <div class="rating-title">3. Kelancaran teknis Zoom &amp; pelaksanaan <span class="req" style="color:#dc2626">*</span></div>
+            <div class="rating-pills"></div>
+          </div>
+
+          <div class="rating-row" data-rating-key="rating_relevansi">
+            <div class="rating-title">4. Relevansi studi kasus dengan kondisi tim ISP <span class="req" style="color:#dc2626">*</span></div>
+            <div class="rating-pills"></div>
+          </div>
+
+          <div class="field" style="margin-top:16px;">
+            <label class="flabel" for="f_manfaat">Hal yang paling bermanfaat dari sesi ini <span class="req">*</span></label>
+            <textarea id="f_manfaat" placeholder="Ceritakan singkat insight atau bagian yang paling membantu kamu..."></textarea>
+          </div>
+
+          <div class="field">
+            <label class="flabel" for="f_saran">Saran perbaikan untuk pelatihan berikutnya</label>
+            <textarea id="f_saran" style="min-height:85px;" placeholder="Misal: durasi diskusi, contoh kasus, teknis acara, dll."></textarea>
+          </div>
+
+          <div class="field">
+            <label class="flabel" for="f_topik">Usulan topik soft skill berikutnya</label>
+            <input type="text" id="f_topik" placeholder="Misal: Public speaking, manajemen waktu, negosiasi sponsor">
+          </div>
+
+          <div class="alert error" id="alert-feedback"></div>
+
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary" id="btnSubmitFeedback">Kirim Feedback</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===================== PANEL 3: TUGAS STUDI KASUS H+7 ===================== -->
+    <section class="panel" id="panel-tugas">
+      <div class="success-box" id="success-tugas">
+        <div class="success-icon">✓</div>
+        <h3>Tugas Studi Kasus Berhasil Dikirim!</h3>
+        <p id="success-tugas-desc">Jawaban kamu sudah masuk ke rekap HRD ISP Nasional untuk dinilai.</p>
+        <div class="btn-row" style="justify-content:center; margin-top:8px;">
+          <button type="button" class="btn btn-secondary" onclick="resetSection('tugas')">Kirim / Perbarui Tugas</button>
+        </div>
+      </div>
+
+      <form id="form-tugas" novalidate>
+        <div class="card">
+          <div class="card-title">Tugas Studi Kasus (H+7)</div>
+          <div class="card-desc">Pilih <strong>3 kasus berbeda</strong> dari 24 bank soal ISP Nasional, lalu tulis solusi konkretmu di bawah setiap kasus.</div>
+
+          <div class="info-banner">
+            <strong>Tenggat pengumpulan:</strong> Sabtu, 26 Desember 2026 pukul 23.59 WIB.<br>
+            Waktu kirim tercatat otomatis oleh sistem sebagai dasar status <em>Tepat Waktu</em> atau <em>Terlambat</em>.
+            <div class="rubric-box">
+              <div class="rubric-item"><strong>35%</strong><span>Kesesuaian Materi</span></div>
+              <div class="rubric-item"><strong>25%</strong><span>Kreativitas Solusi</span></div>
+              <div class="rubric-item"><strong>20%</strong><span>Kerapian Jawaban</span></div>
+              <div class="rubric-item"><strong>20%</strong><span>Ketepatan Waktu</span></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label class="flabel" for="t_nama">Nama Lengkap <span class="req">*</span></label>
+              <input type="text" id="t_nama" placeholder="Contoh: Nadia Rahma" required>
+            </div>
+            <div class="field">
+              <label class="flabel" for="t_regional">Regional / Departemen <span class="req">*</span></label>
+              <input type="text" id="t_regional" placeholder="Contoh: Bandung / Media" required>
+            </div>
+            <div class="field">
+              <label class="flabel" for="t_wa">Nomor WhatsApp <span class="req">*</span></label>
+              <input type="tel" id="t_wa" placeholder="Contoh: 081234567890" required>
+            </div>
+            <div class="field">
+              <label class="flabel" for="t_email">Email <span class="req">*</span></label>
+              <input type="email" id="t_email" placeholder="Contoh: nama@gmail.com" required>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin:18px 0 12px;">
+            <span style="font-size:14px; font-weight:700; color:var(--navy);">Pilih 3 Studi Kasus</span>
+            <button type="button" class="btn-small" id="btnRandomCases">🎲 Pilihkan 3 Kasus Acak</button>
+          </div>
+
+          <div class="case-slot" data-slot="1">
+            <div class="case-slot-head">
+              <span class="case-slot-badge">Studi Kasus 1</span>
+            </div>
+            <div class="field">
+              <label class="flabel" for="t_id1">Pilih Kasus #1 <span class="req">*</span></label>
+              <select id="t_id1" class="case-select" data-slot="1"></select>
+            </div>
+            <div class="case-preview" id="preview-1"></div>
+            <div class="field">
+              <label class="flabel" for="t_jwb1">Jawaban Kasus #1 <span class="req">*</span></label>
+              <textarea id="t_jwb1" placeholder="Tulis analisis singkat: penyebab/jenis konflik, gaya penanganan yang cocok, dan langkah solusi konkret..."></textarea>
+              <div class="char-count" id="count-1">0 kata</div>
+            </div>
+          </div>
+
+          <div class="case-slot" data-slot="2">
+            <div class="case-slot-head">
+              <span class="case-slot-badge">Studi Kasus 2</span>
+            </div>
+            <div class="field">
+              <label class="flabel" for="t_id2">Pilih Kasus #2 <span class="req">*</span></label>
+              <select id="t_id2" class="case-select" data-slot="2"></select>
+            </div>
+            <div class="case-preview" id="preview-2"></div>
+            <div class="field">
+              <label class="flabel" for="t_jwb2">Jawaban Kasus #2 <span class="req">*</span></label>
+              <textarea id="t_jwb2" placeholder="Tulis analisis singkat: penyebab/jenis konflik, gaya penanganan yang cocok, dan langkah solusi konkret..."></textarea>
+              <div class="char-count" id="count-2">0 kata</div>
+            </div>
+          </div>
+
+          <div class="case-slot" data-slot="3">
+            <div class="case-slot-head">
+              <span class="case-slot-badge">Studi Kasus 3</span>
+            </div>
+            <div class="field">
+              <label class="flabel" for="t_id3">Pilih Kasus #3 <span class="req">*</span></label>
+              <select id="t_id3" class="case-select" data-slot="3"></select>
+            </div>
+            <div class="case-preview" id="preview-3"></div>
+            <div class="field">
+              <label class="flabel" for="t_jwb3">Jawaban Kasus #3 <span class="req">*</span></label>
+              <textarea id="t_jwb3" placeholder="Tulis analisis singkat: penyebab/jenis konflik, gaya penanganan yang cocok, dan langkah solusi konkret..."></textarea>
+              <div class="char-count" id="count-3">0 kata</div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="flabel" for="t_link">Link Bukti / Dokumen Tambahan (Opsional)</label>
+            <input type="url" id="t_link" placeholder="Contoh: https://docs.google.com/document/d/... (jika ditulis di Google Docs / Drive)">
+            <div class="hint">Pastikan akses link dibuka untuk siapa saja yang memiliki tautan (Viewer).</div>
+          </div>
+
+          <div class="alert error" id="alert-tugas"></div>
+
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary" id="btnSubmitTugas">Kirim Tugas Studi Kasus</button>
+          </div>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    HRD Investor Saham Pemula (ISP) Nasional • Pelatihan Soft Skill SES-01 (Manajemen Konflik)
+  </footer>
+
+  <script>
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbxQ9nYWOrS6VVZTP246yoG9kjC24B5kmBiXaWew72H8eRImYAl_AlfR3lVhE0vLaSg/exec";
+
+    const FALLBACK_QUESTIONS = [{"no": 1, "konsep": "Definisi konflik dalam organisasi", "kasus": "Divisi Riset (CMR) ingin acara fokus pada bedah laporan keuangan mendalam, sementara Divisi PR ingin topik santai untuk menarik lebih banyak peserta baru. Keduanya berdebat cukup lama dalam rapat tanpa saling menghina.", "pertanyaan": "Berdasarkan konsep manajemen konflik, situasi tersebut paling tepat dikategorikan sebagai...", "options": {"A": "Kerusakan organisasi karena pengurus gagal menjaga kekompakan", "B": "Konflik dalam organisasi berupa perbedaan kepentingan atau pendapat antara dua pihak", "C": "Pelanggaran aturan karena berbeda pandangan dengan divisi lain", "D": "Kegagalan kepemimpinan karena rapat tidak langsung berakhir sepakat"}}, {"no": 2, "konsep": "Jenis konflik (Konflik tugas)", "kasus": "Di panitia webinar regional, Sekretaris dan Divisi Acara berbeda pandangan mengenai apakah sesi Q&A sebaiknya ditaruh di tengah acara atau di akhir acara.", "pertanyaan": "Perbedaan pandangan ini termasuk jenis konflik apa?", "options": {"A": "Konflik hubungan", "B": "Konflik pribadi", "C": "Konflik emosional", "D": "Konflik tugas"}}, {"no": 3, "konsep": "Jenis konflik (Konflik hubungan)", "kasus": "Setelah sebuah acara selesai, seorang staf merasa kecewa dan enggan bicara lagi dengan koordinatornya karena merasa kontribusinya tidak pernah diakui dan nada chat koordinator dianggap meremehkan.", "pertanyaan": "Jenis konflik yang paling dominan terjadi di situasi tersebut adalah...", "options": {"A": "Konflik hubungan", "B": "Konflik prosedur", "C": "Konflik tugas", "D": "Konflik jadwal"}}, {"no": 4, "konsep": "Tanda awal konflik dalam tim", "kasus": "Ketua regional sedang memantau kondisi internal timnya menjelang acara tahunan. Ada empat kondisi berbeda yang dilaporkan oleh empat divisi.", "pertanyaan": "Kondisi mana yang menunjukkan bahwa tim TIDAK sedang menunjukkan tanda awal konflik?", "options": {"A": "Anggota mulai membuat grup obrolan terpisah tanpa melibatkan koordinator", "B": "Pesan koordinasi di grup dibaca banyak orang tetapi tidak ada yang merespons berhari-hari", "C": "Semua divisi saling memberi pembaruan rutin tepat waktu dan terbuka memberi masukan", "D": "Nada balasan pesan berubah singkat, dingin, dan saling menyalahkan saat ada revisi kecil"}}, {"no": 5, "konsep": "Gaya Kompromi", "kasus": "Regional Bandung dan Regional Jakarta sama-sama ingin memegang jadwal utama Zoom komunitas di Sabtu malam. Setelah berdiskusi, Bandung setuju menggeser jam acaranya maju 1 jam dan Jakarta setuju memangkas durasi sesinya 30 menit agar keduanya tetap bisa berjalan di hari yang sama.", "pertanyaan": "Gaya penanganan konflik yang digunakan oleh kedua regional adalah...", "options": {"A": "Bersaing (Competing)", "B": "Kompromi (Compromising)", "C": "Menghindar (Avoiding)", "D": "Mengalah (Accommodating)"}}, {"no": 6, "konsep": "Gaya Kolaborasi", "kasus": "Tim Media ingin menjaga kualitas desain tinggi sementara Tim Edukasi butuh materi cepat tayang. Mereka tidak sekadar memotong standar atau menunda jadwal, melainkan duduk bersama membuat template siap pakai dan alur brief H-3 sehingga kualitas desain tetap rapi dan materi tetap tayang tepat waktu.", "pertanyaan": "Pendekatan yang dipilih kedua tim merupakan contoh gaya...", "options": {"A": "Kolaborasi (Collaborating)", "B": "Kompromi (Compromising)", "C": "Mengalah (Accommodating)", "D": "Bersaing (Competing)"}}, {"no": 7, "konsep": "Kapan gaya menghindar/menunda masuk akal", "kasus": "Di grup panitia, dua koordinator mulai mengetik dengan huruf kapital dan saling melontarkan sindiran setelah vendor mendadak batal. Malam sudah larut dan keduanya terdengar sangat lelah serta emosional.", "pertanyaan": "Mengapa keputusan ketua menunda pembahasan hingga besok pagi bisa menjadi langkah paling masuk akal?", "options": {"A": "Agar masalahnya terlupakan sendiri tanpa perlu diselesaikan", "B": "Supaya anggota lain tidak berani menyampaikan pendapatnya lagi", "C": "Karena kedua pihak sedang dikuasai emosi tinggi dan butuh jeda untuk menenangkan diri dulu", "D": "Karena ketua tidak perlu ikut campur dalam urusan koordinator"}}, {"no": 8, "konsep": "Langkah awal debat panas di grup besar", "kasus": "Diskusi soal pemilihan sponsor aplikasi investasi di grup WhatsApp ISP Nasional (berisi puluhan pengurus) mulai memanas dan mengarah ke serangan pribadi antara dua anggota.", "pertanyaan": "Sebagai pimpinan atau HRD, langkah awal yang paling tepat adalah...", "options": {"A": "Membiarkan saja sampai salah satu pihak lelah dan keluar dari grup", "B": "Ikut menegur keduanya secara rinci di grup besar agar semua pengurus tahu siapa yang salah", "C": "Langsung menghapus kedua pihak dari kepengurusan malam itu juga", "D": "Menenangkan suasana singkat di grup lalu mengajak kedua pihak melanjutkan pembahasan lewat japri atau call terpisah"}}, {"no": 9, "konsep": "Contoh kalimat \"aku\" (I-statement)", "kasus": "Laporan keuangan acara belum juga dikirim oleh bendahara panitia padahal LPJ harus diserahkan besok ke pengurus pusat.", "pertanyaan": "Manakah contoh kalimat \"aku\" yang paling sehat untuk menyampaikan keberatan tersebut?", "options": {"A": "Aku merasa cemas LPJ kita terlambat dikirim ke pusat kalau draf laporannya belum masuk malam ini; ada kendala yang bisa kita bantu?", "B": "Kamu memang selalu menunda pekerjaan sampai detik terakhir", "C": "Kenapa sih kamu susah sekali diajak kerja sama?", "D": "Semua panitia sudah kesal menunggu kamu yang tidak bertanggung jawab"}}, {"no": 10, "konsep": "Sikap penengah konflik (mediator)", "kasus": "Dua anggota tim yang berselisih soal pembagian tugas meminta kamu (staf HRD) menjadi penengah. Salah satunya kebetulan teman dekatmu sejak lama.", "pertanyaan": "Sikap yang paling tepat saat menjalankan peran penengah adalah...", "options": {"A": "Membela teman dekatmu lebih dulu karena kamu lebih mengenal karakternya", "B": "Menjaga sikap netral, mendengarkan perspektif kedua pihak secara utuh sebelum memfasilitasi solusi", "C": "Langsung memotong penjelasan pihak kedua dan menetapkan hukuman agar cepat selesai", "D": "Meminta anggota lain saja yang mengurus agar kamu tidak perlu terlibat sama sekali"}}];
+    const FALLBACK_CASES = [{"id": 1, "judul": "Konten yang Selalu Telat", "kasus": "Konten edukasi mingguan di departemen media telat dua kali berturut-turut. Rina, koordinator konten, menegur Dimas, desainer, di grup besar pengurus. Dimas merasa dipermalukan dan membalas bahwa brief dari Rina selalu dikirim mepet. Anggota lain diam, dan satu pengurus keluar dari grup.", "pertanyaan": "Kalau kamu ketua departemen media, apa yang kamu lakukan dalam 24 jam pertama setelah kejadian ini?"}, {"id": 2, "judul": "Rebutan Tanggal Webinar", "kasus": "Regional Bandung dan Regional Semarang sama-sama sudah menghubungi pemateri yang sama untuk webinar di tanggal yang sama. Pemateri hanya bisa satu. Kedua ketua regional saling klaim lebih dulu menghubungi, dan perdebatannya mulai terbawa ke grup nasional.", "pertanyaan": "Bagaimana seharusnya konflik ini diselesaikan, dan siapa yang sebaiknya menengahi?"}, {"id": 3, "judul": "Dana Konsumsi Belum Cair", "kasus": "H-1 acara offline, dana konsumsi dari bendahara belum cair. Fajar, koordinator konsumsi, akhirnya menalangi pakai uang pribadi. Di grup panitia ia menulis bahwa bendahara tidak becus. Sinta, bendahara, menjawab bahwa pengajuan dana dari Fajar baru masuk dua hari sebelumnya tanpa rincian.", "pertanyaan": "Apa yang salah dari cara kedua pihak berkomunikasi, dan apa solusi supaya kejadian ini tidak terulang?"}, {"id": 4, "judul": "Anggota Baru yang Diabaikan", "kasus": "Nadia baru bergabung di departemen edukasi. Tiga kali ia mengusulkan ide konten di rapat, tapi tidak pernah ditanggapi. Pengurus senior langsung pindah ke topik lain. Sekarang Nadia jarang hadir rapat dan hanya membaca pesan grup tanpa membalas.", "pertanyaan": "Apa jenis konflik yang terjadi di sini, dan langkah apa yang bisa diambil kepala departemen?"}, {"id": 5, "judul": "Sponsor yang Bikin Ragu", "kasus": "Sebuah aplikasi trading menawarkan sponsor untuk acara besar komunitas. Bagas ingin langsung menerima karena dananya besar. Laras menolak karena aplikasi itu dikenal sering memakai promosi yang menjanjikan untung cepat, dan ia khawatir citra komunitas edukasi jadi rusak. Rapat buntu dua kali.", "pertanyaan": "Gaya penanganan konflik apa yang paling cocok di kasus ini, dan seperti apa jalan tengah yang realistis?"}, {"id": 6, "judul": "Keputusan Sepihak Ketua", "kasus": "Sehari sebelum publikasi, ketua regional mengganti tema acara tanpa diskusi karena mendapat masukan dari kenalannya. Tim media harus merombak semua desain dalam semalam. Beberapa pengurus mulai membicarakan ketua di grup lain yang tidak ada ketuanya.", "pertanyaan": "Bagaimana cara pengurus menyampaikan keberatan ke ketua tanpa memperburuk suasana?"}, {"id": 7, "judul": "Pengurus yang Sering Menghilang", "kasus": "Yoga bekerja dengan sistem shift sehingga sering membalas pesan grup 10 sampai 12 jam kemudian. Anggota tim lain menganggapnya tidak berkomitmen dan mulai tidak memberinya tugas penting. Yoga merasa dikucilkan padahal tugasnya selalu selesai.", "pertanyaan": "Apa sumber konflik di sini, dan bagaimana tim bisa menyesuaikan cara kerjanya?"}, {"id": 8, "judul": "Debat Saham di Grup Member", "kasus": "Diskusi tentang satu saham di grup member berubah jadi saling ejek antara dua kubu. Admin menghapus beberapa pesan dari satu kubu karena dianggap kasar. Kubu itu lalu menuduh admin berpihak dan mengancam membuat grup tandingan.", "pertanyaan": "Sebagai admin, bagaimana kamu meredakan situasi dan menjaga kepercayaan member?"}, {"id": 9, "judul": "Pemateri Lewat Waktu", "kasus": "Saat webinar, pemateri bicara 20 menit melebihi jatah sehingga sesi tanya jawab terancam hilang. Moderator memotong di tengah penjelasan pemateri. Setelah acara, pemateri mengirim pesan ke ketua bahwa ia merasa tidak dihargai dan enggan diundang lagi.", "pertanyaan": "Bagaimana seharusnya moderator dan panitia menangani situasi ini, baik saat acara maupun setelahnya?"}, {"id": 10, "judul": "Infografis Salah Data", "kasus": "Infografis tentang dividen yang sudah diunggah ternyata memuat angka yang salah dan ramai dikoreksi member di kolom komentar. Departemen edukasi bilang media salah menyalin data. Departemen media bilang naskah dari edukasi memang sudah salah. Tidak ada yang mau merevisi.", "pertanyaan": "Apa langkah penyelesaian yang adil untuk kedua departemen, dan apa yang perlu diperbaiki di alur kerjanya?"}, {"id": 11, "judul": "Apresiasi yang Tidak Merata", "kasus": "Setelah acara sukses, unggahan ucapan terima kasih di Instagram hanya menyebut ketua panitia dan pemateri. Puluhan panitia lain merasa kerja kerasnya tidak dilihat. Beberapa orang menyatakan tidak mau ikut kepanitiaan berikutnya.", "pertanyaan": "Bagaimana cara memulihkan semangat panitia yang kecewa?"}, {"id": 12, "judul": "Rapat yang Didominasi Dua Orang", "kasus": "Di setiap rapat online, Andra dan Putri selalu bicara paling banyak dan keputusan hampir selalu mengikuti pendapat mereka. Pengurus lain lebih banyak diam dengan kamera mati. Belakangan muncul keluhan bahwa keputusan rapat tidak mewakili tim.", "pertanyaan": "Kalau kamu pemimpin rapat, apa yang akan kamu ubah dari cara rapat dijalankan?"}, {"id": 13, "judul": "Notulen yang Tidak Dibaca", "kasus": "Mega, sekretaris, selalu membagikan notulen rapat. Minggu ini seorang pengurus memprotes keputusan pembagian tugas, padahal keputusan itu sudah tercatat jelas di notulen. Mega membalas dengan nada kesal bahwa tidak ada yang pernah membaca notulennya.", "pertanyaan": "Apa inti masalahnya, dan bagaimana cara menyelesaikannya tanpa ada yang merasa disalahkan?"}, {"id": 14, "judul": "Desain Dipakai Tanpa Izin", "kasus": "Regional A menemukan desain konten buatan mereka diunggah ulang oleh Regional B dengan sedikit perubahan dan tanpa mencantumkan kredit. Tim media Regional A protes di grup nasional. Regional B menjawab bahwa semua aset komunitas adalah milik bersama.", "pertanyaan": "Bagaimana pengurus nasional sebaiknya menengahi, dan aturan apa yang perlu dibuat?"}, {"id": 15, "judul": "Akun Zoom Bentrok", "kasus": "Dua departemen memakai akun Zoom komunitas di jam yang sama karena tidak ada jadwal pemakaian. Salah satu acara terpaksa batal di menit terakhir dan peserta kecewa. Kedua koordinator saling menyalahkan soal siapa yang lebih dulu memesan.", "pertanyaan": "Apa penyebab sebenarnya dari konflik ini, dan apa solusi jangka pendek dan jangka panjangnya?"}, {"id": 16, "judul": "Senior yang Menolak Cara Baru", "kasus": "Tim memutuskan memakai spreadsheet bersama untuk memantau progres tugas. Pak Hendra, pengurus paling senior, menolak memakainya dan tetap melapor lewat chat pribadi ke ketua. Anggota muda merasa aturan hanya berlaku untuk mereka.", "pertanyaan": "Bagaimana cara mengajak anggota senior beradaptasi tanpa membuatnya merasa tidak dihormati?"}, {"id": 17, "judul": "Masalah Pribadi Terbawa ke Tim", "kasus": "Dua pengurus di departemen yang sama dulu bersahabat, lalu berselisih karena urusan pribadi di luar organisasi. Sekarang mereka menolak satu tim dalam proyek apa pun, dan anggota lain jadi serba salah setiap kali pembagian tugas.", "pertanyaan": "Sejauh mana pengurus boleh ikut campur, dan apa yang bisa dilakukan supaya kerja tim tetap jalan?"}, {"id": 18, "judul": "Komplain Dianggap Jualan", "kasus": "Seorang member berkomentar di Instagram bahwa materi edukasi komunitas terasa seperti promosi sekuritas tertentu. Tim PR ingin langsung membalas dan membela diri. Pengurus lain ingin menghapus komentarnya saja. Perdebatan internal makin panas sementara komentar terus dibalas member lain.", "pertanyaan": "Bagaimana tim sebaiknya menyepakati respon, dan seperti apa respon yang tepat ke member?"}, {"id": 19, "judul": "Vendor Batal Mendadak", "kasus": "Tiga hari sebelum acara offline, vendor tempat membatalkan sewa. Di rapat darurat, ketua panitia menyalahkan koordinator logistik di depan semua orang karena tidak membuat perjanjian tertulis. Koordinator logistik langsung keluar dari rapat.", "pertanyaan": "Apa yang sebaiknya dilakukan ketua panitia saat itu, dan bagaimana memperbaiki hubungan setelahnya?"}, {"id": 20, "judul": "Kandidat Titipan Ketua", "kasus": "Tim HRD menolak calon pengurus yang direkomendasikan ketua regional karena nilainya di bawah standar seleksi. Ketua regional merasa tidak dihargai dan meminta keputusan dibatalkan. HRD bersikeras proses seleksi harus sama untuk semua orang.", "pertanyaan": "Bagaimana menyelesaikan konflik ini dengan tetap menjaga keadilan proses seleksi?"}, {"id": 21, "judul": "Satu Orang Mengerjakan Semuanya", "kasus": "Hampir semua desain konten dikerjakan oleh Tari karena anggota lain dianggap belum mahir. Setelah tiga bulan, Tari meledak di grup dan bilang ia capek jadi satu-satunya yang bekerja. Anggota lain tersinggung karena merasa sudah membantu di bagian lain.", "pertanyaan": "Apa akar masalahnya, dan bagaimana pembagian kerja yang lebih sehat?"}, {"id": 22, "judul": "Pesan Singkat yang Disalahartikan", "kasus": "Koordinator membalas laporan anggota hanya dengan \"ok.\" Anggota itu mengira koordinator marah dan tidak puas, lalu berhenti melapor. Koordinator justru heran kenapa anggotanya tiba-tiba diam. Dua minggu mereka tidak saling menghubungi.", "pertanyaan": "Bagaimana salah paham seperti ini bisa terjadi, dan siapa yang sebaiknya memulai perbaikan?"}, {"id": 23, "judul": "Kalah Voting, Mogok Bantu", "kasus": "Voting tema acara tahunan dimenangkan pilihan A dengan selisih tipis. Kelompok yang memilih tema B merasa votingnya terburu-buru, lalu menolak ikut persiapan acara. Persiapan jadi kekurangan orang.", "pertanyaan": "Bagaimana cara merangkul kelompok yang kalah tanpa mengulang voting?"}, {"id": 24, "judul": "Target dari Pusat", "kasus": "Pengurus nasional menetapkan target 300 peserta untuk setiap acara regional. Beberapa regional kecil merasa target itu tidak realistis dan tidak pernah diajak diskusi. Mereka mulai menganggap pengurus nasional tidak paham kondisi di daerah.", "pertanyaan": "Bagaimana pengurus nasional dan regional sebaiknya membicarakan target ini?"}];
+
+    let questions = FALLBACK_QUESTIONS;
+    let studyCases = FALLBACK_CASES;
+    const ratings = {
+      rating_materi: 0,
+      rating_pemateri: 0,
+      rating_teknis: 0,
+      rating_relevansi: 0
+    };
+
+    const STORAGE_KEY = 'isp_ses01_profile_v1';
+    const DONE_KEY = 'isp_ses01_done_v1';
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function saveProfile(p) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); } catch (_) {}
+    }
+
+    function loadProfile() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (_) { return {}; }
+    }
+
+    function markDone(section) {
+      try {
+        const raw = localStorage.getItem(DONE_KEY);
+        const done = raw ? JSON.parse(raw) : {};
+        done[section] = true;
+        localStorage.setItem(DONE_KEY, JSON.stringify(done));
+      } catch (_) {}
+      const btn = document.getElementById('tabBtn-' + section);
+      if (btn) btn.classList.add('is-done');
+    }
+
+    function restoreDoneBadges() {
+      try {
+        const raw = localStorage.getItem(DONE_KEY);
+        const done = raw ? JSON.parse(raw) : {};
+        Object.keys(done).forEach(k => {
+          if (done[k]) {
+            const btn = document.getElementById('tabBtn-' + k);
+            if (btn) btn.classList.add('is-done');
+          }
+        });
+      } catch (_) {}
+    }
+
+    function syncIdentityFields(source) {
+      const val = {
+        nama: document.getElementById(source + '_nama')?.value.trim() || '',
+        regional: document.getElementById(source + '_regional')?.value.trim() || '',
+        wa: document.getElementById(source + '_wa')?.value.trim() || '',
+        email: document.getElementById(source + '_email')?.value.trim() || ''
+      };
+      const prev = loadProfile();
+      const merged = {
+        nama: val.nama || prev.nama || '',
+        regional: val.regional || prev.regional || '',
+        wa: val.wa || prev.wa || '',
+        email: val.email || prev.email || ''
+      };
+      saveProfile(merged);
+      applyProfileToForms(merged);
+    }
+
+    function applyProfileToForms(p) {
+      if (!p) return;
+      ['p', 't'].forEach(prefix => {
+        const n = document.getElementById(prefix + '_nama');
+        const r = document.getElementById(prefix + '_regional');
+        const w = document.getElementById(prefix + '_wa');
+        const e = document.getElementById(prefix + '_email');
+        if (n && !n.value && p.nama) n.value = p.nama;
+        if (r && !r.value && p.regional) r.value = p.regional;
+        if (w && !w.value && p.wa) w.value = p.wa;
+        if (e && !e.value && p.email) e.value = p.email;
+      });
+      const fn = document.getElementById('f_nama');
+      const fr = document.getElementById('f_regional');
+      const chip = document.getElementById('fbIdentityChip');
+      const chipText = document.getElementById('fbIdentityText');
+      if (fn && !fn.dataset.anon && !fn.value && p.nama) fn.value = p.nama;
+      if (fr && !fr.dataset.anon && !fr.value && p.regional) fr.value = p.regional;
+      if (p.nama && fn && fn.value) {
+        chipText.textContent = 'Terisi otomatis dari data sebelumnya: ' + fn.value + (fr.value ? ' (' + fr.value + ')' : '');
+        chip.classList.add('show');
+      } else {
+        chip.classList.remove('show');
+      }
+    }
+
+    function clearFeedbackName() {
+      const fn = document.getElementById('f_nama');
+      const fr = document.getElementById('f_regional');
+      fn.value = '';
+      fr.value = '';
+      fn.dataset.anon = '1';
+      fr.dataset.anon = '1';
+      document.getElementById('fbIdentityChip').classList.remove('show');
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tabId));
+      applyProfileToForms(loadProfile());
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetSection(section) {
+      document.getElementById('success-' + section).classList.remove('show');
+      document.getElementById('form-' + section).style.display = 'block';
+    }
+
+    function showAlert(section, msg) {
+      const el = document.getElementById('alert-' + section);
+      el.textContent = msg;
+      el.classList.add('show');
+    }
+
+    function hideAlert(section) {
+      const el = document.getElementById('alert-' + section);
+      el.textContent = '';
+      el.classList.remove('show');
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById('questionsContainer');
+      container.innerHTML = '';
+      questions.forEach((q, idx) => {
+        const qNo = q.no || (idx + 1);
+        const card = document.createElement('div');
+        card.className = 'q-card';
+        card.id = 'qcard-' + qNo;
+
+        const optsHtml = ['A', 'B', 'C', 'D'].map(k => {
+          const txt = (q.options && q.options[k]) || '';
+          return `
+            <label class="opt-label" data-q="${qNo}" data-val="${k}">
+              <input type="radio" name="q_${qNo}" value="${k}">
+              <span class="opt-key">${k}.</span>
+              <span>${escapeHtml(txt)}</span>
+            </label>
+          `;
+        }).join('');
+
+        card.innerHTML = `
+          <div class="q-header">
+            <span class="q-num">Soal ${qNo}</span>
+            <span class="q-topic">${escapeHtml(q.konsep || '')}</span>
+          </div>
+          ${q.kasus ? `<div class="q-case">${escapeHtml(q.kasus)}</div>` : ''}
+          <div class="q-text">${escapeHtml(q.pertanyaan)}</div>
+          <div class="options">${optsHtml}</div>
+        `;
+        container.appendChild(card);
+      });
+
+      container.querySelectorAll('input[type="radio"]').forEach(radio => {
+        radio.addEventListener('change', () => {
+          const label = radio.closest('.opt-label');
+          const qNo = label.dataset.q;
+          document.querySelectorAll(`.opt-label[data-q="${qNo}"]`).forEach(l => l.classList.remove('selected'));
+          label.classList.add('selected');
+          document.getElementById('qcard-' + qNo)?.classList.remove('unanswered-highlight');
+          updatePosttestProgress();
+        });
+      });
+      updatePosttestProgress();
+    }
+
+    function updatePosttestProgress() {
+      let answered = 0;
+      questions.forEach((q, idx) => {
+        const qNo = q.no || (idx + 1);
+        if (document.querySelector(`input[name="q_${qNo}"]:checked`)) answered++;
+      });
+      const total = questions.length || 10;
+      document.getElementById('posttestProgressText').textContent = `Terjawab: ${answered} / ${total}`;
+      document.getElementById('posttestProgressFill').style.width = `${(answered / total) * 100}%`;
+    }
+
+    function renderRatings() {
+      const labels = { 1: 'Kurang', 2: 'Cukup', 3: 'Baik', 4: 'Bagus', 5: 'Mantap' };
+      document.querySelectorAll('.rating-row').forEach(row => {
+        const key = row.dataset.ratingKey;
+        const wrap = row.querySelector('.rating-pills');
+        wrap.innerHTML = '';
+        for (let i = 1; i <= 5; i++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'rate-btn' + (ratings[key] === i ? ' active' : '');
+          btn.innerHTML = `${i}<span>${labels[i]}</span>`;
+          btn.addEventListener('click', () => {
+            ratings[key] = i;
+            row.classList.remove('unanswered-highlight');
+            wrap.querySelectorAll('.rate-btn').forEach((b, idx) => b.classList.toggle('active', idx + 1 === i));
+          });
+          wrap.appendChild(btn);
+        }
+      });
+    }
+
+    function renderCaseOptions() {
+      const selects = document.querySelectorAll('.case-select');
+      const prevVals = Array.from(selects).map(s => s.value);
+      selects.forEach((sel, idx) => {
+        sel.innerHTML = '<option value="">— Pilih salah satu kasus —</option>' +
+          studyCases.map(c => `<option value="${escapeHtml(c.id)}">Kasus ${escapeHtml(c.id)}: ${escapeHtml(c.judul)}</option>`).join('');
+        if (prevVals[idx]) sel.value = prevVals[idx];
+        updateCasePreview(sel.dataset.slot);
+      });
+    }
+
+    function updateCasePreview(slot) {
+      const sel = document.getElementById('t_id' + slot);
+      const preview = document.getElementById('preview-' + slot);
+      const found = studyCases.find(c => String(c.id) === String(sel.value));
+      if (!found) {
+        preview.classList.remove('show');
+        preview.innerHTML = '';
+        return;
+      }
+      preview.innerHTML = `<div>${escapeHtml(found.kasus)}</div><p class="cp-q">Pertanyaan: ${escapeHtml(found.pertanyaan)}</p>`;
+      preview.classList.add('show');
+    }
+
+    function pickRandomCases() {
+      if (studyCases.length < 3) return;
+      const pool = [...studyCases];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      [1, 2, 3].forEach((slot, idx) => {
+        const sel = document.getElementById('t_id' + slot);
+        sel.value = String(pool[idx].id);
+        sel.classList.remove('field-error');
+        updateCasePreview(slot);
+      });
+    }
+
+    function countWords(text) {
+      const t = String(text || '').trim();
+      return t ? t.split(/\s+/).length : 0;
+    }
+
+    async function postToSheet(payload) {
+      const res = await fetch(GAS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+        redirect: 'follow'
+      });
+      const text = await res.text();
+      let data = {};
+      try {
+        data = JSON.parse(text);
+      } catch (_) {
+        if (!res.ok) throw new Error('Server mengembalikan status ' + res.status);
+        return { ok: true };
+      }
+      if (data && data.ok === false) {
+        throw new Error(data.error || 'Gagal menyimpan data.');
+      }
+      return data;
+    }
+
+    async function loadLiveBanks() {
+      try {
+        const [qRes, cRes] = await Promise.all([
+          fetch(GAS_URL + '?type=posttest_questions'),
+          fetch(GAS_URL + '?type=study_cases')
+        ]);
+        const qJson = await qRes.json();
+        const cJson = await cRes.json();
+        if (qJson && qJson.ok && Array.isArray(qJson.data) && qJson.data.length >= 10) {
+          const cleanQ = qJson.data.filter(r => r && r.pertanyaan);
+          if (cleanQ.length >= 10) {
+            questions = cleanQ;
+            renderQuestions();
+          }
+        }
+        if (cJson && cJson.ok && Array.isArray(cJson.data) && cJson.data.length > 0) {
+          const cleanC = cJson.data.filter(r => r && r.id && r.judul);
+          if (cleanC.length > 0) {
+            studyCases = cleanC;
+            renderCaseOptions();
+          }
+        }
+      } catch (_) {
+        // Tetap gunakan cadangan bawaan agar peserta tidak terhambat
+      }
+    }
+
+    function validateIdentity(prefix) {
+      const fields = [
+        { id: prefix + '_nama', label: 'Nama Lengkap' },
+        { id: prefix + '_regional', label: 'Regional / Departemen' },
+        { id: prefix + '_wa', label: 'Nomor WhatsApp' },
+        { id: prefix + '_email', label: 'Email' }
+      ];
+      let firstInvalid = null;
+      for (const f of fields) {
+        const el = document.getElementById(f.id);
+        const v = el.value.trim();
+        let bad = !v;
+        if (!bad && f.id.endsWith('_email') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) bad = true;
+        el.classList.toggle('field-error', bad);
+        if (bad && !firstInvalid) firstInvalid = { el, label: f.label };
+      }
+      if (firstInvalid) {
+        firstInvalid.el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        firstInvalid.el.focus();
+        return firstInvalid.label + ' belum diisi dengan benar.';
+      }
+      return null;
+    }
+
+    function setLoading(btn, loading, loadingText, defaultText) {
+      btn.disabled = loading;
+      btn.innerHTML = loading ? `<span class="spinner"></span> ${loadingText}` : defaultText;
+    }
+
+    async function handlePresensiOnly() {
+      hideAlert('posttest');
+      const idErr = validateIdentity('p');
+      if (idErr) return showAlert('posttest', idErr);
+
+      const btn = document.getElementById('btnSubmitPresensiOnly');
+      const btnBoth = document.getElementById('btnSubmitBoth');
+      setLoading(btn, true, 'Mengirim...', 'Kirim Absen Saja');
+      btnBoth.disabled = true;
+
+      try {
+        syncIdentityFields('p');
+        await postToSheet({
+          type: 'presensi',
+          nama: document.getElementById('p_nama').value.trim(),
+          regional: document.getElementById('p_regional').value.trim(),
+          wa: document.getElementById('p_wa').value.trim(),
+          email: document.getElementById('p_email').value.trim(),
+          status_kehadiran: document.getElementById('p_status').value,
+          keaktifan: document.getElementById('p_keaktifan').value,
+          keterangan: document.getElementById('p_ket').value.trim()
+        });
+
+        document.getElementById('success-posttest-title').textContent = 'Absen Berhasil Tercatat!';
+        document.getElementById('success-posttest-desc').textContent = 'Kehadiran kamu sudah masuk ke Google Sheet HRD. Jika sudah selesai sesi nanti, klik "Isi Ulang" untuk mengirim jawaban Post-test.';
+        document.getElementById('form-posttest').style.display = 'none';
+        document.getElementById('success-posttest').classList.add('show');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        showAlert('posttest', 'Gagal mengirim absen: ' + err.message + '. Cek koneksi internet lalu coba lagi.');
+      } finally {
+        setLoading(btn, false, 'Mengirim...', 'Kirim Absen Saja');
+        btnBoth.disabled = false;
+      }
+    }
+
+    async function handlePosttestSubmit(e) {
+      e.preventDefault();
+      hideAlert('posttest');
+      const idErr = validateIdentity('p');
+      if (idErr) return showAlert('posttest', idErr);
+
+      const answers = [];
+      let firstMissing = null;
+      questions.forEach((q, idx) => {
+        const qNo = q.no || (idx + 1);
+        const picked = document.querySelector(`input[name="q_${qNo}"]:checked`);
+        const card = document.getElementById('qcard-' + qNo);
+        if (!picked) {
+          card?.classList.add('unanswered-highlight');
+          if (!firstMissing) firstMissing = { qNo, card };
+        } else {
+          card?.classList.remove('unanswered-highlight');
+          answers.push(picked.value);
+        }
+      });
+
+      if (firstMissing) {
+        firstMissing.card?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return showAlert('posttest', `Masih ada soal yang belum dijawab (mulai dari Soal ${firstMissing.qNo}). Silakan lengkapi ke-10 soal.`);
+      }
+
+      const btnBoth = document.getElementById('btnSubmitBoth');
+      const btnOnly = document.getElementById('btnSubmitPresensiOnly');
+      setLoading(btnBoth, true, 'Mengirim...', 'Kirim Absen & Post-test');
+      btnOnly.disabled = true;
+
+      try {
+        syncIdentityFields('p');
+        const common = {
+          nama: document.getElementById('p_nama').value.trim(),
+          regional: document.getElementById('p_regional').value.trim(),
+          wa: document.getElementById('p_wa').value.trim(),
+          email: document.getElementById('p_email').value.trim()
+        };
+
+        await postToSheet({
+          type: 'presensi',
+          ...common,
+          status_kehadiran: document.getElementById('p_status').value,
+          keaktifan: document.getElementById('p_keaktifan').value,
+          keterangan: document.getElementById('p_ket').value.trim()
+        });
+
+        await postToSheet({
+          type: 'posttest',
+          ...common,
+          answers
+        });
+
+        markDone('posttest');
+        document.getElementById('success-posttest-title').textContent = 'Absen & Post-test Berhasil!';
+        document.getElementById('success-posttest-desc').textContent = 'Terima kasih! Kehadiran dan 10 jawaban Post-test kamu sudah tercatat otomatis di rekap HRD ISP Nasional.';
+        document.getElementById('form-posttest').style.display = 'none';
+        document.getElementById('success-posttest').classList.add('show');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        showAlert('posttest', 'Gagal mengirim data: ' + err.message + '. Cek koneksi internet lalu coba klik kirim lagi.');
+      } finally {
+        setLoading(btnBoth, false, 'Mengirim...', 'Kirim Absen & Post-test');
+        btnOnly.disabled = false;
+      }
+    }
+
+    async function handleFeedbackSubmit(e) {
+      e.preventDefault();
+      hideAlert('feedback');
+
+      const keys = ['rating_materi', 'rating_pemateri', 'rating_teknis', 'rating_relevansi'];
+      let missing = false;
+      keys.forEach(k => {
+        const row = document.querySelector(`.rating-row[data-rating-key="${k}"]`);
+        if (!ratings[k]) {
+          row?.classList.add('unanswered-highlight');
+          missing = true;
+        } else {
+          row?.classList.remove('unanswered-highlight');
+        }
+      });
+      if (missing) return showAlert('feedback', 'Silakan pilih nilai 1 sampai 5 untuk keempat pertanyaan penilaian.');
+
+      const manfaatEl = document.getElementById('f_manfaat');
+      if (!manfaatEl.value.trim()) {
+        manfaatEl.classList.add('field-error');
+        manfaatEl.focus();
+        return showAlert('feedback', 'Mohon isi singkat bagian "Hal yang paling bermanfaat dari sesi ini".');
+      }
+      manfaatEl.classList.remove('field-error');
+
+      const btn = document.getElementById('btnSubmitFeedback');
+      setLoading(btn, true, 'Mengirim...', 'Kirim Feedback');
+
+      try {
+        await postToSheet({
+          type: 'feedback',
+          nama: document.getElementById('f_nama').value.trim() || 'Anonim',
+          regional: document.getElementById('f_regional').value.trim(),
+          rating_materi: ratings.rating_materi,
+          rating_pemateri: ratings.rating_pemateri,
+          rating_teknis: ratings.rating_teknis,
+          rating_relevansi: ratings.rating_relevansi,
+          manfaat: manfaatEl.value.trim(),
+          saran: document.getElementById('f_saran').value.trim(),
+          usulan_topik: document.getElementById('f_topik').value.trim()
+        });
+
+        markDone('feedback');
+        document.getElementById('form-feedback').style.display = 'none';
+        document.getElementById('success-feedback').classList.add('show');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        showAlert('feedback', 'Gagal mengirim feedback: ' + err.message + '. Silakan coba lagi.');
+      } finally {
+        setLoading(btn, false, 'Mengirim...', 'Kirim Feedback');
+      }
+    }
+
+    async function handleTugasSubmit(e) {
+      e.preventDefault();
+      hideAlert('tugas');
+
+      const idErr = validateIdentity('t');
+      if (idErr) return showAlert('tugas', idErr);
+
+      const ids = [1, 2, 3].map(s => document.getElementById('t_id' + s).value);
+      const jwbs = [1, 2, 3].map(s => document.getElementById('t_jwb' + s).value.trim());
+
+      for (let i = 0; i < 3; i++) {
+        const sel = document.getElementById('t_id' + (i + 1));
+        const bad = !ids[i];
+        sel.classList.toggle('field-error', bad);
+        if (bad) {
+          sel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return showAlert('tugas', `Silakan pilih Studi Kasus #${i + 1}.`);
+        }
+      }
+
+      if (new Set(ids).size < 3) {
+        return showAlert('tugas', 'Ketiga studi kasus yang dipilih harus berbeda. Silakan ganti salah satu yang kembar.');
+      }
+
+      for (let i = 0; i < 3; i++) {
+        const ta = document.getElementById('t_jwb' + (i + 1));
+        const bad = !jwbs[i];
+        ta.classList.toggle('field-error', bad);
+        if (bad) {
+          ta.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          ta.focus();
+          return showAlert('tugas', `Jawaban untuk Studi Kasus #${i + 1} masih kosong.`);
+        }
+      }
+
+      const btn = document.getElementById('btnSubmitTugas');
+      setLoading(btn, true, 'Mengirim...', 'Kirim Tugas Studi Kasus');
+
+      try {
+        syncIdentityFields('t');
+        await postToSheet({
+          type: 'tugas',
+          nama: document.getElementById('t_nama').value.trim(),
+          regional: document.getElementById('t_regional').value.trim(),
+          wa: document.getElementById('t_wa').value.trim(),
+          email: document.getElementById('t_email').value.trim(),
+          id1: ids[0], jwb1: jwbs[0],
+          id2: ids[1], jwb2: jwbs[1],
+          id3: ids[2], jwb3: jwbs[2],
+          link_bukti: document.getElementById('t_link').value.trim()
+        });
+
+        markDone('tugas');
+        const deadline = new Date('2026-12-26T23:59:59+07:00');
+        const statusText = new Date() <= deadline ? 'Status waktu: Tepat Waktu.' : 'Status waktu: Melewati tenggat (Terlambat).';
+        document.getElementById('success-tugas-desc').textContent = 'Jawaban 3 studi kasus kamu sudah masuk ke rekap HRD ISP Nasional. ' + statusText;
+        document.getElementById('form-tugas').style.display = 'none';
+        document.getElementById('success-tugas').classList.add('show');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        showAlert('tugas', 'Gagal mengirim tugas: ' + err.message + '. Cek koneksi internet lalu coba lagi.');
+      } finally {
+        setLoading(btn, false, 'Mengirim...', 'Kirim Tugas Studi Kasus');
+      }
+    }
+
+    // Inisialisasi
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll('.case-select').forEach(sel => {
+      sel.addEventListener('change', () => {
+        sel.classList.remove('field-error');
+        updateCasePreview(sel.dataset.slot);
+      });
+    });
+
+    [1, 2, 3].forEach(slot => {
+      const ta = document.getElementById('t_jwb' + slot);
+      const ct = document.getElementById('count-' + slot);
+      ta.addEventListener('input', () => {
+        ta.classList.remove('field-error');
+        ct.textContent = countWords(ta.value) + ' kata';
+      });
+    });
+
+    document.getElementById('btnRandomCases').addEventListener('click', pickRandomCases);
+    document.getElementById('btnSubmitPresensiOnly').addEventListener('click', handlePresensiOnly);
+    document.getElementById('form-posttest').addEventListener('submit', handlePosttestSubmit);
+    document.getElementById('form-feedback').addEventListener('submit', handleFeedbackSubmit);
+    document.getElementById('form-tugas').addEventListener('submit', handleTugasSubmit);
+
+    renderQuestions();
+    renderRatings();
+    renderCaseOptions();
+    restoreDoneBadges();
+    applyProfileToForms(loadProfile());
+    loadLiveBanks();
+  </script>
+</body>
+</html>
