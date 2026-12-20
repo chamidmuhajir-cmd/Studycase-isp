@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ISP Learning Hub - Pusat belajar dan berbagi pengetahuan ISP</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Poppins', sans-serif; }
+    .fade-in { animation: fadeIn 0.25s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-[#0f172a] text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
+      <div class="flex items-center space-x-3 cursor-pointer" onclick="goHome()">
+        <!-- Logo ISP (fallback otomatis ke SVG jika ./assets/logo-isp.png belum ada) -->
+        <img src="./assets/logo-isp.png" alt="Logo ISP"
+          onerror="this.style.display='none'; document.getElementById('svgLogoISP').classList.remove('hidden');"
+          class="w-11 h-11 rounded-xl bg-white p-1 object-contain shrink-0">
+        <svg id="svgLogoISP" class="hidden w-11 h-11 shrink-0 rounded-xl bg-white p-1" viewBox="0 0 64 64" fill="none">
+          <circle cx="32" cy="32" r="28" fill="#0f172a" stroke="#f59e0b" stroke-width="3"/>
+          <path d="M18 40L28 20L36 35L46 22" stroke="#f59e0b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="46" cy="22" r="4" fill="#10b981"/>
+        </svg>
+        <div>
+          <h1 class="font-bold text-base md:text-lg leading-tight">ISP Learning Hub</h1>
+          <p class="text-xs text-slate-300">Pusat belajar dan berbagi pengetahuan ISP</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <img src="./assets/logo-isca.png" alt="Logo ISCA"
+          onerror="this.style.display='none';"
+          class="hidden md:block h-8 rounded bg-white px-2 py-0.5 object-contain">
+        <div id="userBadge" class="hidden items-center space-x-3">
+          <div class="text-right hidden sm:block">
+            <p id="badgeName" class="text-sm font-semibold leading-none"></p>
+            <p id="badgeDiv" class="text-xs text-amber-400 mt-1"></p>
+          </div>
+          <button onclick="logoutUser()" class="text-xs bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-lg transition">
+            Keluar
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-8">
+
+    <!-- AUTH: LOGIN & DAFTAR -->
+    <section id="viewAuth" class="max-w-lg mx-auto fade-in">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8">
+        <div class="text-center mb-6">
+          <span class="inline-block px-3 py-1 bg-amber-100 text-amber-800 text-xs font-semibold rounded-full mb-2">
+            Portal Peserta ISP Nasional
+          </span>
+          <h2 class="text-2xl font-bold text-slate-900">ISP Learning Hub</h2>
+          <p class="text-sm text-slate-500 mt-1">Masuk dengan akun terdaftar atau daftar biodata baru.</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl mb-6">
+          <button type="button" id="btnTabLogin" onclick="switchAuthTab('login')"
+            class="py-2 rounded-lg text-sm font-semibold bg-white text-slate-900 shadow-sm">
+            Login
+          </button>
+          <button type="button" id="btnTabRegister" onclick="switchAuthTab('register')"
+            class="py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900">
+            Daftar Baru
+          </button>
+        </div>
+
+        <!-- Form Login -->
+        <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Email Terdaftar *</label>
+            <input type="email" id="loginEmail" required placeholder="nama@email.com"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">PIN / Kode Akses (4-8 digit) *</label>
+            <input type="password" id="loginPin" required minlength="4" maxlength="8" placeholder="Contoh: 1234"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm">
+          </div>
+          <button type="submit" id="btnLoginSubmit"
+            class="w-full bg-[#0f172a] hover:bg-slate-800 text-white font-semibold py-3 rounded-xl shadow transition">
+            Masuk ke Dashboard &rarr;
+          </button>
+        </form>
+
+        <!-- Form Daftar Baru -->
+        <form id="registerForm" onsubmit="handleRegister(event)" class="hidden space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Nama Lengkap *</label>
+            <input type="text" id="regNama" required placeholder="Nama lengkap peserta"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Email Aktif *</label>
+            <input type="email" id="regEmail" required placeholder="nama@email.com"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm">
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">No. WhatsApp *</label>
+              <input type="tel" id="regWA" required placeholder="08xxxxxxxxxx"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Buat PIN / Kode Akses *</label>
+              <input type="password" id="regPin" required minlength="4" maxlength="8" placeholder="4-8 digit"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Divisi *</label>
+              <select id="regDivisi" required onchange="toggleDivisiLainnya()"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm bg-white">
+                <option value="">Pilih Divisi</option>
+                <option value="Capital Market">Capital Market</option>
+                <option value="Media">Media</option>
+                <option value="HRD">HRD</option>
+                <option value="PR">PR</option>
+                <option value="Divisi Lainnya">Divisi Lainnya</option>
+              </select>
+              <input type="text" id="regDivisiLainnya" placeholder="Isi nama divisi manual..."
+                class="hidden mt-2 w-full px-4 py-2.5 rounded-xl border border-amber-300 bg-amber-50/40 focus:ring-2 focus:ring-amber-500 outline-none text-sm">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Regional / Cabang *</label>
+              <input type="text" id="regRegional" required placeholder="Contoh: Bandung / Semarang"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm">
+            </div>
+          </div>
+          <button type="submit" id="btnRegSubmit"
+            class="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold py-3 rounded-xl shadow transition">
+            Daftar & Masuk &rarr;
+          </button>
+        </form>
+
+        <p id="authFeedback" class="hidden mt-4 text-xs text-center rounded-xl p-3"></p>
+      </div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="viewDashboard" class="hidden fade-in">
+      <div class="mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">Daftar Sesi Pelatihan</h2>
+          <p class="text-sm text-slate-500">Pilih sesi yang terbuka untuk mengakses materi, studi kasus, dan evaluasi.</p>
+        </div>
+        <span id="syncIndicator" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 font-medium">
+          Terhubung ke Apps Script
+        </span>
+      </div>
+      <div id="sessionGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- RUANG SESI -->
+    <section id="viewSession" class="hidden fade-in">
+      <button onclick="showDashboard()" class="inline-flex items-center text-sm font-medium text-slate-600 hover:text-slate-900 mb-4">
+        &larr; Kembali ke Daftar Sesi
+      </button>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span id="sesCodeBadge" class="inline-block px-2.5 py-0.5 bg-amber-100 text-amber-800 text-xs font-semibold rounded-md"></span>
+            <h2 id="sesTitle" class="text-2xl font-bold text-slate-900 mt-1"></h2>
+            <p id="sesMeta" class="text-sm text-slate-500 mt-1"></p>
+          </div>
+          <span id="sesStatusBadge" class="px-3 py-1 rounded-full text-xs font-semibold"></span>
+        </div>
+
+        <div class="flex flex-wrap gap-2 border-t border-slate-100 mt-5 pt-4">
+          <button onclick="switchTab('daftar')" id="tab-daftar" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-[#0f172a] text-white">1. Kehadiran</button>
+          <button onclick="switchTab('pretest')" id="tab-pretest" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-slate-100 text-slate-700">2. Pre-Test</button>
+          <button onclick="switchTab('materi')" id="tab-materi" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-slate-100 text-slate-700">3. Materi</button>
+          <button onclick="switchTab('tugas')" id="tab-tugas" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-slate-100 text-slate-700">4. Studi Kasus (24)</button>
+          <button onclick="switchTab('posttest')" id="tab-posttest" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-slate-100 text-slate-700">5. Post-Test (10)</button>
+        </div>
+      </div>
+
+      <div id="tabContent" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6"></div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-5 mt-12">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+      <p><strong>ISP Learning Hub</strong> &mdash; Pusat belajar dan berbagi pengetahuan ISP</p>
+      <p class="font-medium text-slate-700">Created by <span class="text-amber-600 font-semibold">Chamid</span></p>
+    </div>
+  </footer>
+
+  <script>
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxQ9nYWOrS6VVZTP246yoG9kjC24B5kmBiXaWew72H8eRImYAl_AlfR3lVhE0vLaSg/exec";
+    const POSTTEST_SHORT_URL = "https://bit.ly/PelatihanManajemenkonflik";
+
+    const SESSIONS = [
+      {
+        code: "SES-01",
+        title: "Manajemen Konflik",
+        trainer: "Chamid Nur Muhajir",
+        date: "Sabtu, 19 Desember 2026 | 19.00 - 21.00 WIB",
+        deadline: "Sabtu, 26 Desember 2026, 23.59 WIB",
+        status: "Buka",
+        statusColor: "bg-emerald-100 text-emerald-700",
+        desc: "Konflik tugas vs hubungan, peta grid konflik, 5 gaya Thomas-Kilmann, dan komunikasi asertif lintas divisi."
+      },
+      {
+        code: "SES-02",
+        title: "Leadership & Pengambilan Keputusan",
+        trainer: "Tim HRD ISP Nasional",
+        date: "Segera Diumumkan",
+        deadline: "H+7 setelah sesi",
+        status: "Segera",
+        statusColor: "bg-amber-100 text-amber-700",
+        desc: "Kepemimpinan komunitas, pendelegasian tugas efektif, dan pengambilan keputusan tim."
+      },
+      {
+        code: "SES-03",
+        title: "Public Speaking & Komunikasi Tim",
+        trainer: "TBA",
+        date: "Coming Soon",
+        deadline: "-",
+        status: "Terkunci",
+        statusColor: "bg-slate-200 text-slate-600",
+        desc: "Slot sesi pelatihan berikutnya untuk pengurus ISP Nasional."
+      }
+    ];
+
+    const PRETEST_QUESTIONS = [
+      { q: "1. Perbedaan utama konflik tugas dan konflik hubungan adalah...", opts: ["Konflik tugas fokus pada arah kerja; konflik hubungan menyangkut emosi/personal", "Konflik tugas selalu merusak tim; konflik hubungan selalu sehat", "Tidak ada perbedaan"], ans: 0 },
+      { q: "2. Jika anggota melewati jalur koordinasi divisi, langkah awal yang tepat adalah...", opts: ["Menyindir di grup umum", "Klarifikasi fakta & alur komunikasi secara asertif", "Mengabaikan"], ans: 1 },
+      { q: "3. Gaya Thomas-Kilmann yang mengintegrasikan tujuan & relasi secara win-win adalah...", opts: ["Competing", "Avoiding", "Collaborating"], ans: 2 }
+    ];
+
+    const POSTTEST_QUESTIONS = [
+      { q: "1. Media dan Capital Market beda jadwal rilis. Respons asertif terbaik?", opts: ["Menyalahkan di grup", "Menyusun timeline bersama berbasis dampak", "Membatalkan sepihak"], ans: 1 },
+      { q: "2. Perbedaan Compromising dan Collaborating adalah...", opts: ["Compromising mencari titik tengah cepat; Collaborating mengintegrasikan solusi penuh", "Compromising selalu menang-kalah", "Collaborating tidak butuh diskusi"], ans: 0 },
+      { q: "3. Kepedulian tujuan tinggi & relasi rendah mencerminkan gaya...", opts: ["Competing", "Accommodating", "Avoiding"], ans: 0 },
+      { q: "4. Kapan gaya Avoiding berguna jangka pendek?", opts: ["Saat emosi memuncak & butuh jeda sebelum mediasi", "Saat deadline lewat 1 minggu", "Saat pelanggaran etika berat"], ans: 0 },
+      { q: "5. Risiko Accommodating berlebihan pada tim adalah...", opts: ["Burnout & ketimpangan beban kerja", "Inovasi meningkat pesat", "Transparansi maksimal"], ans: 0 },
+      { q: "6. Alur komunikasi asertif yang tepat adalah...", opts: ["Fakta -> Dampak -> Kebutuhan/Solusi", "Emosi -> Tuduhan -> Ultimatum", "Diam -> Sindiran"], ans: 0 },
+      { q: "7. Jika koordinator cabang melewatkan laporan ke HRD pusat...", opts: ["Blokir akses", "Ingatkan SOP berjenjang & buka kanal sinkronisasi", "Biarkan berulang"], ans: 1 },
+      { q: "8. Bobot penilaian akhir (Monev) SES-01 adalah...", opts: ["50% Pre-Test & 50% Absen", "40% Post-Test & 60% Studi Kasus", "100% Kehadiran"], ans: 1 },
+      { q: "9. Indikator resolusi sehat lintas divisi (Capital Market, Media, HRD, PR) adalah...", opts: ["PIC, SLA jelas, dan kesepakatan tertulis", "Satu divisi mengalah selamanya", "Tanpa tindak lanjut"], ans: 0 },
+      { q: "10. KKM Post-Test ISP Learning Hub adalah...", opts: ["60", "75", "90"], ans: 1 }
+    ];
+
+    const CASE_BANK_24 = Array.from({ length: 24 }, (_, i) => {
+      const num = i + 1;
+      const divs = ["Capital Market", "Media", "HRD", "PR"];
+      const d1 = divs[i % divs.length];
+      const d2 = divs[(i + 1) % divs.length];
+      return { id: `SK-${String(num).padStart(2, "0")}`, title: `Kasus #${num}: Koordinasi ${d1} & ${d2}` };
+    });
+
+    let currentUser = JSON.parse(localStorage.getItem("isp_hub_session_user") || "null");
+    let currentSession = null;
+
+    function switchAuthTab(mode) {
+      const isLogin = mode === "login";
+      document.getElementById("loginForm").classList.toggle("hidden", !isLogin);
+      document.getElementById("registerForm").classList.toggle("hidden", isLogin);
+      document.getElementById("btnTabLogin").className = isLogin
+        ? "py-2 rounded-lg text-sm font-semibold bg-white text-slate-900 shadow-sm"
+        : "py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900";
+      document.getElementById("btnTabRegister").className = !isLogin
+        ? "py-2 rounded-lg text-sm font-semibold bg-white text-slate-900 shadow-sm"
+        : "py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900";
+      hideAuthFeedback();
+    }
+
+    function showAuthFeedback(msg, isError = false) {
+      const el = document.getElementById("authFeedback");
+      el.textContent = msg;
+      el.className = `mt-4 text-xs text-center rounded-xl p-3 ${isError ? "bg-rose-50 text-rose-700 border border-rose-200" : "bg-emerald-50 text-emerald-700 border border-emerald-200"}`;
+      el.classList.remove("hidden");
+    }
+
+    function hideAuthFeedback() {
+      document.getElementById("authFeedback").classList.add("hidden");
+    }
+
+    function toggleDivisiLainnya() {
+      const sel = document.getElementById("regDivisi");
+      const inp = document.getElementById("regDivisiLainnya");
+      const active = sel.value === "Divisi Lainnya";
+      inp.classList.toggle("hidden", !active);
+      inp.required = active;
+      if (!active) inp.value = "";
+    }
+
+    async function apiRequest(payload) {
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const pin = document.getElementById("loginPin").value.trim();
+      const btn = document.getElementById("btnLoginSubmit");
+      btn.disabled = true;
+      btn.textContent = "Memeriksa akun...";
+
+      try {
+        const data = await apiRequest({ action: "LOGIN", email, pin });
+        if (data && data.ok && data.user) {
+          saveSession(data.user);
+        } else {
+          showAuthFeedback(data?.message || "Email atau PIN tidak ditemukan. Silakan daftar baru.", true);
+        }
+      } catch (err) {
+        showAuthFeedback("Gagal menghubungi Apps Script. Pastikan Web App di-deploy sebagai Anyone & mengembalikan JSON.", true);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = "Masuk ke Dashboard &rarr;";
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const selectedDiv = document.getElementById("regDivisi").value;
+      const customDiv = document.getElementById("regDivisiLainnya").value.trim();
+      const divisi = selectedDiv === "Divisi Lainnya" ? (customDiv || "Divisi Lainnya") : selectedDiv;
+
+      const userPayload = {
+        nama: document.getElementById("regNama").value.trim(),
+        email: document.getElementById("regEmail").value.trim().toLowerCase(),
+        wa: document.getElementById("regWA").value.trim(),
+        pin: document.getElementById("regPin").value.trim(),
+        divisi,
+        regional: document.getElementById("regRegional").value.trim()
+      };
+
+      const btn = document.getElementById("btnRegSubmit");
+      btn.disabled = true;
+      btn.textContent = "Mendaftarkan...";
+
+      try {
+        const data = await apiRequest({ action: "REGISTER", user: userPayload });
+        if (data && data.ok) {
+          saveSession(data.user || userPayload);
+        } else {
+          showAuthFeedback(data?.message || "Pendaftaran gagal. Coba email lain.", true);
+        }
+      } catch (err) {
+        showAuthFeedback("Gagal terhubung ke Apps Script saat mendaftar.", true);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = "Daftar & Masuk &rarr;";
+      }
+    }
+
+    function saveSession(user) {
+      currentUser = user;
+      localStorage.setItem("isp_hub_session_user", JSON.stringify(user));
+      updateHeaderUser();
+      showDashboard();
+    }
+
+    function updateHeaderUser() {
+      if (!currentUser) return;
+      document.getElementById("badgeName").textContent = currentUser.nama;
+      document.getElementById("badgeDiv").textContent = `${currentUser.divisi} • ${currentUser.regional}`;
+      const badge = document.getElementById("userBadge");
+      badge.classList.remove("hidden");
+      badge.classList.add("flex");
+    }
+
+    function logoutUser() {
+      localStorage.removeItem("isp_hub_session_user");
+      currentUser = null;
+      document.getElementById("userBadge").classList.add("hidden");
+      document.getElementById("viewDashboard").classList.add("hidden");
+      document.getElementById("viewSession").classList.add("hidden");
+      document.getElementById("viewAuth").classList.remove("hidden");
+    }
+
+    function goHome() {
+      if (currentUser) showDashboard();
+    }
+
+    function showDashboard() {
+      document.getElementById("viewAuth").classList.add("hidden");
+      document.getElementById("viewSession").classList.add("hidden");
+      document.getElementById("viewDashboard").classList.remove("hidden");
+
+      document.getElementById("sessionGrid").innerHTML = SESSIONS.map(s => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between shadow-sm">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold px-2.5 py-1 bg-slate-100 text-slate-700 rounded-md">${s.code}</span>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${s.statusColor}">${s.status}</span>
+            </div>
+            <h3 class="font-bold text-lg text-slate-900">${s.title}</h3>
+            <p class="text-xs text-slate-500 mt-1">Pemateri: ${s.trainer}</p>
+            <p class="text-sm text-slate-600 mt-3">${s.desc}</p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-slate-100">
+            <p class="text-xs text-slate-500 mb-3">${s.date}</p>
+            <button ${s.status === "Terkunci" ? "disabled" : `onclick="openSession('${s.code}')"`}
+              class="w-full py-2.5 rounded-xl text-sm font-semibold ${s.status === "Terkunci" ? "bg-slate-100 text-slate-400 cursor-not-allowed" : "bg-[#0f172a] hover:bg-slate-800 text-white"}">
+              ${s.status === "Terkunci" ? "Belum Dibuka" : "Masuk Sesi &rarr;"}
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openSession(code) {
+      currentSession = SESSIONS.find(s => s.code === code);
+      if (!currentSession) return;
+      document.getElementById("viewDashboard").classList.add("hidden");
+      document.getElementById("viewSession").classList.remove("hidden");
+      document.getElementById("sesCodeBadge").textContent = currentSession.code;
+      document.getElementById("sesTitle").textContent = currentSession.title;
+      document.getElementById("sesMeta").textContent = `${currentSession.trainer} • ${currentSession.date}`;
+      const sb = document.getElementById("sesStatusBadge");
+      sb.textContent = currentSession.status;
+      sb.className = `px-3 py-1 rounded-full text-xs font-semibold ${currentSession.statusColor}`;
+      switchTab("daftar");
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.className = "tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-slate-100 text-slate-700");
+      document.getElementById(`tab-${tab}`).className = "tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-[#0f172a] text-white";
+      const box = document.getElementById("tabContent");
+
+      if (tab === "daftar") {
+        box.innerHTML = `
+          <h3 class="text-lg font-bold text-slate-900 mb-2">Konfirmasi Kehadiran</h3>
+          <div class="bg-slate-50 rounded-xl p-4 text-sm space-y-1 mb-4 border border-slate-200">
+            <p><strong>Nama:</strong> ${currentUser.nama}</p>
+            <p><strong>Email:</strong> ${currentUser.email}</p>
+            <p><strong>Divisi / Regional:</strong> ${currentUser.divisi} / ${currentUser.regional}</p>
+          </div>
+          <button onclick="submitAttendance()" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold rounded-xl text-sm">
+            Catat Kehadiran
+          </button>
+          <p id="actionStatus" class="hidden text-xs text-emerald-700 mt-3"></p>
+        `;
+      } else if (tab === "pretest") {
+        box.innerHTML = `
+          <h3 class="text-lg font-bold text-slate-900 mb-3">Pre-Test ${currentSession.code}</h3>
+          <form onsubmit="submitQuiz(event, 'PRETEST', PRETEST_QUESTIONS)" class="space-y-4">
+            ${renderQuiz(PRETEST_QUESTIONS, "pre")}
+            <button type="submit" class="px-5 py-2.5 bg-[#0f172a] text-white rounded-xl text-sm font-semibold">Kirim Pre-Test</button>
+          </form>
+          <div id="quizResult" class="hidden mt-4 p-4 rounded-xl text-sm"></div>
+        `;
+      } else if (tab === "materi") {
+        box.innerHTML = `
+          <h3 class="text-lg font-bold text-slate-900 mb-2">Materi & Peta Grid Konflik</h3>
+          <p class="text-sm text-slate-600">Kombinasi Relasi vs Tujuan menentukan gaya komunikasi (Competing, Collaborating, Compromising, Avoiding, Accommodating). Bobot Monev: 40% Post-Test + 60% Studi Kasus.</p>
+        `;
+      } else if (tab === "tugas") {
+        box.innerHTML = `
+          <h3 class="text-lg font-bold text-slate-900 mb-1">Bank 24 Studi Kasus & Pengumpulan</h3>
+          <p class="text-xs text-slate-500 mb-4">Deadline: ${currentSession.deadline} &bull; Rubrik: Materi 35%, Kreativitas 25%, Kerapian 20%, Ketepatan Waktu 20%</p>
+          <form onsubmit="submitCaseTask(event)" class="space-y-4">
+            <select id="caseSelect" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+              ${CASE_BANK_24.map(c => `<option value="${c.id}">${c.id} - ${c.title}</option>`).join("")}
+            </select>
+            <input type="url" id="taskLink" required placeholder="https://docs.google.com/..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm">
+            <textarea id="taskNotes" rows="3" required placeholder="Analisis masalah & komunikasi asertif..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+            <button type="submit" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold rounded-xl text-sm">Kumpulkan Studi Kasus</button>
+          </form>
+          <p id="taskStatus" class="hidden text-xs text-emerald-700 mt-3"></p>
+        `;
+      } else if (tab === "posttest") {
+        box.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Post-Test ${currentSession.code} (10 Soal)</h3>
+              <p class="text-xs text-slate-500">KKM: 75 &bull; <a href="${POSTTEST_SHORT_URL}" target="_blank" class="text-amber-700 underline">${POSTTEST_SHORT_URL}</a></p>
+            </div>
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=96x96&data=${encodeURIComponent(POSTTEST_SHORT_URL)}" alt="QR Post-Test" class="w-20 h-20 rounded-lg border border-slate-200 p-1">
+          </div>
+          <form onsubmit="submitQuiz(event, 'POSTTEST', POSTTEST_QUESTIONS)" class="space-y-4">
+            ${renderQuiz(POSTTEST_QUESTIONS, "post")}
+            <button type="submit" class="px-5 py-2.5 bg-[#0f172a] text-white rounded-xl text-sm font-semibold">Kirim Post-Test</button>
+          </form>
+          <div id="quizResult" class="hidden mt-4 p-4 rounded-xl text-sm"></div>
+        `;
+      }
+    }
+
+    function renderQuiz(list, prefix) {
+      return list.map((item, idx) => `
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60">
+          <p class="text-sm font-semibold text-slate-900 mb-2">${item.q}</p>
+          <div class="space-y-1.5">
+            ${item.opts.map((opt, oi) => `
+              <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                <input type="radio" name="${prefix}_${idx}" value="${oi}" required class="accent-amber-500">
+                <span>${opt}</span>
+              </label>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function submitAttendance() {
+      const res = await apiRequest({ action: "DAFTAR", session: currentSession.code, email: currentUser.email, user: currentUser });
+      const el = document.getElementById("actionStatus");
+      el.textContent = res.ok ? "Kehadiran tercatat di Google Sheets." : (res.message || "Gagal mencatat kehadiran.");
+      el.classList.remove("hidden");
+    }
+
+    async function submitQuiz(e, type, questions) {
+      e.preventDefault();
+      const prefix = type === "PRETEST" ? "pre" : "post";
+      let correct = 0;
+      questions.forEach((q, idx) => {
+        if (Number(document.querySelector(`input[name="${prefix}_${idx}"]:checked`).value) === q.ans) correct++;
+      });
+      const score = Math.round((correct / questions.length) * 100);
+      const passed = score >= 75;
+      await apiRequest({ action: type, session: currentSession.code, email: currentUser.email, score, correct, total: questions.length });
+      const box = document.getElementById("quizResult");
+      box.className = `mt-4 p-4 rounded-xl border text-sm ${passed ? "bg-emerald-50 border-emerald-200 text-emerald-900" : "bg-amber-50 border-amber-200 text-amber-900"}`;
+      box.innerHTML = `<strong>Skor ${type}: ${score}/100</strong> (${correct}/${questions.length} benar) &mdash; ${type === "POSTTEST" ? (passed ? "Lulus KKM (75)" : "Remedial (KKM 75)") : "Tersimpan"}`;
+      box.classList.remove("hidden");
+    }
+
+    async function submitCaseTask(e) {
+      e.preventDefault();
+      const res = await apiRequest({
+        action: "TUGAS",
+        session: currentSession.code,
+        email: currentUser.email,
+        caseId: document.getElementById("caseSelect").value,
+        link: document.getElementById("taskLink").value.trim(),
+        notes: document.getElementById("taskNotes").value.trim()
+      });
+      const el = document.getElementById("taskStatus");
+      el.textContent = res.ok ? "Tugas berhasil dikirim ke Google Sheets." : (res.message || "Gagal mengirim tugas.");
+      el.classList.remove("hidden");
+    }
+
+    if (currentUser) {
+      updateHeaderUser();
+      showDashboard();
+    }
+  </script>
+</body>
+</html>
