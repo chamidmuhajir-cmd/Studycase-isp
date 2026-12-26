@@ -72,15 +72,14 @@ function login_(body) {
 }
 
 function requestReset_(body) {
-  // Jawabannya sama untuk email terdaftar atau tidak, supaya daftar peserta tidak bisa ditebak.
-  const reply = { ok: true, message: "Kalau email ini terdaftar, kode sudah dikirim. Cek juga folder Spam." };
   const email = cleanEmail_(body.email);
   const found = findUser_(email);
-  if (!found) return reply;
+  if (!found) return { ok: false, message: "Mohon maaf, email tidak terdaftar atau salah. Cek lagi penulisannya, atau daftar baru." };
 
   const cache = CacheService.getScriptCache();
   const sent = Number(cache.get(key_("count", email)) || 0);
-  if (cache.get(key_("wait", email)) || sent >= MAX_CODES_PER_HOUR) return reply;
+  if (cache.get(key_("wait", email))) return { ok: true, message: "Kode baru saja dikirim ke email ini. Cek juga folder Spam." };
+  if (sent >= MAX_CODES_PER_HOUR) return { ok: false, message: "Kamu sudah terlalu sering meminta kode. Coba lagi sekitar 1 jam lagi." };
 
   const code = randomCode_();
   MailApp.sendEmail({
@@ -96,7 +95,7 @@ function requestReset_(body) {
   cache.put(key_("code", email), JSON.stringify({ hash: hash_(email + code), attempts: 0, expires: Date.now() + CODE_TTL_SECONDS * 1000 }), CODE_TTL_SECONDS);
   cache.put(key_("wait", email), "1", RESEND_WAIT_SECONDS);
   cache.put(key_("count", email), String(sent + 1), 60 * 60);
-  return reply;
+  return { ok: true, message: "Kode sudah dikirim ke email ini. Cek juga folder Spam." };
 }
 
 function confirmReset_(body) {
