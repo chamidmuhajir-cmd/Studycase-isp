@@ -11,6 +11,7 @@
 const SPREADSHEET_ID = "1D-MoznKDzbs-V6imarvP-43EBpyFFKEKGxsN_GSE5Xc";
 const USERS_SHEET = "Users"; // Timestamp, Nama, Email, WA, PIN, Divisi, Regional
 const LOGS_SHEET = "Logs"; // Timestamp, Action, Session, Email, Detail
+const SESSIONS_SHEET = "Master_Sesi";
 const COL_EMAIL = 3;
 const COL_PIN = 5;
 
@@ -33,6 +34,7 @@ function doPost(e) {
       case "LOGIN": return json_(login_(body));
       case "REQUEST_RESET": return json_(requestReset_(body));
       case "CONFIRM_RESET": return json_(confirmReset_(body));
+      case "SESSIONS": return json_(sessions_(body));
       default: return json_({ ok: false, message: "Aksi tidak dikenal." });
     }
   } catch (err) {
@@ -123,6 +125,31 @@ function confirmReset_(body) {
   savePin_(found.row, pin);
   cache.remove(codeKey);
   return { ok: true, message: "PIN berhasil diganti.", user: publicUser_(found.values) };
+}
+
+/** Isi Master_Sesi untuk halaman web. Link Zoom/Meet hanya dikirim untuk sesi yang sudah didaftari email ini. */
+function sessions_(body) {
+  const rows = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName(SESSIONS_SHEET).getDataRange().getDisplayValues();
+  const registered = registeredSessions_(cleanEmail_(body.email));
+  const header = rows[0];
+  const cell = (row, name) => {
+    const i = header.indexOf(name);
+    return i < 0 ? "" : row[i].trim();
+  };
+  return {
+    ok: true,
+    sessions: rows.slice(1).filter(row => cell(row, "Kode_Sesi")).map(row => {
+      const code = cell(row, "Kode_Sesi");
+      return {
+        code: code,
+        schedule: cell(row, "Tanggal_Waktu"),
+        deadline: cell(row, "Deadline_Tugas"),
+        materi: cell(row, "Ringkasan_Materi"),
+        slideUrl: cell(row, "Link_Materi"),
+        meetingUrl: registered.indexOf(code) >= 0 ? cell(row, "Link_Zoom") : ""
+      };
+    })
+  };
 }
 
 function usersSheet_() {
