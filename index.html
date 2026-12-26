@@ -91,6 +91,46 @@
             class="w-full bg-[#0f172a] hover:bg-slate-800 text-white font-semibold py-3 rounded-xl shadow transition">
             Masuk ke Dashboard &rarr;
           </button>
+          <button type="button" id="btnForgot" onclick="switchAuthTab('forgot')"
+            class="hidden w-full text-sm font-medium text-amber-700 hover:underline">
+            Lupa PIN?
+          </button>
+        </form>
+
+        <!-- Form Lupa PIN -->
+        <form id="forgotForm" onsubmit="handleForgot(event)" class="hidden space-y-4">
+          <p class="text-sm text-slate-600">Kode 6 angka akan dikirim ke email yang kamu pakai saat mendaftar.</p>
+          <div>
+            <label for="forgotEmail" class="block text-sm font-medium text-slate-700 mb-1">Email Terdaftar *</label>
+            <input type="email" id="forgotEmail" required placeholder="nama@email.com"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm">
+          </div>
+          <fieldset id="forgotStep2" disabled class="hidden space-y-4">
+            <div>
+              <label for="forgotCode" class="block text-sm font-medium text-slate-700 mb-1">Kode dari Email *</label>
+              <input type="text" id="forgotCode" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="6 angka"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm">
+            </div>
+            <div>
+              <label for="forgotPin" class="block text-sm font-medium text-slate-700 mb-1">PIN Baru (4-8 digit) *</label>
+              <input type="password" id="forgotPin" required minlength="4" maxlength="8" autocomplete="new-password"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm">
+            </div>
+            <div>
+              <label for="forgotPin2" class="block text-sm font-medium text-slate-700 mb-1">Ulangi PIN Baru *</label>
+              <input type="password" id="forgotPin2" required minlength="4" maxlength="8" autocomplete="new-password"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm">
+            </div>
+          </fieldset>
+          <button type="submit" id="btnForgotSubmit"
+            class="w-full bg-[#0f172a] hover:bg-slate-800 text-white font-semibold py-3 rounded-xl shadow transition">
+            Kirim Kode
+          </button>
+          <button type="button" id="btnResend" onclick="requestResetCode()"
+            class="hidden w-full text-sm font-medium text-amber-700 hover:underline">Kirim ulang kode</button>
+          <button type="button" onclick="switchAuthTab('login')" class="w-full text-sm text-slate-600 hover:underline">
+            Kembali ke Login
+          </button>
         </form>
 
         <!-- Form Daftar Baru -->
@@ -179,11 +219,11 @@
         </div>
 
         <div class="flex flex-wrap gap-2 border-t border-slate-100 mt-5 pt-4">
-          <button onclick="switchTab('daftar')" id="tab-daftar" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-[#0f172a] text-white">1. Kehadiran</button>
+          <button onclick="switchTab('daftar')" id="tab-daftar" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-[#0f172a] text-white">1. Pendaftaran</button>
           <button onclick="switchTab('pretest')" id="tab-pretest" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-slate-100 text-slate-700">2. Pre-Test</button>
           <button onclick="switchTab('materi')" id="tab-materi" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-slate-100 text-slate-700">3. Materi</button>
-          <button onclick="switchTab('tugas')" id="tab-tugas" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-slate-100 text-slate-700">4. Studi Kasus (24)</button>
-          <button onclick="switchTab('posttest')" id="tab-posttest" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-slate-100 text-slate-700">5. Post-Test (10)</button>
+          <button onclick="switchTab('tugas')" id="tab-tugas" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-slate-100 text-slate-700">4. Studi Kasus</button>
+          <button onclick="switchTab('posttest')" id="tab-posttest" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-slate-100 text-slate-700">5. Post-Test</button>
         </div>
       </div>
 
@@ -202,48 +242,18 @@
 
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbybg7YKkKWsyMIftTAg_osgLf6Bvwee6E-x9g5sA7ydTZDoMHeWVPsyxkjpJeZzR3BC/exec";
+    // URL backend akun (backend/Akun.gs). Selama kosong, login memakai backend lama dan "Lupa PIN" disembunyikan.
+    const ACCOUNT_URL = "";
+    const ACCOUNT_ACTIONS = ["REGISTER", "LOGIN", "REQUEST_RESET", "CONFIRM_RESET"];
     const POSTTEST_SHORT_URL = "https://bit.ly/PelatihanManajemenkonflik";
 
-    const SESSIONS = [
-      {
-        code: "SES-01",
-        title: "Manajemen Konflik",
-        trainer: "Chamid Nur Muhajir",
-        date: "Sabtu, 19 Desember 2026 | 19.00 - 21.00 WIB",
-        deadline: "Sabtu, 26 Desember 2026, 23.59 WIB",
-        status: "Buka",
-        statusColor: "bg-emerald-100 text-emerald-700",
-        desc: "Konflik tugas vs hubungan, peta grid konflik, 5 gaya Thomas-Kilmann, dan komunikasi asertif lintas divisi."
-      },
-      {
-        code: "SES-02",
-        title: "Leadership & Pengambilan Keputusan",
-        trainer: "Tim HRD ISP Nasional",
-        date: "Segera Diumumkan",
-        deadline: "H+7 setelah sesi",
-        status: "Segera",
-        statusColor: "bg-amber-100 text-amber-700",
-        desc: "Kepemimpinan komunitas, pendelegasian tugas efektif, dan pengambilan keputusan tim."
-      },
-      {
-        code: "SES-03",
-        title: "Public Speaking & Komunikasi Tim",
-        trainer: "TBA",
-        date: "Coming Soon",
-        deadline: "-",
-        status: "Terkunci",
-        statusColor: "bg-slate-200 text-slate-600",
-        desc: "Slot sesi pelatihan berikutnya untuk pengurus ISP Nasional."
-      }
-    ];
-
-    const PRETEST_QUESTIONS = [
+    const SES01_PRETEST = [
       { q: "1. Perbedaan utama konflik tugas dan konflik hubungan adalah...", opts: ["Konflik tugas fokus pada arah kerja; konflik hubungan menyangkut emosi/personal", "Konflik tugas selalu merusak tim; konflik hubungan selalu sehat", "Tidak ada perbedaan"], ans: 0 },
       { q: "2. Jika anggota melewati jalur koordinasi divisi, langkah awal yang tepat adalah...", opts: ["Menyindir di grup umum", "Klarifikasi fakta & alur komunikasi secara asertif", "Mengabaikan"], ans: 1 },
       { q: "3. Gaya Thomas-Kilmann yang mengintegrasikan tujuan & relasi secara win-win adalah...", opts: ["Competing", "Avoiding", "Collaborating"], ans: 2 }
     ];
 
-    const POSTTEST_QUESTIONS = [
+    const SES01_POSTTEST = [
       { q: "1. Media dan Capital Market beda jadwal rilis. Respons asertif terbaik?", opts: ["Menyalahkan di grup", "Menyusun timeline bersama berbasis dampak", "Membatalkan sepihak"], ans: 1 },
       { q: "2. Perbedaan Compromising dan Collaborating adalah...", opts: ["Compromising mencari titik tengah cepat; Collaborating mengintegrasikan solusi penuh", "Compromising selalu menang-kalah", "Collaborating tidak butuh diskusi"], ans: 0 },
       { q: "3. Kepedulian tujuan tinggi & relasi rendah mencerminkan gaya...", opts: ["Competing", "Accommodating", "Avoiding"], ans: 0 },
@@ -256,7 +266,7 @@
       { q: "10. KKM Post-Test ISP Learning Hub adalah...", opts: ["60", "75", "90"], ans: 1 }
     ];
 
-    const CASE_BANK_24 = Array.from({ length: 24 }, (_, i) => {
+    const SES01_CASES = Array.from({ length: 24 }, (_, i) => {
       const num = i + 1;
       const divs = ["Capital Market", "Media", "HRD", "PR"];
       const d1 = divs[i % divs.length];
@@ -264,17 +274,146 @@
       return { id: `SK-${String(num).padStart(2, "0")}`, title: `Kasus #${num}: Koordinasi ${d1} & ${d2}` };
     });
 
+    // Draf HRD, menunggu dicek pemateri (Thania Audrey). "ans": 0 = A, 1 = B, 2 = C, 3 = D.
+    const SES04_PRETEST = [
+      { q: "1. Apa inti dari kepemimpinan yang efektif?", opts: ["Memegang jabatan tertinggi di tim", "Memengaruhi dan mengarahkan orang menuju tujuan bersama", "Mengerjakan semua tugas penting sendiri", "Memastikan semua anggota selalu setuju"], ans: 1 },
+      { q: "2. Pemimpin meminta masukan tim sebelum mengambil keputusan. Gaya apa ini?", opts: ["Otoriter", "Laissez-faire", "Demokratis (partisipatif)", "Transaksional"], ans: 2 },
+      { q: "3. Anggota baru semangat, tetapi belum paham tugasnya. Apa pendekatan awal yang paling tepat?", opts: ["Memberi arahan jelas dan memantau secara berkala", "Melepasnya bekerja sendiri agar mandiri", "Memindahkan tugasnya ke anggota senior", "Menunggu sampai ia bertanya"], ans: 0 },
+      { q: "4. Mana contoh delegasi yang baik?", opts: ["\"Tolong urus acaranya, ya.\"", "\"Kerjakan saja, nanti kukoreksi semuanya.\"", "\"Siapa saja yang sempat, tolong kerjakan.\"", "\"Tolong buat poster, selesai Jumat, dan tanya aku kalau ada kendala.\""], ans: 3 },
+      { q: "5. Seorang anggota bercerita bahwa ia kewalahan. Mana contoh mendengarkan aktif?", opts: ["Langsung memberi solusi sebelum ia selesai", "Menyimak, lalu merangkum ucapannya untuk memastikan paham", "Membandingkan dengan beban anggota lain", "Mengalihkan obrolan supaya ia tidak sedih"], ans: 1 },
+      { q: "6. Anggota terlambat mengirim laporan. Umpan balik mana yang paling membangun?", opts: ["\"Laporanmu telat dua hari, jadi rekap tertunda. Apa kendalanya?\"", "\"Kamu memang tidak bisa diandalkan.\"", "\"Tidak apa-apa, lupakan saja.\"", "\"Anggota lain bisa, kenapa kamu tidak?\""], ans: 0 },
+      { q: "7. Mana tujuan tim yang paling jelas dan terukur?", opts: ["Menjadi divisi yang lebih baik", "Meningkatkan semangat anggota", "Membuat lebih banyak kegiatan", "Mengadakan 2 kelas saham pemula sebelum 31 Maret"], ans: 3 },
+      { q: "8. Pemimpin menyadari ia sedang kesal, lalu menenangkan diri sebelum rapat. Kemampuan apa ini?", opts: ["Berpikir strategis", "Negosiasi", "Kecerdasan emosional", "Manajemen anggaran"], ans: 2 },
+      { q: "9. Program tim gagal mencapai target. Apa respons pemimpin yang bertanggung jawab?", opts: ["Mengakui hasilnya dan mengajak tim mengevaluasi penyebabnya", "Mencari anggota yang paling bersalah", "Menghapus target dari laporan", "Mengganti program tanpa membahasnya"], ans: 0 },
+      { q: "10. Relawan mulai kurang aktif. Apa langkah pertama yang paling tepat?", opts: ["Mengeluarkannya dari grup", "Menegurnya di grup besar", "Mengajaknya bicara pribadi untuk memahami kendalanya", "Menambah tugas supaya ia terlibat lagi"], ans: 2 }
+    ];
+
+    // Satu sesi = satu objek. Kode, judul, dan urutan mengikuti tab Master_Sesi di sheet backend.
+    // openAt     : jam pendaftaran & Pre-Test dibuka. Hapus baris ini untuk langsung membuka.
+    // startAt    : jam sesi dimulai. Sejak jam ini tab 1 berubah dari pendaftaran menjadi kehadiran.
+    // deadlineAt : lewat jam ini status sesi menjadi "Selesai".
+    // comingSoon : kartu tampil, tetapi sesi belum bisa dimasuki.
+    // Isi yang dikosongkan ([] atau "") otomatis tampil sebagai "belum tersedia".
+    const SESSIONS = [
+      {
+        code: "SES-04",
+        title: "Leadership: Developing Effective Leadership Skills",
+        trainer: "Thania Audrey",
+        date: "Selasa, 29 Desember 2026 | 19.00 WIB",
+        deadline: "Selasa, 5 Januari 2027, 23.59 WIB",
+        openAt: "2026-12-29T19:00:00+07:00",
+        startAt: "2026-12-29T19:00:00+07:00",
+        deadlineAt: "2027-01-05T23:59:59+07:00",
+        desc: "Pelatihan leadership untuk semua divisi ISP Nasional.",
+        pretest: SES04_PRETEST,
+        posttest: [],
+        cases: [],
+        materiTitle: "Materi",
+        materi: "",
+        slideUrl: "",
+        meetingUrl: ""
+      },
+      {
+        code: "SES-01",
+        title: "Manajemen Konflik",
+        trainer: "Chamid Nur Muhajir",
+        date: "Sabtu, 19 Desember 2026 | 19.00 - 21.00 WIB",
+        deadline: "Sabtu, 26 Desember 2026, 23.59 WIB",
+        startAt: "2026-12-19T19:00:00+07:00",
+        deadlineAt: "2026-12-26T23:59:59+07:00",
+        desc: "Konflik tugas vs hubungan, peta grid konflik, 5 gaya Thomas-Kilmann, dan komunikasi asertif lintas divisi.",
+        pretest: SES01_PRETEST,
+        posttest: SES01_POSTTEST,
+        posttestUrl: POSTTEST_SHORT_URL,
+        cases: SES01_CASES,
+        rubric: "Materi 35%, Kreativitas 25%, Kerapian 20%, Ketepatan Waktu 20%",
+        materiTitle: "Materi & Peta Grid Konflik",
+        materi: "Kombinasi Relasi vs Tujuan menentukan gaya komunikasi (Competing, Collaborating, Compromising, Avoiding, Accommodating). Bobot Monev: 40% Post-Test + 60% Studi Kasus.",
+        slideUrl: "",
+        meetingUrl: ""
+      },
+      { code: "SES-02", title: "Public Speaking", trainer: "Pemateri eksternal (menyusul)", date: "Jadwal menyusul", desc: "Sesi pelatihan berikutnya untuk pengurus ISP Nasional.", comingSoon: true },
+      { code: "SES-03", title: "Membuat Konten Video", trainer: "Chamid Nur Muhajir", date: "Jadwal menyusul", desc: "Sesi pelatihan berikutnya untuk pengurus ISP Nasional.", comingSoon: true },
+      { code: "SES-05", title: "Komunikasi Efektif dan Koordinasi Tim", trainer: "Pemateri eksternal (menyusul)", date: "Jadwal menyusul", desc: "Sesi pelatihan berikutnya untuk pengurus ISP Nasional.", comingSoon: true }
+    ];
+
+    const KKM = 75;
+
     let currentUser = JSON.parse(localStorage.getItem("isp_hub_session_user") || "null");
     let currentSession = null;
+    let currentTab = "daftar";
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function hasPassed(iso) {
+      return Boolean(iso) && Date.now() >= new Date(iso).getTime();
+    }
+
+    function isOpen(s) {
+      return !s.comingSoon && (!s.openAt || hasPassed(s.openAt));
+    }
+
+    function formatWIB(iso) {
+      const d = new Date(iso);
+      const tanggal = d.toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta", weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      const jam = d.toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit", hour12: false }).replace(":", ".");
+      return `${tanggal} pukul ${jam} WIB`;
+    }
+
+    function sessionStatus(s) {
+      if (s.comingSoon) return { label: "Segera", color: "bg-slate-200 text-slate-600" };
+      if (!isOpen(s)) return { label: "Belum Dibuka", color: "bg-amber-100 text-amber-700" };
+      if (isFinished(s)) return { label: "Selesai", color: "bg-slate-200 text-slate-600" };
+      return { label: "Buka", color: "bg-emerald-100 text-emerald-700" };
+    }
+
+    // Catatan di perangkat peserta: hasil yang sudah terkirim dan jawaban yang belum dikirim.
+    function storageKey(kind, type) {
+      return `isp_hub_${kind}_${currentUser.email}_${currentSession.code}_${type}`;
+    }
+
+    function readStored(kind, type) {
+      try { return JSON.parse(localStorage.getItem(storageKey(kind, type)) || "null"); } catch (_) { return null; }
+    }
+
+    function writeStored(kind, type, value) {
+      try { localStorage.setItem(storageKey(kind, type), JSON.stringify(value)); } catch (_) { /* penyimpanan penuh atau diblokir */ }
+    }
+
+    function isFinished(s) {
+      return hasPassed(s.deadlineAt);
+    }
+
+    // Terdaftar menurut backend akun (user.sessions) atau menurut catatan di perangkat ini.
+    function isRegistered(s) {
+      if ((currentUser.sessions || []).includes(s.code)) return true;
+      try { return Boolean(localStorage.getItem(`isp_hub_done_${currentUser.email}_${s.code}_PENDAFTARAN`)); } catch (_) { return false; }
+    }
+
+    // Peserta harus mendaftar dulu sebelum Pre-Test terbuka. Sesi yang sudah selesai tidak perlu pendaftaran.
+    function needsRegistration(s) {
+      return !s.comingSoon && !isFinished(s) && !isRegistered(s);
+    }
+
+    function clearStored(kind, type) {
+      try { localStorage.removeItem(storageKey(kind, type)); } catch (_) { /* diblokir */ }
+    }
 
     function switchAuthTab(mode) {
       const isLogin = mode === "login";
       document.getElementById("loginForm").classList.toggle("hidden", !isLogin);
-      document.getElementById("registerForm").classList.toggle("hidden", isLogin);
-      document.getElementById("btnTabLogin").className = isLogin
+      document.getElementById("registerForm").classList.toggle("hidden", mode !== "register");
+      document.getElementById("forgotForm").classList.toggle("hidden", mode !== "forgot");
+      if (mode === "forgot") {
+        document.getElementById("forgotEmail").value = document.getElementById("loginEmail").value;
+        showForgotStep(1);
+      }
+      document.getElementById("btnTabLogin").className = mode !== "register"
         ? "py-2 rounded-lg text-sm font-semibold bg-white text-slate-900 shadow-sm"
         : "py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900";
-      document.getElementById("btnTabRegister").className = !isLogin
+      document.getElementById("btnTabRegister").className = mode === "register"
         ? "py-2 rounded-lg text-sm font-semibold bg-white text-slate-900 shadow-sm"
         : "py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900";
       hideAuthFeedback();
@@ -301,12 +440,38 @@
     }
 
     async function apiRequest(payload) {
-      const res = await fetch(APPS_SCRIPT_URL, {
+      const url = ACCOUNT_URL && ACCOUNT_ACTIONS.includes(payload.action) ? ACCOUNT_URL : APPS_SCRIPT_URL;
+      const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
       return res.json();
+    }
+
+    // Mengirim data sesi. Melempar error bila gagal, supaya peserta tidak mengira datanya sudah masuk.
+    async function sendToSheet(payload) {
+      let data;
+      try {
+        data = await apiRequest(payload);
+      } catch (_) {
+        throw new Error("Gagal terhubung ke server. Cek koneksi internet, lalu coba kirim lagi.");
+      }
+      if (!data || data.ok === false) throw new Error(data?.message || "Data belum tersimpan. Coba kirim lagi.");
+      return data;
+    }
+
+    function setStatus(id, msg, isError = false) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = msg;
+      el.className = `text-sm mt-3 ${isError ? "text-rose-700" : "text-emerald-700"}`;
+    }
+
+    function setBusy(btn, busy, label) {
+      btn.disabled = busy;
+      btn.classList.toggle("opacity-60", busy);
+      btn.textContent = busy ? "Mengirim..." : label;
     }
 
     async function handleLogin(e) {
@@ -318,7 +483,12 @@
       btn.textContent = "Memeriksa akun...";
 
       try {
-        const data = await apiRequest({ action: "LOGIN", email, pin });
+        let data = await apiRequest({ action: "LOGIN", email, pin });
+        // Backend lama menyimpan PIN "0405" sebagai angka 405, jadi coba lagi tanpa nol di depan.
+        const pinTanpaNol = pin.replace(/^0+(?=.)/, "");
+        if (!ACCOUNT_URL && !data?.ok && pinTanpaNol !== pin) {
+          data = await apiRequest({ action: "LOGIN", email, pin: pinTanpaNol });
+        }
         if (data && data.ok && data.user) {
           saveSession(data.user);
         } else {
@@ -329,6 +499,63 @@
       } finally {
         btn.disabled = false;
         btn.innerHTML = "Masuk ke Dashboard &rarr;";
+      }
+    }
+
+    function showForgotStep(step) {
+      const second = step === 2;
+      const fields = document.getElementById("forgotStep2");
+      fields.disabled = !second;
+      fields.classList.toggle("hidden", !second);
+      ["forgotCode", "forgotPin", "forgotPin2"].forEach(id => document.getElementById(id).value = "");
+      document.getElementById("forgotEmail").readOnly = second;
+      document.getElementById("btnResend").classList.toggle("hidden", !second);
+      document.getElementById("btnForgotSubmit").textContent = second ? "Ganti PIN & Masuk" : "Kirim Kode";
+    }
+
+    async function requestResetCode() {
+      const btn = document.getElementById("btnForgotSubmit");
+      const resend = document.getElementById("btnResend");
+      const label = btn.textContent;
+      setBusy(btn, true, label);
+      resend.disabled = true;
+      try {
+        const data = await sendToSheet({ action: "REQUEST_RESET", email: document.getElementById("forgotEmail").value.trim().toLowerCase() });
+        setBusy(btn, false, label);
+        if (document.getElementById("forgotStep2").disabled) showForgotStep(2);
+        showAuthFeedback(`${data.message} Kode berlaku 10 menit. Kirim ulang bisa setelah 1 menit.`);
+      } catch (err) {
+        setBusy(btn, false, label);
+        showAuthFeedback(err.message, true);
+      } finally {
+        resend.disabled = false;
+      }
+    }
+
+    async function handleForgot(e) {
+      e.preventDefault();
+      if (document.getElementById("forgotStep2").disabled) return requestResetCode();
+
+      const pin = document.getElementById("forgotPin").value.trim();
+      if (pin !== document.getElementById("forgotPin2").value.trim()) {
+        return showAuthFeedback("Kedua PIN belum sama. Coba ketik ulang.", true);
+      }
+      const btn = document.getElementById("btnForgotSubmit");
+      const label = btn.textContent;
+      setBusy(btn, true, label);
+      try {
+        const data = await sendToSheet({
+          action: "CONFIRM_RESET",
+          email: document.getElementById("forgotEmail").value.trim().toLowerCase(),
+          code: document.getElementById("forgotCode").value.trim(),
+          pin
+        });
+        switchAuthTab("login");
+        saveSession(data.user);
+      } catch (err) {
+        showAuthFeedback(err.message, true);
+      } finally {
+        setBusy(btn, false, label);
       }
     }
 
@@ -367,8 +594,9 @@
     }
 
     function saveSession(user) {
-      currentUser = user;
-      localStorage.setItem("isp_hub_session_user", JSON.stringify(user));
+      const { pin, ...profile } = user;
+      currentUser = profile;
+      localStorage.setItem("isp_hub_session_user", JSON.stringify(profile));
       updateHeaderUser();
       showDashboard();
     }
@@ -399,13 +627,18 @@
       document.getElementById("viewAuth").classList.add("hidden");
       document.getElementById("viewSession").classList.add("hidden");
       document.getElementById("viewDashboard").classList.remove("hidden");
+      currentSession = null;
 
-      document.getElementById("sessionGrid").innerHTML = SESSIONS.map(s => `
+      document.getElementById("sessionGrid").innerHTML = SESSIONS.map(s => {
+        const status = sessionStatus(s);
+        const mustRegister = needsRegistration(s);
+        const canRegister = mustRegister && isOpen(s);
+        return `
         <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between shadow-sm">
           <div>
             <div class="flex items-center justify-between mb-3">
               <span class="text-xs font-bold px-2.5 py-1 bg-slate-100 text-slate-700 rounded-md">${s.code}</span>
-              <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${s.statusColor}">${s.status}</span>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${status.color}">${status.label}</span>
             </div>
             <h3 class="font-bold text-lg text-slate-900">${s.title}</h3>
             <p class="text-xs text-slate-500 mt-1">Pemateri: ${s.trainer}</p>
@@ -413,13 +646,16 @@
           </div>
           <div class="mt-5 pt-4 border-t border-slate-100">
             <p class="text-xs text-slate-500 mb-3">${s.date}</p>
-            <button ${s.status === "Terkunci" ? "disabled" : `onclick="openSession('${s.code}')"`}
-              class="w-full py-2.5 rounded-xl text-sm font-semibold ${s.status === "Terkunci" ? "bg-slate-100 text-slate-400 cursor-not-allowed" : "bg-[#0f172a] hover:bg-slate-800 text-white"}">
-              ${s.status === "Terkunci" ? "Belum Dibuka" : "Masuk Sesi &rarr;"}
+            ${!s.comingSoon && !mustRegister && !isFinished(s) ? `<p class="text-xs font-semibold text-emerald-700 mb-3">&#10003; Kamu sudah terdaftar</p>` : ""}
+            ${mustRegister && !canRegister ? `<p class="text-xs text-amber-700 mb-3">Pendaftaran dibuka ${formatWIB(s.openAt)}</p>` : ""}
+            <button ${s.comingSoon ? "disabled" : `onclick="${canRegister ? `registerSession('${s.code}', this)` : `openSession('${s.code}')`}"`}
+              class="w-full py-2.5 rounded-xl text-sm font-semibold ${s.comingSoon ? "bg-slate-100 text-slate-400 cursor-not-allowed" : canRegister ? "bg-amber-500 hover:bg-amber-600 text-slate-900" : "bg-[#0f172a] hover:bg-slate-800 text-white"}">
+              ${s.comingSoon ? "Belum Dibuka" : canRegister ? "Daftar Sesi Ini" : "Masuk Sesi &rarr;"}
             </button>
+            <p id="cardStatus-${s.code}" class="hidden"></p>
           </div>
-        </div>
-      `).join("");
+        </div>`;
+      }).join("");
     }
 
     function openSession(code) {
@@ -430,85 +666,174 @@
       document.getElementById("sesCodeBadge").textContent = currentSession.code;
       document.getElementById("sesTitle").textContent = currentSession.title;
       document.getElementById("sesMeta").textContent = `${currentSession.trainer} • ${currentSession.date}`;
-      const sb = document.getElementById("sesStatusBadge");
-      sb.textContent = currentSession.status;
-      sb.className = `px-3 py-1 rounded-full text-xs font-semibold ${currentSession.statusColor}`;
       switchTab("daftar");
+      window.scrollTo({ top: 0 });
+    }
+
+    function showsAttendance(s) {
+      return hasPassed(s.startAt) && !needsRegistration(s);
+    }
+
+    function renderSessionHeader() {
+      const s = currentSession;
+      const status = sessionStatus(s);
+      const sb = document.getElementById("sesStatusBadge");
+      sb.textContent = status.label;
+      sb.className = `px-3 py-1 rounded-full text-xs font-semibold ${status.color}`;
+      const count = list => list.length ? ` (${list.length})` : "";
+      document.getElementById("tab-daftar").textContent = showsAttendance(s) ? "1. Kehadiran" : "1. Pendaftaran";
+      document.getElementById("tab-pretest").textContent = `2. Pre-Test${count(s.pretest)}`;
+      document.getElementById("tab-tugas").textContent = `4. Studi Kasus${count(s.cases)}`;
+      document.getElementById("tab-posttest").textContent = `5. Post-Test${count(s.posttest)}`;
+    }
+
+    function noticeBox(title, body) {
+      return `
+        <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          <p class="font-semibold">${title}</p>
+          <p class="mt-1">${body}</p>
+        </div>`;
+    }
+
+    function notOpenYet(what) {
+      return noticeBox(`${what} belum dibuka`, `Dibuka ${formatWIB(currentSession.openAt)}. Halaman ini terbuka otomatis saat waktunya tiba.`);
     }
 
     function switchTab(tab) {
+      currentTab = tab;
+      renderSessionHeader();
       document.querySelectorAll(".tab-btn").forEach(b => b.className = "tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-slate-100 text-slate-700");
       document.getElementById(`tab-${tab}`).className = "tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-[#0f172a] text-white";
       const box = document.getElementById("tabContent");
+      const s = currentSession;
+      const heading = text => `<h3 class="text-lg font-bold text-slate-900 mb-3">${text}</h3>`;
 
       if (tab === "daftar") {
+        const attending = showsAttendance(s);
+        const title = attending ? "Konfirmasi Kehadiran" : "Daftar Sesi Ini";
+        const done = attending ? readStored("done", "KEHADIRAN") : isRegistered(s);
         box.innerHTML = `
-          <h3 class="text-lg font-bold text-slate-900 mb-2">Konfirmasi Kehadiran</h3>
-          <div class="bg-slate-50 rounded-xl p-4 text-sm space-y-1 mb-4 border border-slate-200">
-            <p><strong>Nama:</strong> ${currentUser.nama}</p>
-            <p><strong>Email:</strong> ${currentUser.email}</p>
-            <p><strong>Divisi / Regional:</strong> ${currentUser.divisi} / ${currentUser.regional}</p>
+          ${heading(title)}
+          <div class="bg-slate-50 rounded-xl p-4 text-sm space-y-1 mb-4 border border-slate-200 break-words">
+            <p><strong>Nama:</strong> ${escapeHtml(currentUser.nama)}</p>
+            <p><strong>Email:</strong> ${escapeHtml(currentUser.email)}</p>
+            <p><strong>Divisi / Regional:</strong> ${escapeHtml(currentUser.divisi)} / ${escapeHtml(currentUser.regional)}</p>
           </div>
-          <button onclick="submitAttendance()" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold rounded-xl text-sm">
-            Catat Kehadiran
-          </button>
-          <p id="actionStatus" class="hidden text-xs text-emerald-700 mt-3"></p>
+          ${!isOpen(s) ? notOpenYet("Pendaftaran") : done ? `
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+              <strong>${attending ? "Kehadiran kamu sudah tercatat." : "Kamu sudah terdaftar di sesi ini."}</strong>
+              ${attending || !s.pretest.length ? "" : `<button onclick="switchTab('pretest')" class="block mt-3 px-5 py-2.5 bg-[#0f172a] text-white font-semibold rounded-xl text-sm">Lanjut ke Pre-Test &rarr;</button>`}
+            </div>` : `
+            <button onclick="${attending ? "submitAttendance(this)" : `registerSession('${s.code}', this)`}" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold rounded-xl text-sm">
+              ${attending ? "Catat Kehadiran" : "Daftar Sekarang"}
+            </button>
+            <p id="actionStatus" class="hidden"></p>`}
         `;
       } else if (tab === "pretest") {
-        box.innerHTML = `
-          <h3 class="text-lg font-bold text-slate-900 mb-3">Pre-Test ${currentSession.code}</h3>
-          <form onsubmit="submitQuiz(event, 'PRETEST', PRETEST_QUESTIONS)" class="space-y-4">
-            ${renderQuiz(PRETEST_QUESTIONS, "pre")}
-            <button type="submit" class="px-5 py-2.5 bg-[#0f172a] text-white rounded-xl text-sm font-semibold">Kirim Pre-Test</button>
-          </form>
-          <div id="quizResult" class="hidden mt-4 p-4 rounded-xl text-sm"></div>
-        `;
+        box.innerHTML = heading(`Pre-Test ${s.code}`) + (
+          !isOpen(s) ? notOpenYet("Pre-Test")
+          : !s.pretest.length ? noticeBox("Pre-Test belum tersedia", "Soal sedang disiapkan.")
+          : needsRegistration(s) ? noticeBox("Daftar dulu, ya", "Pre-Test terbuka setelah kamu mendaftar di sesi ini.") + `
+            <button onclick="registerSession('${s.code}', this)" class="mt-4 px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold rounded-xl text-sm">Daftar Sesi Ini</button>
+            <p id="actionStatus" class="hidden"></p>`
+          : quizSection("PRETEST"));
       } else if (tab === "materi") {
-        box.innerHTML = `
-          <h3 class="text-lg font-bold text-slate-900 mb-2">Materi & Peta Grid Konflik</h3>
-          <p class="text-sm text-slate-600">Kombinasi Relasi vs Tujuan menentukan gaya komunikasi (Competing, Collaborating, Compromising, Avoiding, Accommodating). Bobot Monev: 40% Post-Test + 60% Studi Kasus.</p>
-        `;
+        const link = (url, label) => url ? `<a href="${url}" target="_blank" rel="noopener" class="inline-block px-5 py-2.5 bg-[#0f172a] text-white font-semibold rounded-xl text-sm">${label}</a>` : "";
+        const links = link(s.slideUrl, "Buka Slide") + link(s.meetingUrl, "Masuk Zoom / Meet");
+        box.innerHTML = heading(s.materiTitle) + (s.materi || links ? `
+          <p class="text-sm text-slate-600">${s.materi}</p>
+          <div class="flex flex-wrap gap-2 mt-4">${links}</div>`
+          : noticeBox("Materi belum tersedia", "Slide dan link Zoom akan muncul di sini setelah diterima dari pemateri."));
       } else if (tab === "tugas") {
-        box.innerHTML = `
-          <h3 class="text-lg font-bold text-slate-900 mb-1">Bank 24 Studi Kasus & Pengumpulan</h3>
-          <p class="text-xs text-slate-500 mb-4">Deadline: ${currentSession.deadline} &bull; Rubrik: Materi 35%, Kreativitas 25%, Kerapian 20%, Ketepatan Waktu 20%</p>
+        box.innerHTML = !s.cases.length ? heading("Studi Kasus") + noticeBox("Studi kasus belum tersedia", `Instruksi tugas akan muncul di sini. Tenggat pengumpulan: ${s.deadline}.`) : `
+          <h3 class="text-lg font-bold text-slate-900 mb-1">Bank ${s.cases.length} Studi Kasus & Pengumpulan</h3>
+          <p class="text-xs text-slate-500 mb-4">Deadline: ${s.deadline}${s.rubric ? ` &bull; Rubrik: ${s.rubric}` : ""}</p>
           <form onsubmit="submitCaseTask(event)" class="space-y-4">
             <select id="caseSelect" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
-              ${CASE_BANK_24.map(c => `<option value="${c.id}">${c.id} - ${c.title}</option>`).join("")}
+              ${s.cases.map(c => `<option value="${c.id}">${c.id} - ${c.title}</option>`).join("")}
             </select>
             <input type="url" id="taskLink" required placeholder="https://docs.google.com/..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm">
-            <textarea id="taskNotes" rows="3" required placeholder="Analisis masalah & komunikasi asertif..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+            <textarea id="taskNotes" rows="3" required placeholder="Analisis dan solusi kamu..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
             <button type="submit" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold rounded-xl text-sm">Kumpulkan Studi Kasus</button>
           </form>
-          <p id="taskStatus" class="hidden text-xs text-emerald-700 mt-3"></p>
+          <p id="taskStatus" class="hidden"></p>
         `;
       } else if (tab === "posttest") {
-        box.innerHTML = `
+        box.innerHTML = !s.posttest.length ? heading(`Post-Test ${s.code}`) + noticeBox("Post-Test belum tersedia", "Soal akan muncul di sini setelah diterima dari pemateri.") : `
           <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div>
-              <h3 class="text-lg font-bold text-slate-900">Post-Test ${currentSession.code} (10 Soal)</h3>
-              <p class="text-xs text-slate-500">KKM: 75 &bull; <a href="${POSTTEST_SHORT_URL}" target="_blank" class="text-amber-700 underline">${POSTTEST_SHORT_URL}</a></p>
+              <h3 class="text-lg font-bold text-slate-900">Post-Test ${s.code} (${s.posttest.length} Soal)</h3>
+              <p class="text-xs text-slate-500">KKM: ${KKM}${s.posttestUrl ? ` &bull; <a href="${s.posttestUrl}" target="_blank" rel="noopener" class="text-amber-700 underline">${s.posttestUrl}</a>` : ""}</p>
             </div>
-            <img src="https://api.qrserver.com/v1/create-qr-code/?size=96x96&data=${encodeURIComponent(POSTTEST_SHORT_URL)}" alt="QR Post-Test" class="w-20 h-20 rounded-lg border border-slate-200 p-1">
+            ${s.posttestUrl ? `<img src="https://api.qrserver.com/v1/create-qr-code/?size=96x96&data=${encodeURIComponent(s.posttestUrl)}" alt="QR Post-Test" class="w-20 h-20 rounded-lg border border-slate-200 p-1">` : ""}
           </div>
-          <form onsubmit="submitQuiz(event, 'POSTTEST', POSTTEST_QUESTIONS)" class="space-y-4">
-            ${renderQuiz(POSTTEST_QUESTIONS, "post")}
-            <button type="submit" class="px-5 py-2.5 bg-[#0f172a] text-white rounded-xl text-sm font-semibold">Kirim Post-Test</button>
-          </form>
-          <div id="quizResult" class="hidden mt-4 p-4 rounded-xl text-sm"></div>
+          ${quizSection("POSTTEST")}
         `;
       }
     }
 
-    function renderQuiz(list, prefix) {
+    function quizSection(type) {
+      const done = readStored("done", type);
+      if (done) return quizResult(type, done);
+      const list = type === "PRETEST" ? currentSession.pretest : currentSession.posttest;
+      const label = type === "PRETEST" ? "Pre-Test" : "Post-Test";
+      return `
+        <p class="text-sm text-slate-500 mb-4">Pilih satu jawaban untuk tiap soal. Jawabanmu tersimpan di HP ini sampai dikirim.</p>
+        <form onsubmit="submitQuiz(event, '${type}')" onchange="saveQuizDraft('${type}')" class="space-y-4">
+          ${renderQuiz(list, type)}
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="submit" class="px-5 py-2.5 bg-[#0f172a] text-white rounded-xl text-sm font-semibold">Kirim ${label}</button>
+            <span id="quizProgress" class="text-xs text-slate-500">Terjawab ${countAnswered(type)} / ${list.length}</span>
+          </div>
+        </form>
+        <p id="quizStatus" class="hidden"></p>`;
+    }
+
+    function quizResult(type, r) {
+      const isPost = type === "POSTTEST";
+      const good = !isPost || r.score >= KKM;
+      return `
+        <div class="p-4 rounded-xl border text-sm ${good ? "bg-emerald-50 border-emerald-200 text-emerald-900" : "bg-amber-50 border-amber-200 text-amber-900"}">
+          <p class="font-semibold">${isPost ? "Post-Test" : "Pre-Test"} sudah terkirim</p>
+          <p class="text-2xl font-bold mt-1">${r.score}/100</p>
+          <p class="mt-1">${r.correct} dari ${r.total} jawaban benar.${isPost ? (good ? ` Lulus KKM (${KKM}).` : ` Belum mencapai KKM (${KKM}).`) : " Nilai ini hanya untuk mengukur pemahaman awal."}</p>
+          ${good ? "" : `<button onclick="retryQuiz('${type}')" class="mt-3 px-5 py-2.5 bg-[#0f172a] text-white font-semibold rounded-xl text-sm">Kerjakan Ulang</button>`}
+        </div>`;
+    }
+
+    function retryQuiz(type) {
+      clearStored("done", type);
+      switchTab(currentTab);
+    }
+
+    function collectAnswers(type) {
+      const list = type === "PRETEST" ? currentSession.pretest : currentSession.posttest;
+      return list.map((_, idx) => {
+        const picked = document.querySelector(`input[name="${type}_${idx}"]:checked`);
+        return picked ? Number(picked.value) : null;
+      });
+    }
+
+    function countAnswered(type) {
+      return (readStored("draft", type) || []).filter(a => a !== null).length;
+    }
+
+    function saveQuizDraft(type) {
+      const answers = collectAnswers(type);
+      writeStored("draft", type, answers);
+      document.getElementById("quizProgress").textContent = `Terjawab ${answers.filter(a => a !== null).length} / ${answers.length}`;
+    }
+
+    function renderQuiz(list, type) {
+      const draft = readStored("draft", type) || [];
       return list.map((item, idx) => `
         <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60">
-          <p class="text-sm font-semibold text-slate-900 mb-2">${item.q}</p>
-          <div class="space-y-1.5">
+          <p class="text-sm font-semibold text-slate-900 mb-2">${escapeHtml(item.q)}</p>
+          <div class="space-y-1">
             ${item.opts.map((opt, oi) => `
-              <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
-                <input type="radio" name="${prefix}_${idx}" value="${oi}" required class="accent-amber-500">
-                <span>${opt}</span>
+              <label class="flex items-start gap-2.5 text-sm text-slate-700 cursor-pointer rounded-lg px-2 py-2 hover:bg-white">
+                <input type="radio" name="${type}_${idx}" value="${oi}" required ${draft[idx] === oi ? "checked" : ""} class="accent-amber-500 mt-1 shrink-0">
+                <span><strong>${"ABCD"[oi]}.</strong> ${escapeHtml(opt)}</span>
               </label>
             `).join("")}
           </div>
@@ -516,43 +841,96 @@
       `).join("");
     }
 
-    async function submitAttendance() {
-      const res = await apiRequest({ action: "DAFTAR", session: currentSession.code, email: currentUser.email, user: currentUser });
-      const el = document.getElementById("actionStatus");
-      el.textContent = res.ok ? "Kehadiran tercatat di Google Sheets." : (res.message || "Gagal mencatat kehadiran.");
-      el.classList.remove("hidden");
+    // Satu ketukan untuk mendaftar. Setelah berhasil, peserta langsung dibawa ke Pre-Test.
+    async function registerSession(code, btn) {
+      const s = SESSIONS.find(item => item.code === code);
+      const statusId = currentSession ? "actionStatus" : `cardStatus-${code}`;
+      const label = btn.textContent.trim();
+      setBusy(btn, true, label);
+      try {
+        await sendToSheet({ action: "DAFTAR", jenis: "PENDAFTARAN", session: code, email: currentUser.email, user: currentUser });
+        currentUser.sessions = [...(currentUser.sessions || []), code];
+        try { localStorage.setItem("isp_hub_session_user", JSON.stringify(currentUser)); } catch (_) { /* diblokir */ }
+        openSession(code);
+        writeStored("done", "PENDAFTARAN", { at: new Date().toISOString() });
+        if (s.pretest.length) switchTab("pretest");
+      } catch (err) {
+        setBusy(btn, false, label);
+        setStatus(statusId, err.message, true);
+      }
     }
 
-    async function submitQuiz(e, type, questions) {
+    async function submitAttendance(btn) {
+      const label = btn.textContent.trim();
+      setBusy(btn, true, label);
+      try {
+        await sendToSheet({ action: "DAFTAR", jenis: "KEHADIRAN", session: currentSession.code, email: currentUser.email, user: currentUser });
+        writeStored("done", "KEHADIRAN", { at: new Date().toISOString() });
+        switchTab("daftar");
+      } catch (err) {
+        setBusy(btn, false, label);
+        setStatus("actionStatus", err.message, true);
+      }
+    }
+
+    async function submitQuiz(e, type) {
       e.preventDefault();
-      const prefix = type === "PRETEST" ? "pre" : "post";
-      let correct = 0;
-      questions.forEach((q, idx) => {
-        if (Number(document.querySelector(`input[name="${prefix}_${idx}"]:checked`).value) === q.ans) correct++;
-      });
-      const score = Math.round((correct / questions.length) * 100);
-      const passed = score >= 75;
-      await apiRequest({ action: type, session: currentSession.code, email: currentUser.email, score, correct, total: questions.length });
-      const box = document.getElementById("quizResult");
-      box.className = `mt-4 p-4 rounded-xl border text-sm ${passed ? "bg-emerald-50 border-emerald-200 text-emerald-900" : "bg-amber-50 border-amber-200 text-amber-900"}`;
-      box.innerHTML = `<strong>Skor ${type}: ${score}/100</strong> (${correct}/${questions.length} benar) &mdash; ${type === "POSTTEST" ? (passed ? "Lulus KKM (75)" : "Remedial (KKM 75)") : "Tersimpan"}`;
-      box.classList.remove("hidden");
+      const btn = e.target.querySelector("button[type=submit]");
+      const label = btn.textContent.trim();
+      const list = type === "PRETEST" ? currentSession.pretest : currentSession.posttest;
+      const answers = collectAnswers(type);
+      const correct = list.filter((q, idx) => answers[idx] === q.ans).length;
+      const result = { score: Math.round((correct / list.length) * 100), correct, total: list.length };
+      setBusy(btn, true, label);
+      try {
+        await sendToSheet({
+          action: type, session: currentSession.code, email: currentUser.email, ...result,
+          nama: currentUser.nama, divisi: currentUser.divisi, regional: currentUser.regional,
+          answers: answers.map(a => "ABCD"[a]).join("")
+        });
+        writeStored("done", type, result);
+        clearStored("draft", type);
+        switchTab(currentTab);
+        document.getElementById("tabContent").scrollIntoView({ behavior: "smooth", block: "center" });
+      } catch (err) {
+        setBusy(btn, false, label);
+        setStatus("quizStatus", `${err.message} Jawabanmu masih tersimpan.`, true);
+      }
     }
 
     async function submitCaseTask(e) {
       e.preventDefault();
-      const res = await apiRequest({
-        action: "TUGAS",
-        session: currentSession.code,
-        email: currentUser.email,
-        caseId: document.getElementById("caseSelect").value,
-        link: document.getElementById("taskLink").value.trim(),
-        notes: document.getElementById("taskNotes").value.trim()
-      });
-      const el = document.getElementById("taskStatus");
-      el.textContent = res.ok ? "Tugas berhasil dikirim ke Google Sheets." : (res.message || "Gagal mengirim tugas.");
-      el.classList.remove("hidden");
+      const btn = e.target.querySelector("button[type=submit]");
+      const label = btn.textContent.trim();
+      setBusy(btn, true, label);
+      try {
+        await sendToSheet({
+          action: "TUGAS",
+          session: currentSession.code,
+          email: currentUser.email,
+          caseId: document.getElementById("caseSelect").value,
+          link: document.getElementById("taskLink").value.trim(),
+          notes: document.getElementById("taskNotes").value.trim()
+        });
+        setStatus("taskStatus", "Tugas berhasil dikirim ke Google Sheets.");
+      } catch (err) {
+        setStatus("taskStatus", err.message, true);
+      } finally {
+        setBusy(btn, false, label);
+      }
     }
+
+    document.getElementById("btnForgot").classList.toggle("hidden", !ACCOUNT_URL);
+
+    // Buka otomatis saat jam openAt tercapai, tanpa peserta perlu memuat ulang halaman.
+    SESSIONS.filter(s => s.openAt && !hasPassed(s.openAt)).forEach(s => {
+      const timer = setInterval(() => {
+        if (!hasPassed(s.openAt)) return;
+        clearInterval(timer);
+        if (currentSession === s) switchTab(currentTab);
+        else if (currentUser && !currentSession) showDashboard();
+      }, 5000);
+    });
 
     if (currentUser) {
       updateHeaderUser();
