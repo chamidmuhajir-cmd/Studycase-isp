@@ -3,270 +3,309 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#085372" />
   <title>ISP Learning Hub - Pusat belajar dan berbagi pengetahuan ISP</title>
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    // Warna utama diambil dari logo ISP (#085372).
+    if (window.tailwind) tailwind.config = { theme: { extend: {
+      fontFamily: { sans: ["Plus Jakarta Sans", "system-ui", "sans-serif"] },
+      colors: { brand: { 50: "#eef7fa", 100: "#d6ebf2", 200: "#aed7e4", 300: "#78bbcf", 500: "#1b7fa3", 600: "#0b6488", 700: "#085372", 800: "#06415a", 900: "#042e40" }, sun: { 100: "#fff1cc", 300: "#ffd877", 400: "#ffc247", 500: "#f5ae1f" }, coral: { 100: "#fde4db", 400: "#f2795c", 600: "#c44a2c" } }
+    } } };
+  </script>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Poppins', sans-serif; }
-    .fade-in { animation: fadeIn 0.25s ease-in-out; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    body { font-family: "Plus Jakarta Sans", system-ui, sans-serif; background: #f4f8fa; color: #1c3440; }
+    h1, h2, h3 { letter-spacing: -.02em; text-wrap: balance; }
+    .ico { width: 1.25em; height: 1.25em; flex: none; display: inline-block; vertical-align: -.25em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .card { background: #fff; border-radius: 24px; box-shadow: 0 1px 2px rgb(8 83 114 / .06), 0 10px 30px -12px rgb(8 83 114 / .16); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 48px; padding: .625rem 1.25rem; border-radius: 14px; font-weight: 700; font-size: .9375rem; line-height: 1.25; transition: background-color .15s, transform .15s; }
+    .btn:active { transform: scale(.98); }
+    .btn:disabled { opacity: .65; cursor: progress; }
+    .btn-main { background: #085372; color: #fff; }
+    .btn-main:hover { background: #06415a; }
+    .btn-sun { background: #ffc247; color: #042e40; }
+    .btn-sun:hover { background: #f5ae1f; }
+    .btn-soft { background: #eef7fa; color: #085372; }
+    .btn-soft:hover { background: #d6ebf2; }
+    .label { display: block; font-size: .875rem; font-weight: 600; margin-bottom: .375rem; color: #1c3440; }
+    /* 16px supaya Safari di iPhone/iPad tidak memperbesar halaman saat kolom diketuk */
+    .input { width: 100%; min-height: 48px; padding: .625rem 1rem; border-radius: 14px; border: 1.5px solid #cfdfe6; background: #fff; font-size: 16px; color: #1c3440; }
+    .input:hover { border-color: #78bbcf; }
+    .input:focus { outline: none; border-color: #085372; box-shadow: 0 0 0 4px rgb(27 127 163 / .18); }
+    input.input:read-only { background: #eef7fa; }
+    .input::placeholder { color: #7c929c; }
+    .with-ico { position: relative; display: block; }
+    .with-ico > .ico { position: absolute; left: 1rem; top: 14px; color: #1b7fa3; pointer-events: none; }
+    .with-ico > .input { padding-left: 2.875rem; }
+    :is(button, a, summary):focus-visible { outline: 3px solid #ffc247; outline-offset: 3px; }
+    .opt { display: flex; align-items: flex-start; gap: .75rem; padding: .75rem .875rem; border-radius: 14px; border: 1.5px solid #dbe7ec; background: #fff; cursor: pointer; font-size: .9375rem; line-height: 1.5; transition: border-color .15s, background-color .15s; }
+    .opt:hover { border-color: #78bbcf; }
+    .opt:has(input:checked) { border-color: #085372; background: #eef7fa; font-weight: 600; }
+    .opt:focus-within { box-shadow: 0 0 0 4px rgb(27 127 163 / .18); }
+    .opt input { position: absolute; opacity: 0; }
+    .opt-key { width: 1.75rem; height: 1.75rem; flex: none; display: grid; place-items: center; border-radius: 9px; background: #eef7fa; color: #085372; font-weight: 700; font-size: .8125rem; }
+    .opt:has(input:checked) .opt-key { background: #085372; color: #fff; }
+    .cover { display: block; width: 100%; height: 100%; }
+    .fade-in { animation: fadeIn .3s ease-out; }
+    .spin { animation: spin .9s linear infinite; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { *, .fade-in { animation: none !important; transition: none !important; } }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col">
 
-  <!-- Header -->
-  <header class="bg-[#0f172a] text-white shadow-md sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
-      <div class="flex items-center space-x-3 cursor-pointer" onclick="goHome()">
+  <!-- Ikon: Lucide 1.96.0 (lisensi ISC, https://lucide.dev). Dipakai lewat icon("nama"). -->
+  <svg width="0" height="0" class="absolute" aria-hidden="true">
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></symbol>
+    <symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 5v16" /><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /></symbol>
+    <symbol id="i-briefcase" viewBox="0 0 24 24"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /><rect width="20" height="14" x="2" y="6" rx="2" /></symbol>
+    <symbol id="i-calendar-days" viewBox="0 0 24 24"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /><path d="M8 13h.01" /><path d="M12 13h.01" /><path d="M16 13h.01" /><path d="M8 17h.01" /><path d="M12 17h.01" /><path d="M16 17h.01" /></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+    <symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></symbol>
+    <symbol id="i-clipboard-list" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><path d="M12 11h4" /><path d="M12 16h4" /><path d="M8 11h.01" /><path d="M8 16h.01" /></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></symbol>
+    <symbol id="i-file-pen-line" viewBox="0 0 24 24"><path d="M14.364 13.634a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506l4.013-4.009a1 1 0 0 0-3.004-3.004z" /><path d="M14.487 7.858A1 1 0 0 1 14 7V2" /><path d="M20 19.645V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l2.516 2.516" /><path d="M8 18h1" /></symbol>
+    <symbol id="i-graduation-cap" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /><path d="M22 10v6" /><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></symbol>
+    <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M5 22h14" /><path d="M5 2h14" /><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" /><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" /></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></symbol>
+    <symbol id="i-key-round" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /><circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13" /><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11" /><path d="m9 15 6-6" /></symbol>
+    <symbol id="i-loader-circle" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol>
+    <symbol id="i-log-out" viewBox="0 0 24 24"><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /><rect x="2" y="4" width="20" height="16" rx="2" /></symbol>
+    <symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></symbol>
+    <symbol id="i-message-square-text" viewBox="0 0 24 24"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" /><path d="M7 11h10" /><path d="M7 15h6" /><path d="M7 7h8" /></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" /></symbol>
+    <symbol id="i-presentation" viewBox="0 0 24 24"><path d="M2 3h20" /><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3" /><path d="m7 21 5-5 5 5" /></symbol>
+    <symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z" /><path d="M20.7 3.3 9.34 14.66" /></symbol>
+    <symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" /></symbol>
+    <symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2" /><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2" /><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3" /><path d="M4 22h16" /><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z" /><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3" /></symbol>
+    <symbol id="i-user-round" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5" /><path d="M20 21a8 8 0 0 0-16 0" /></symbol>
+    <symbol id="i-user-round-check" viewBox="0 0 24 24"><path d="M2 21a8 8 0 0 1 13.292-6" /><circle cx="10" cy="8" r="5" /><path d="m16 19 2 2 4-4" /></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /><rect x="2" y="6" width="14" height="12" rx="2" /></symbol>
+  </svg>
+
+  <header class="bg-white sticky top-0 z-30 border-b border-brand-100">
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+      <button type="button" onclick="goHome()" class="flex items-center gap-3 text-left rounded-xl" aria-label="ISP Learning Hub, ke daftar sesi">
         <!-- Logo ISP: ikon saja di layar kecil, logo lengkap mulai layar sedang -->
         <picture class="shrink-0">
           <source media="(min-width: 768px)" srcset="./assets/logo-isp.svg">
-          <img src="./assets/logo-isp-ikon.svg" alt="Logo ISP Investor Saham Pemula"
-            class="h-11 md:h-14 w-auto rounded-xl bg-white p-1 md:px-3 md:py-1.5">
+          <img src="./assets/logo-isp-ikon.svg" alt="Logo ISP Investor Saham Pemula" class="h-10 md:h-12 w-auto">
         </picture>
-        <div>
-          <h1 class="font-bold text-base md:text-lg leading-tight">ISP Learning Hub</h1>
-          <p class="text-xs text-slate-300">Pusat belajar dan berbagi pengetahuan ISP</p>
-        </div>
-      </div>
+        <span class="md:border-l md:border-brand-100 md:pl-4">
+          <span class="block font-extrabold text-brand-700 leading-tight">ISP Learning Hub</span>
+          <span class="hidden sm:block text-xs text-slate-500">Pusat belajar dan berbagi pengetahuan ISP</span>
+        </span>
+      </button>
 
       <div class="flex items-center gap-2">
-        <img src="./assets/logo-isca.png" alt="Logo ISCA"
-          onerror="this.style.display='none';"
-          class="hidden md:block h-8 rounded bg-white px-2 py-0.5 object-contain">
-        <div id="userBadge" class="hidden items-center space-x-3">
+        <img src="./assets/logo-isca.png" alt="Logo ISCA" onerror="this.style.display='none';" class="hidden md:block h-8 object-contain">
+        <div id="userBadge" class="hidden items-center gap-1">
           <!-- Bisa diklik setelah backend akun mendukung profil (lihat loadSessionInfo) -->
           <button type="button" id="btnProfile" onclick="showProfile()" disabled aria-label="Buka profil saya"
-            class="flex items-center gap-2 rounded-xl px-1.5 py-1 text-right enabled:hover:bg-slate-800 transition">
+            class="flex items-center gap-2.5 rounded-2xl pl-1.5 sm:pl-3 pr-1.5 py-1.5 text-right enabled:hover:bg-brand-50 transition">
             <span class="hidden sm:block">
-              <span id="badgeName" class="block text-sm font-semibold leading-none"></span>
-              <span id="badgeDiv" class="block text-xs text-amber-400 mt-1"></span>
+              <span id="badgeName" class="block text-sm font-bold leading-tight capitalize"></span>
+              <span id="badgeDiv" class="block text-xs text-slate-500 mt-0.5 capitalize"></span>
             </span>
-            <span id="badgeInitial" class="h-9 w-9 shrink-0 rounded-full bg-amber-500 text-slate-900 font-bold text-sm flex items-center justify-center"></span>
+            <span id="badgeInitial" class="h-10 w-10 shrink-0 rounded-full bg-brand-700 text-white font-bold grid place-items-center"></span>
           </button>
-          <button onclick="logoutUser()" class="text-xs bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-lg transition">
-            Keluar
+          <button type="button" onclick="logoutUser()" aria-label="Keluar" title="Keluar" class="h-11 w-11 grid place-items-center rounded-xl text-slate-500 hover:bg-brand-50 hover:text-brand-700 transition">
+            <svg class="ico"><use href="#i-log-out"/></svg>
           </button>
         </div>
       </div>
     </div>
   </header>
 
-  <!-- Main -->
-  <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-8">
+  <main class="flex-grow w-full">
 
-    <!-- AUTH: LOGIN & DAFTAR -->
-    <section id="viewAuth" class="max-w-lg mx-auto fade-in">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8">
-        <div class="text-center mb-6">
-          <span class="inline-block px-3 py-1 bg-amber-100 text-amber-800 text-xs font-semibold rounded-full mb-2">
-            Portal Peserta ISP Nasional
-          </span>
-          <h2 class="text-2xl font-bold text-slate-900">ISP Learning Hub</h2>
-          <p class="text-sm text-slate-500 mt-1">Masuk dengan akun terdaftar atau daftar biodata baru.</p>
+    <!-- MASUK & DAFTAR -->
+    <section id="viewAuth" class="max-w-6xl mx-auto lg:px-4 lg:py-10 fade-in">
+      <div class="lg:card lg:grid lg:grid-cols-2 lg:overflow-hidden lg:rounded-3xl lg:bg-white lg:shadow-xl lg:shadow-brand-700/10">
+        <div class="relative overflow-hidden bg-brand-700 text-white px-5 pt-8 pb-20 lg:p-12 lg:min-h-[640px]">
+          <div class="relative z-10 max-w-md">
+            <h1 class="text-3xl lg:text-5xl font-extrabold leading-[1.1]">Belajar bareng, tumbuh bareng ISP</h1>
+            <p class="mt-3 text-brand-100 lg:text-lg">Daftar pelatihan, kerjakan tes, dan lihat nilaimu di satu tempat.</p>
+          </div>
+          <!-- Ilustrasi: grafik yang naik, seperti di logo -->
+          <svg class="absolute right-0 bottom-0 w-44 lg:w-full opacity-40 lg:opacity-100" viewBox="0 0 520 330" aria-hidden="true">
+            <circle cx="410" cy="95" r="52" fill="#ffc247"/>
+            <path d="M0 330V268C90 236 170 262 262 226S430 150 520 158V330Z" fill="#06415a"/>
+            <g fill="#1b7fa3"><rect x="60" y="222" width="62" height="108" rx="10"/><rect x="152" y="180" width="62" height="150" rx="10"/><rect x="244" y="196" width="62" height="134" rx="10"/><rect x="336" y="136" width="62" height="194" rx="10"/></g>
+            <g fill="#78bbcf"><rect x="60" y="222" width="20" height="108" rx="10"/><rect x="152" y="180" width="20" height="150" rx="10"/><rect x="244" y="196" width="20" height="134" rx="10"/><rect x="336" y="136" width="20" height="194" rx="10"/></g>
+            <path d="M40 196C140 196 190 128 268 140S390 92 452 42" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+            <path d="M414 34L462 32L458 80" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
         </div>
 
-        <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl mb-6">
-          <button type="button" id="btnTabLogin" onclick="switchAuthTab('login')"
-            class="py-2 rounded-lg text-sm font-semibold bg-white text-slate-900 shadow-sm">
-            Login
-          </button>
-          <button type="button" id="btnTabRegister" onclick="switchAuthTab('register')"
-            class="py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900">
-            Daftar Baru
-          </button>
+        <div class="relative z-10 -mt-12 mx-4 bg-white rounded-3xl shadow-xl shadow-brand-700/10 p-5 sm:p-8 lg:m-0 lg:shadow-none lg:p-12">
+          <div role="tablist" class="grid grid-cols-2 gap-1 bg-brand-50 p-1 rounded-2xl mb-6">
+            <button type="button" role="tab" id="btnTabLogin" onclick="switchAuthTab('login')"></button>
+            <button type="button" role="tab" id="btnTabRegister" onclick="switchAuthTab('register')"></button>
+          </div>
+
+          <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+            <div>
+              <label for="loginEmail" class="label">Email</label>
+              <span class="with-ico"><svg class="ico"><use href="#i-mail"/></svg><input type="email" id="loginEmail" required autocomplete="email" placeholder="nama@email.com" class="input"></span>
+            </div>
+            <div>
+              <label for="loginPin" class="label">PIN</label>
+              <span class="with-ico"><svg class="ico"><use href="#i-lock"/></svg><input type="password" id="loginPin" required minlength="4" maxlength="8" autocomplete="current-password" placeholder="4 sampai 8 digit" class="input"></span>
+            </div>
+            <button type="submit" id="btnLoginSubmit" class="btn btn-main w-full">Masuk <svg class="ico"><use href="#i-arrow-right"/></svg></button>
+            <button type="button" id="btnForgot" onclick="switchAuthTab('forgot')" class="hidden w-full min-h-[44px] text-sm font-semibold text-brand-600 hover:underline">Lupa PIN?</button>
+          </form>
+
+          <form id="forgotForm" onsubmit="handleForgot(event)" class="hidden space-y-4">
+            <div>
+              <h2 class="text-xl font-extrabold text-brand-900">Lupa PIN</h2>
+              <p class="text-sm text-slate-600 mt-1">Kode 6 angka akan dikirim ke email yang kamu pakai saat mendaftar.</p>
+            </div>
+            <div>
+              <label for="forgotEmail" class="label">Email</label>
+              <span class="with-ico"><svg class="ico"><use href="#i-mail"/></svg><input type="email" id="forgotEmail" required autocomplete="email" placeholder="nama@email.com" class="input"></span>
+            </div>
+            <fieldset id="forgotStep2" disabled class="hidden space-y-4">
+              <div>
+                <label for="forgotCode" class="label">Kode dari email</label>
+                <span class="with-ico"><svg class="ico"><use href="#i-shield-check"/></svg><input type="text" id="forgotCode" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="6 angka" class="input"></span>
+              </div>
+              <div>
+                <label for="forgotPin" class="label">PIN baru (4-8 digit)</label>
+                <span class="with-ico"><svg class="ico"><use href="#i-lock"/></svg><input type="password" id="forgotPin" required minlength="4" maxlength="8" autocomplete="new-password" class="input"></span>
+              </div>
+              <div>
+                <label for="forgotPin2" class="label">Ulangi PIN baru</label>
+                <span class="with-ico"><svg class="ico"><use href="#i-lock"/></svg><input type="password" id="forgotPin2" required minlength="4" maxlength="8" autocomplete="new-password" class="input"></span>
+              </div>
+            </fieldset>
+            <button type="submit" id="btnForgotSubmit" class="btn btn-main w-full">Kirim Kode</button>
+            <button type="button" id="btnResend" onclick="requestResetCode()" class="hidden w-full min-h-[44px] text-sm font-semibold text-brand-600 hover:underline">Kirim ulang kode</button>
+            <button type="button" onclick="switchAuthTab('login')" class="w-full min-h-[44px] text-sm font-semibold text-slate-600 hover:underline">Kembali ke Login</button>
+          </form>
+
+          <form id="registerForm" onsubmit="handleRegister(event)" class="hidden space-y-4">
+            <div>
+              <label for="regNama" class="label">Nama lengkap</label>
+              <span class="with-ico"><svg class="ico"><use href="#i-user-round"/></svg><input type="text" id="regNama" required autocomplete="name" class="input"></span>
+            </div>
+            <div>
+              <label for="regEmail" class="label">Email aktif</label>
+              <span class="with-ico"><svg class="ico"><use href="#i-mail"/></svg><input type="email" id="regEmail" required autocomplete="email" placeholder="nama@email.com" class="input"></span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="regWA" class="label">No. WhatsApp</label>
+                <span class="with-ico"><svg class="ico"><use href="#i-phone"/></svg><input type="tel" id="regWA" required autocomplete="tel" placeholder="08xxxxxxxxxx" class="input"></span>
+              </div>
+              <div>
+                <label for="regPin" class="label">Buat PIN</label>
+                <span class="with-ico"><svg class="ico"><use href="#i-lock"/></svg><input type="password" id="regPin" required minlength="4" maxlength="8" autocomplete="new-password" placeholder="4-8 digit" class="input"></span>
+              </div>
+              <div>
+                <label for="regDivisi" class="label">Divisi</label>
+                <span class="with-ico"><svg class="ico"><use href="#i-briefcase"/></svg><select id="regDivisi" required onchange="toggleDivisiLainnya()" class="input">
+                  <option value="">Pilih divisi</option>
+                  <option value="Capital Market">Capital Market</option>
+                  <option value="Media">Media</option>
+                  <option value="HRD">HRD</option>
+                  <option value="PR">PR</option>
+                  <option value="Divisi Lainnya">Divisi Lainnya</option>
+                </select></span>
+                <input type="text" id="regDivisiLainnya" placeholder="Nama divisi" aria-label="Nama divisi" class="input hidden mt-2">
+              </div>
+              <div>
+                <label for="regRegional" class="label">Regional</label>
+                <span class="with-ico"><svg class="ico"><use href="#i-map-pin"/></svg><input type="text" id="regRegional" required placeholder="Contoh: Bandung" class="input"></span>
+              </div>
+            </div>
+            <button type="submit" id="btnRegSubmit" class="btn btn-main w-full">Daftar & Masuk <svg class="ico"><use href="#i-arrow-right"/></svg></button>
+          </form>
+
+          <p id="authFeedback" role="status" class="hidden"></p>
         </div>
-
-        <!-- Form Login -->
-        <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
-          <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Email Terdaftar *</label>
-            <input type="email" id="loginEmail" required placeholder="nama@email.com"
-              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm">
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">PIN / Kode Akses (4-8 digit) *</label>
-            <input type="password" id="loginPin" required minlength="4" maxlength="8" placeholder="Contoh: 1234"
-              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm">
-          </div>
-          <button type="submit" id="btnLoginSubmit"
-            class="w-full bg-[#0f172a] hover:bg-slate-800 text-white font-semibold py-3 rounded-xl shadow transition">
-            Masuk ke Dashboard &rarr;
-          </button>
-          <button type="button" id="btnForgot" onclick="switchAuthTab('forgot')"
-            class="hidden w-full text-sm font-medium text-amber-700 hover:underline">
-            Lupa PIN?
-          </button>
-        </form>
-
-        <!-- Form Lupa PIN -->
-        <form id="forgotForm" onsubmit="handleForgot(event)" class="hidden space-y-4">
-          <p class="text-sm text-slate-600">Kode 6 angka akan dikirim ke email yang kamu pakai saat mendaftar.</p>
-          <div>
-            <label for="forgotEmail" class="block text-sm font-medium text-slate-700 mb-1">Email Terdaftar *</label>
-            <input type="email" id="forgotEmail" required placeholder="nama@email.com"
-              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm">
-          </div>
-          <fieldset id="forgotStep2" disabled class="hidden space-y-4">
-            <div>
-              <label for="forgotCode" class="block text-sm font-medium text-slate-700 mb-1">Kode dari Email *</label>
-              <input type="text" id="forgotCode" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="6 angka"
-                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm">
-            </div>
-            <div>
-              <label for="forgotPin" class="block text-sm font-medium text-slate-700 mb-1">PIN Baru (4-8 digit) *</label>
-              <input type="password" id="forgotPin" required minlength="4" maxlength="8" autocomplete="new-password"
-                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm">
-            </div>
-            <div>
-              <label for="forgotPin2" class="block text-sm font-medium text-slate-700 mb-1">Ulangi PIN Baru *</label>
-              <input type="password" id="forgotPin2" required minlength="4" maxlength="8" autocomplete="new-password"
-                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm">
-            </div>
-          </fieldset>
-          <button type="submit" id="btnForgotSubmit"
-            class="w-full bg-[#0f172a] hover:bg-slate-800 text-white font-semibold py-3 rounded-xl shadow transition">
-            Kirim Kode
-          </button>
-          <button type="button" id="btnResend" onclick="requestResetCode()"
-            class="hidden w-full text-sm font-medium text-amber-700 hover:underline">Kirim ulang kode</button>
-          <button type="button" onclick="switchAuthTab('login')" class="w-full text-sm text-slate-600 hover:underline">
-            Kembali ke Login
-          </button>
-        </form>
-
-        <!-- Form Daftar Baru -->
-        <form id="registerForm" onsubmit="handleRegister(event)" class="hidden space-y-4">
-          <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Nama Lengkap *</label>
-            <input type="text" id="regNama" required placeholder="Nama lengkap peserta"
-              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm">
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Email Aktif *</label>
-            <input type="email" id="regEmail" required placeholder="nama@email.com"
-              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm">
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-sm font-medium text-slate-700 mb-1">No. WhatsApp *</label>
-              <input type="tel" id="regWA" required placeholder="08xxxxxxxxxx"
-                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm">
-            </div>
-            <div>
-              <label class="block text-sm font-medium text-slate-700 mb-1">Buat PIN / Kode Akses *</label>
-              <input type="password" id="regPin" required minlength="4" maxlength="8" placeholder="4-8 digit"
-                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm">
-            </div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-sm font-medium text-slate-700 mb-1">Divisi *</label>
-              <select id="regDivisi" required onchange="toggleDivisiLainnya()"
-                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm bg-white">
-                <option value="">Pilih Divisi</option>
-                <option value="Capital Market">Capital Market</option>
-                <option value="Media">Media</option>
-                <option value="HRD">HRD</option>
-                <option value="PR">PR</option>
-                <option value="Divisi Lainnya">Divisi Lainnya</option>
-              </select>
-              <input type="text" id="regDivisiLainnya" placeholder="Isi nama divisi manual..."
-                class="hidden mt-2 w-full px-4 py-2.5 rounded-xl border border-amber-300 bg-amber-50/40 focus:ring-2 focus:ring-amber-500 outline-none text-sm">
-            </div>
-            <div>
-              <label class="block text-sm font-medium text-slate-700 mb-1">Regional / Cabang *</label>
-              <input type="text" id="regRegional" required placeholder="Contoh: Bandung / Semarang"
-                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm">
-            </div>
-          </div>
-          <button type="submit" id="btnRegSubmit"
-            class="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold py-3 rounded-xl shadow transition">
-            Daftar & Masuk &rarr;
-          </button>
-        </form>
-
-        <p id="authFeedback" class="hidden mt-4 text-xs text-center rounded-xl p-3"></p>
       </div>
     </section>
 
-    <!-- DASHBOARD -->
+    <!-- DAFTAR SESI -->
     <section id="viewDashboard" class="hidden fade-in">
-      <div class="mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
-        <div>
-          <h2 class="text-2xl font-bold text-slate-900">Daftar Sesi Pelatihan</h2>
-          <p class="text-sm text-slate-500">Pilih sesi yang terbuka untuk mengakses materi, studi kasus, dan evaluasi.</p>
-        </div>
-        <span id="syncIndicator" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 font-medium">
-          Terhubung ke Apps Script
-        </span>
+      <div id="hero" class="relative overflow-hidden bg-brand-700 text-white"></div>
+      <div class="max-w-6xl mx-auto px-4 py-8 lg:py-12">
+        <h2 class="text-2xl font-extrabold text-brand-900 mb-5">Semua pelatihan</h2>
+        <div id="sessionGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
       </div>
-      <div id="sessionGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- RUANG SESI -->
+    <section id="viewSession" class="hidden fade-in max-w-6xl mx-auto px-4 py-5 lg:py-8">
+      <button onclick="showDashboard()" class="inline-flex items-center gap-2 min-h-[44px] text-sm font-semibold text-brand-600 hover:text-brand-800">
+        <svg class="ico"><use href="#i-arrow-left"/></svg>Semua pelatihan
+      </button>
+      <div class="card overflow-hidden mb-5 mt-1">
+        <div class="md:grid md:grid-cols-[1fr_320px]">
+          <div id="sesCover" class="h-36 md:h-full md:order-2"></div>
+          <div class="p-5 md:p-7">
+            <div class="flex items-center gap-2"><span id="sesCodeBadge" class="text-xs font-bold text-brand-600"></span><span id="sesStatusBadge"></span></div>
+            <h2 id="sesTitle" class="text-2xl md:text-3xl font-extrabold text-brand-900 mt-1.5 leading-tight"></h2>
+            <p id="sesMeta" class="text-sm text-slate-600 mt-1.5"></p>
+            <div id="sesInfo" class="mt-5"></div>
+          </div>
+        </div>
+        <nav id="sesTabs" aria-label="Langkah sesi" class="grid grid-cols-5 border-t border-brand-100 px-1 py-3 sm:px-4">
+          <button onclick="switchTab('daftar')" id="tab-daftar" class="tab-btn"></button>
+          <button onclick="switchTab('pretest')" id="tab-pretest" class="tab-btn"></button>
+          <button onclick="switchTab('materi')" id="tab-materi" class="tab-btn"></button>
+          <button onclick="switchTab('tugas')" id="tab-tugas" class="tab-btn"></button>
+          <button onclick="switchTab('posttest')" id="tab-posttest" class="tab-btn"></button>
+        </nav>
+      </div>
+      <div id="tabContent" class="card p-5 md:p-8"></div>
     </section>
 
     <!-- PROFIL: info akun, ganti PIN/email, riwayat & nilai -->
-    <section id="viewProfile" class="hidden fade-in">
-      <button onclick="showDashboard()" class="inline-flex items-center text-sm font-medium text-slate-600 hover:text-slate-900 mb-4">
-        &larr; Kembali ke Daftar Sesi
+    <section id="viewProfile" class="hidden fade-in max-w-6xl mx-auto px-4 py-5 lg:py-8">
+      <button onclick="showDashboard()" class="inline-flex items-center gap-2 min-h-[44px] text-sm font-semibold text-brand-600 hover:text-brand-800">
+        <svg class="ico"><use href="#i-arrow-left"/></svg>Semua pelatihan
       </button>
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-          <h2 class="text-lg font-bold text-slate-900">Akun Saya</h2>
-          <p id="profileMessage" class="hidden"></p>
-          <dl id="profileInfo" class="mt-3 divide-y divide-slate-100"></dl>
-          <div class="grid grid-cols-2 gap-2 mt-4">
-            <button type="button" onclick="openAccountForm('pin')" class="py-2.5 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800">Ganti PIN</button>
-            <button type="button" onclick="openAccountForm('email')" class="py-2.5 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800">Ganti Email</button>
+      <div class="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-6 items-start mt-1">
+        <div class="card overflow-hidden">
+          <div id="profileHead" class="bg-brand-700 text-white p-5"></div>
+          <div class="p-5">
+            <p id="profileMessage" class="hidden"></p>
+            <dl id="profileInfo" class="space-y-4"></dl>
+            <div class="grid grid-cols-2 gap-2 mt-6">
+              <button type="button" onclick="openAccountForm('pin')" class="btn btn-soft px-2"><svg class="ico"><use href="#i-key-round"/></svg>Ganti PIN</button>
+              <button type="button" onclick="openAccountForm('email')" class="btn btn-soft px-2"><svg class="ico"><use href="#i-mail"/></svg>Ganti Email</button>
+            </div>
+            <div id="accountForm"></div>
           </div>
-          <div id="accountForm"></div>
         </div>
-        <div class="lg:col-span-2">
-          <h2 class="text-lg font-bold text-slate-900">Riwayat & Nilai</h2>
-          <p class="text-sm text-slate-500 mb-4">Pelatihan yang kamu ikuti beserta nilainya.</p>
+        <div>
+          <h2 class="text-2xl font-extrabold text-brand-900 mb-4">Riwayat & nilai</h2>
           <div id="resultList"></div>
         </div>
       </div>
     </section>
 
-    <!-- RUANG SESI -->
-    <section id="viewSession" class="hidden fade-in">
-      <button onclick="showDashboard()" class="inline-flex items-center text-sm font-medium text-slate-600 hover:text-slate-900 mb-4">
-        &larr; Kembali ke Daftar Sesi
-      </button>
-
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 mb-6">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <span id="sesCodeBadge" class="inline-block px-2.5 py-0.5 bg-amber-100 text-amber-800 text-xs font-semibold rounded-md"></span>
-            <h2 id="sesTitle" class="text-2xl font-bold text-slate-900 mt-1"></h2>
-            <p id="sesMeta" class="text-sm text-slate-500 mt-1"></p>
-          </div>
-          <span id="sesStatusBadge" class="px-3 py-1 rounded-full text-xs font-semibold"></span>
-        </div>
-
-        <div id="sesInfo" class="mt-5"></div>
-
-        <div class="flex flex-wrap gap-2 border-t border-slate-100 mt-5 pt-4">
-          <button onclick="switchTab('daftar')" id="tab-daftar" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-[#0f172a] text-white">1. Pendaftaran</button>
-          <button onclick="switchTab('pretest')" id="tab-pretest" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-slate-100 text-slate-700">2. Pre-Test</button>
-          <button onclick="switchTab('materi')" id="tab-materi" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-slate-100 text-slate-700">3. Materi</button>
-          <button onclick="switchTab('tugas')" id="tab-tugas" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-slate-100 text-slate-700">4. Studi Kasus</button>
-          <button onclick="switchTab('posttest')" id="tab-posttest" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-slate-100 text-slate-700">5. Post-Test</button>
-        </div>
-      </div>
-
-      <div id="tabContent" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6"></div>
-    </section>
-
   </main>
 
-  <!-- Footer -->
-  <footer class="bg-white border-t border-slate-200 py-5 mt-12">
-    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
-      <p><strong>ISP Learning Hub</strong> &mdash; Pusat belajar dan berbagi pengetahuan ISP</p>
-      <p class="font-medium text-slate-700">Created by <span class="text-amber-600 font-semibold">Chamid</span></p>
+  <footer class="mt-10 border-t border-brand-100 bg-white">
+    <div class="max-w-6xl mx-auto px-4 py-5 flex flex-col sm:flex-row items-center justify-between text-sm text-slate-500 gap-1">
+      <p><strong class="text-brand-700">ISP Learning Hub</strong></p>
+      <p>Created by <span class="text-brand-700 font-semibold">Chamid</span></p>
     </div>
   </footer>
 
@@ -454,19 +493,19 @@
     }
 
     function sessionStatus(s) {
-      if (s.comingSoon) return { label: "Segera", color: "bg-slate-200 text-slate-600" };
-      if (!isOpen(s)) return { label: "Belum Dibuka", color: "bg-amber-100 text-amber-700" };
-      if (isFinished(s)) return { label: "Selesai", color: "bg-slate-200 text-slate-600" };
-      return { label: "Buka", color: "bg-emerald-100 text-emerald-700" };
+      if (s.comingSoon) return { label: "Segera", color: "bg-white text-slate-600" };
+      if (!isOpen(s)) return { label: "Belum dibuka", color: "bg-sun-100 text-brand-900" };
+      if (isFinished(s)) return { label: "Selesai", color: "bg-slate-200 text-slate-700" };
+      return { label: "Dibuka", color: "bg-sun-400 text-brand-900" };
     }
 
     // Catatan di perangkat peserta: hasil yang sudah terkirim dan jawaban yang belum dikirim.
-    function storageKey(kind, type) {
-      return `isp_hub_${kind}_${currentUser.email}_${currentSession.code}_${type}`;
+    function storageKey(kind, type, session = currentSession) {
+      return `isp_hub_${kind}_${currentUser.email}_${session.code}_${type}`;
     }
 
-    function readStored(kind, type) {
-      try { return JSON.parse(localStorage.getItem(storageKey(kind, type)) || "null"); } catch (_) { return null; }
+    function readStored(kind, type, session) {
+      try { return JSON.parse(localStorage.getItem(storageKey(kind, type, session)) || "null"); } catch (_) { return null; }
     }
 
     function writeStored(kind, type, value) {
@@ -493,28 +532,24 @@
     }
 
     function switchAuthTab(mode) {
-      const isLogin = mode === "login";
-      document.getElementById("loginForm").classList.toggle("hidden", !isLogin);
+      document.getElementById("loginForm").classList.toggle("hidden", mode !== "login");
       document.getElementById("registerForm").classList.toggle("hidden", mode !== "register");
       document.getElementById("forgotForm").classList.toggle("hidden", mode !== "forgot");
       if (mode === "forgot") {
         document.getElementById("forgotEmail").value = document.getElementById("loginEmail").value;
         showForgotStep(1);
       }
-      document.getElementById("btnTabLogin").className = mode !== "register"
-        ? "py-2 rounded-lg text-sm font-semibold bg-white text-slate-900 shadow-sm"
-        : "py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900";
-      document.getElementById("btnTabRegister").className = mode === "register"
-        ? "py-2 rounded-lg text-sm font-semibold bg-white text-slate-900 shadow-sm"
-        : "py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900";
+      [["btnTabLogin", "Masuk", mode !== "register"], ["btnTabRegister", "Daftar baru", mode === "register"]].forEach(([id, label, active]) => {
+        const btn = document.getElementById(id);
+        btn.textContent = label;
+        btn.setAttribute("aria-selected", active);
+        btn.className = `min-h-[44px] rounded-xl text-sm font-bold transition ${active ? "bg-white text-brand-700 shadow-sm" : "text-slate-600 hover:text-brand-700"}`;
+      });
       hideAuthFeedback();
     }
 
     function showAuthFeedback(msg, isError = false) {
-      const el = document.getElementById("authFeedback");
-      el.textContent = msg;
-      el.className = `mt-4 text-xs text-center rounded-xl p-3 ${isError ? "bg-rose-50 text-rose-700 border border-rose-200" : "bg-emerald-50 text-emerald-700 border border-emerald-200"}`;
-      el.classList.remove("hidden");
+      setStatus("authFeedback", msg, isError);
     }
 
     function hideAuthFeedback() {
@@ -555,14 +590,20 @@
     function setStatus(id, msg, isError = false) {
       const el = document.getElementById(id);
       if (!el) return;
-      el.textContent = msg;
-      el.className = `text-sm mt-3 ${isError ? "text-rose-700" : "text-emerald-700"}`;
+      el.className = msg ? `flex gap-2.5 text-sm mt-4 rounded-2xl p-3.5 ${isError ? "bg-coral-100 text-coral-600" : "bg-brand-50 text-brand-700"}` : "hidden";
+      el.innerHTML = msg ? `${icon(isError ? "triangle-alert" : "circle-check")}<span>${escapeHtml(msg)}</span>` : "";
     }
 
-    function setBusy(btn, busy, label) {
+    // Selama mengirim, isi tombol (termasuk ikon) diganti pemutar lalu dikembalikan.
+    function setBusy(btn, busy) {
       btn.disabled = busy;
-      btn.classList.toggle("opacity-60", busy);
-      btn.textContent = busy ? "Mengirim..." : label;
+      if (busy) {
+        btn.idleHtml = btn.innerHTML;
+        btn.innerHTML = `${icon("loader-circle", "spin")}Mengirim...`;
+      } else if (btn.idleHtml) {
+        btn.innerHTML = btn.idleHtml;
+        btn.idleHtml = "";
+      }
     }
 
     async function handleLogin(e) {
@@ -570,8 +611,7 @@
       const email = document.getElementById("loginEmail").value.trim().toLowerCase();
       const pin = document.getElementById("loginPin").value.trim();
       const btn = document.getElementById("btnLoginSubmit");
-      btn.disabled = true;
-      btn.textContent = "Memeriksa akun...";
+      setBusy(btn, true);
 
       try {
         let data = await apiRequest({ action: "LOGIN", email, pin });
@@ -586,10 +626,9 @@
           showAuthFeedback(data?.message || "Email atau PIN tidak ditemukan. Silakan daftar baru.", true);
         }
       } catch (err) {
-        showAuthFeedback("Gagal menghubungi Apps Script. Pastikan Web App di-deploy sebagai Anyone & mengembalikan JSON.", true);
+        showAuthFeedback("Gagal terhubung ke server. Cek koneksi internet, lalu coba lagi.", true);
       } finally {
-        btn.disabled = false;
-        btn.innerHTML = "Masuk ke Dashboard &rarr;";
+        setBusy(btn, false);
       }
     }
 
@@ -666,8 +705,7 @@
       };
 
       const btn = document.getElementById("btnRegSubmit");
-      btn.disabled = true;
-      btn.textContent = "Mendaftarkan...";
+      setBusy(btn, true);
 
       try {
         const data = await apiRequest({ action: "REGISTER", user: userPayload });
@@ -677,10 +715,9 @@
           showAuthFeedback(data?.message || "Pendaftaran gagal. Coba email lain.", true);
         }
       } catch (err) {
-        showAuthFeedback("Gagal terhubung ke Apps Script saat mendaftar.", true);
+        showAuthFeedback("Gagal terhubung ke server. Cek koneksi internet, lalu coba lagi.", true);
       } finally {
-        btn.disabled = false;
-        btn.innerHTML = "Daftar & Masuk &rarr;";
+        setBusy(btn, false);
       }
     }
 
@@ -706,7 +743,7 @@
     function updateHeaderUser() {
       if (!currentUser) return;
       document.getElementById("badgeName").textContent = currentUser.nama;
-      document.getElementById("badgeInitial").textContent = String(currentUser.nama || "?").trim().charAt(0).toUpperCase();
+      document.getElementById("badgeInitial").textContent = initial();
       document.getElementById("badgeDiv").textContent = `${currentUser.divisi} • ${currentUser.regional}`;
       const badge = document.getElementById("userBadge");
       badge.classList.remove("hidden");
@@ -720,6 +757,8 @@
       currentUser = null;
       document.getElementById("userBadge").classList.add("hidden");
       document.getElementById("btnProfile").disabled = true;
+      ["loginForm", "registerForm", "forgotForm"].forEach(id => document.getElementById(id).reset());
+      switchAuthTab("login");
       showView("viewAuth");
     }
 
@@ -734,40 +773,50 @@
     function showProfile(message = "") {
       showView("viewProfile");
       currentSession = null;
-      const row = (label, value) => `
-        <div class="py-2.5">
-          <dt class="text-xs text-slate-500">${label}</dt>
-          <dd class="text-sm font-medium text-slate-900 break-words">${escapeHtml(value || "-")}</dd>
+      const row = (ico, label, value, extra = "") => `
+        <div class="flex gap-3 items-center">
+          <span class="h-10 w-10 shrink-0 rounded-xl bg-brand-50 text-brand-600 grid place-items-center">${icon(ico)}</span>
+          <div class="min-w-0">
+            <dt class="text-xs text-slate-500">${label}</dt>
+            <dd class="text-sm font-semibold break-words ${extra}">${escapeHtml(value || "-")}</dd>
+          </div>
         </div>`;
-      document.getElementById("profileInfo").innerHTML = row("Nama", currentUser.nama) + row("Email", currentUser.email)
-        + row("No. WhatsApp", currentUser.wa) + row("Divisi", currentUser.divisi) + row("Regional", currentUser.regional);
+      document.getElementById("profileHead").innerHTML = `
+        <div class="flex items-center gap-4">
+          <span class="h-14 w-14 shrink-0 rounded-full bg-sun-400 text-brand-900 text-2xl font-extrabold grid place-items-center">${escapeHtml(initial())}</span>
+          <h2 class="text-xl font-extrabold leading-tight capitalize min-w-0 break-words">${escapeHtml(currentUser.nama)}</h2>
+        </div>`;
+      document.getElementById("profileInfo").innerHTML = row("mail", "Email", currentUser.email) + row("phone", "No. WhatsApp", currentUser.wa)
+        + row("briefcase", "Divisi", currentUser.divisi) + row("map-pin", "Regional", currentUser.regional, "capitalize");
       document.getElementById("accountForm").innerHTML = "";
       setStatus("profileMessage", message);
+      if (message) document.getElementById("profileMessage").classList.replace("mt-4", "mb-5");
       window.scrollTo({ top: 0 });
       loadResults();
     }
 
-    function field(id, label, attrs) {
+    function field(id, label, attrs, ico = "lock") {
       return `
         <div>
-          <label for="${id}" class="block text-sm font-medium text-slate-700 mb-1">${label}</label>
-          <input id="${id}" required ${attrs} class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm">
+          <label for="${id}" class="label">${label}</label>
+          <span class="with-ico">${icon(ico)}<input id="${id}" required ${attrs} class="input"></span>
         </div>`;
     }
 
     function openAccountForm(kind) {
       const pin = (id, label, auto) => field(id, label, `type="password" minlength="4" maxlength="8" autocomplete="${auto}"`);
-      const submit = label => `<button type="submit" class="w-full py-2.5 bg-[#0f172a] text-white font-semibold rounded-xl text-sm">${label}</button>`;
-      document.getElementById("profileMessage").textContent = "";
+      const submit = label => `<button type="submit" class="btn btn-main w-full">${label}</button>`;
+      setStatus("profileMessage", "");
       document.getElementById("accountForm").innerHTML = `
-        <form onsubmit="${kind === "pin" ? "submitNewPin" : "submitNewEmail"}(event)" class="mt-5 pt-5 border-t border-slate-100 space-y-3">
+        <form onsubmit="${kind === "pin" ? "submitNewPin" : "submitNewEmail"}(event)" class="mt-6 pt-6 border-t border-brand-100 space-y-4">
           ${kind === "pin"
             ? pin("oldPin", "PIN sekarang", "current-password") + pin("newPin", "PIN baru (4-8 digit)", "new-password") + pin("newPin2", "Ulangi PIN baru", "new-password") + submit("Simpan PIN Baru")
-            : field("newEmail", "Email baru", `type="email" autocomplete="email" placeholder="nama@email.com"`) + pin("emailPin", "PIN sekarang", "current-password")
-              + `<fieldset id="emailStep2" disabled class="hidden">${field("emailCode", "Kode dari email baru", `type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="6 angka"`)}</fieldset>`
+            : field("newEmail", "Email baru", `type="email" autocomplete="email" placeholder="nama@email.com"`, "mail") + pin("emailPin", "PIN sekarang", "current-password")
+              + `<fieldset id="emailStep2" disabled class="hidden">${field("emailCode", "Kode dari email baru", `type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="6 angka"`, "shield-check")}</fieldset>`
               + submit("Kirim Kode ke Email Baru")}
           <p id="accountStatus" class="hidden"></p>
         </form>`;
+      document.querySelector("#accountForm input").focus();
     }
 
     function submitNewPin(e) {
@@ -816,7 +865,7 @@
     async function loadResults() {
       const box = document.getElementById("resultList");
       const email = currentUser.email;
-      box.innerHTML = `<p class="text-sm text-slate-500">Mengambil nilai...</p>`;
+      box.innerHTML = `<p class="card p-6 text-sm text-slate-600 flex gap-2.5">${icon("loader-circle", "spin")}Mengambil nilai...</p>`;
       let data;
       try {
         data = await apiRequest({ action: "RESULTS", email, token: localStorage.getItem("isp_hub_token") || "" });
@@ -826,22 +875,21 @@
       if (currentUser?.email !== email) return; // sudah keluar atau ganti akun
       if (data.needLogin) return renderPinForm(box);
       if (!data.ok) {
-        box.innerHTML = noticeBox("Nilai belum bisa dibuka", escapeHtml(data.message)) + `
-          <button onclick="loadResults()" class="mt-4 px-5 py-2.5 bg-[#0f172a] text-white font-semibold rounded-xl text-sm">Coba Lagi</button>`;
+        box.innerHTML = noticeBox("Nilai belum bisa dibuka", escapeHtml(data.message), "triangle-alert") + `
+          <button onclick="loadResults()" class="btn btn-main mt-4">Coba Lagi</button>`;
         return;
       }
       box.innerHTML = `
         ${data.needVerify ? verifyBox() : ""}
-        ${data.results.length ? `<div class="grid grid-cols-1 lg:grid-cols-2 gap-5">${data.results.map(resultCard).join("")}</div>`
-          : data.needVerify ? "" : noticeBox("Belum ada riwayat", "Riwayat muncul di sini setelah kamu mendaftar di salah satu sesi.")}`;
+        ${data.results.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-5">${data.results.map(resultCard).join("")}</div>`
+          : data.needVerify ? "" : noticeBox("Belum ada riwayat", "Riwayat muncul di sini setelah kamu mendaftar di salah satu sesi.", "book-open")}`;
     }
 
     function renderPinForm(box) {
       box.innerHTML = `
-        <form onsubmit="unlockResults(event)" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 max-w-md space-y-3">
-          <label for="resultPin" class="block text-sm font-medium text-slate-700">Masukkan PIN untuk melihat nilai kamu</label>
-          <input type="password" id="resultPin" required minlength="4" maxlength="8" autocomplete="current-password" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm">
-          <button type="submit" class="px-5 py-2.5 bg-[#0f172a] text-white font-semibold rounded-xl text-sm">Lihat Nilai</button>
+        <form onsubmit="unlockResults(event)" class="card p-5 md:p-7 max-w-md space-y-4">
+          ${field("resultPin", "Masukkan PIN untuk melihat nilai kamu", `type="password" minlength="4" maxlength="8" autocomplete="current-password"`)}
+          <button type="submit" class="btn btn-main w-full">Lihat Nilai</button>
           <p id="resultStatus" class="hidden"></p>
         </form>`;
     }
@@ -871,13 +919,15 @@
 
     function verifyBox() {
       return `
-        <form onsubmit="submitVerify(event)" class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 mb-5 space-y-3">
-          <p class="font-semibold">Ada nilai pelatihan sebelumnya untuk email ini</p>
-          <p>Supaya tidak dibuka orang lain, kami kirim kode ke <strong class="break-all">${escapeHtml(currentUser.email)}</strong>. Cukup sekali saja.</p>
-          <input type="text" id="verifyCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="Kode 6 angka" aria-label="Kode 6 angka dari email"
-            class="hidden w-full sm:max-w-xs px-4 py-2.5 rounded-xl border border-slate-300 text-slate-800 text-sm">
-          <button type="submit" class="block px-5 py-2.5 bg-[#0f172a] text-white font-semibold rounded-xl text-sm">Kirim Kode</button>
-          <p id="resultStatus" class="hidden"></p>
+        <form onsubmit="submitVerify(event)" class="rounded-3xl bg-sun-100 p-5 md:p-6 text-sm text-brand-900 mb-5 flex gap-4">
+          <span class="hidden sm:grid h-12 w-12 shrink-0 rounded-2xl bg-sun-400 place-items-center text-lg">${icon("shield-check")}</span>
+          <div class="space-y-3 min-w-0">
+            <p class="font-extrabold text-base">Ada nilai pelatihan sebelumnya untuk email ini</p>
+            <p>Supaya tidak dibuka orang lain, kami kirim kode ke <strong class="break-all">${escapeHtml(currentUser.email)}</strong>. Cukup sekali saja.</p>
+            <input type="text" id="verifyCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="Kode 6 angka" aria-label="Kode 6 angka dari email" class="input hidden sm:max-w-xs">
+            <button type="submit" class="btn btn-main">Kirim Kode</button>
+            <p id="resultStatus" class="hidden"></p>
+          </div>
         </form>`;
     }
 
@@ -900,33 +950,46 @@
 
     function resultCard(r) {
       const time = parseWIB(r.schedule);
-      const row = (label, value, muted) => `
-        <div class="flex justify-between gap-4 py-2.5">
-          <dt class="text-sm text-slate-500">${label}</dt>
-          <dd class="text-sm text-right ${muted ? "text-slate-500" : "font-semibold text-slate-900"}">${value}</dd>
+      // Batang nilai 0 sampai 100. Tanda kecil di Post-Test menunjukkan batas lulus.
+      const bar = (label, value, empty, color, mark = null) => `
+        <div>
+          <div class="flex justify-between items-baseline gap-3">
+            <dt class="text-sm font-medium text-slate-600">${label}</dt>
+            <dd class="${value === null ? "text-sm text-slate-500" : "text-lg font-extrabold text-brand-900"}">${value === null ? empty : scoreText(value)}</dd>
+          </div>
+          <div class="relative h-2.5 rounded-full bg-brand-50 mt-1.5" aria-hidden="true">
+            ${value === null ? "" : `<div class="h-full rounded-full ${color}" style="width:${Math.max(0, Math.min(100, value))}%"></div>`}
+            ${mark === null || value === null ? "" : `<span class="absolute -top-1 h-[18px] w-0.5 bg-brand-900" style="left:${mark}%"></span>`}
+          </div>
         </div>`;
-      const score = (label, value, empty, extra = "") => value === null ? row(label, empty, true) : row(label, scoreText(value) + extra);
-      const kkm = r.passed === null ? "" : ` <span class="font-medium ${r.passed ? "text-emerald-700" : "text-amber-700"}">(${r.passed ? "lulus" : "belum lulus"}, batas ${scoreText(r.kkm)})</span>`;
+      const passed = r.passed === null ? "" : `<p class="text-xs font-semibold mt-2 flex items-center gap-1.5 ${r.passed ? "text-brand-600" : "text-coral-600"}">${icon(r.passed ? "circle-check" : "info")}${r.passed ? "Lulus" : "Belum lulus"}, batas nilai ${scoreText(r.kkm)}</p>`;
       const missing = [r.post === null && "Post-Test", r.task === null && "nilai tugas"].filter(Boolean).join(" dan ");
-      const finalNote = !r.finalReleased ? "Belum dirilis HRD." : r.final === null ? `Menunggu ${missing || "bobot nilai"}.` : `${r.weightPost}% Post-Test + ${r.weightTask}% tugas`;
+      const finalNote = !r.finalReleased ? "Belum dirilis HRD" : r.final === null ? `Menunggu ${missing || "bobot nilai"}` : `${r.weightPost}% Post-Test + ${r.weightTask}% tugas`;
+      const done = r.final !== null;
       return `
-        <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-          <span class="text-xs font-bold px-2.5 py-1 bg-slate-100 text-slate-700 rounded-md">${escapeHtml(r.code)}</span>
-          <h3 class="font-bold text-lg text-slate-900 mt-3">${escapeHtml(r.title)}</h3>
-          <p class="text-xs text-slate-500 mt-1">${time ? zoneDate(time.start, "Asia/Jakarta") : "Jadwal menyusul"} &bull; Pemateri: ${escapeHtml(r.trainer)}</p>
-          <dl class="mt-4 divide-y divide-slate-100 border-t border-slate-100">
-            ${row("Kehadiran", escapeHtml(r.attendance || "Belum tercatat"), !r.attendance)}
-            ${score("Pre-Test", r.pre, "Belum mengisi")}
-            ${score("Post-Test", r.post, "Belum mengisi", kkm)}
-            ${score("Nilai tugas", r.task, r.taskSent ? "Sudah dikirim, belum dinilai" : "Belum mengumpulkan")}
-          </dl>
-          ${r.note ? `<p class="text-sm text-slate-600 bg-slate-50 rounded-xl p-3 mt-1"><strong>Catatan tugas:</strong> ${escapeHtml(r.note)}</p>` : ""}
-          <div class="mt-4 rounded-xl p-4 flex items-center justify-between gap-4 ${r.final === null ? "bg-slate-100 text-slate-600" : "bg-[#0f172a] text-white"}">
-            <div>
-              <p class="text-sm font-semibold">Nilai akhir</p>
-              <p class="text-xs opacity-80 mt-0.5">${finalNote}</p>
+        <article class="card overflow-hidden flex flex-col">
+          <div class="relative h-28">${cover(r.code)}</div>
+          <div class="p-5 md:p-6 flex-1 flex flex-col">
+            <h3 class="font-extrabold text-lg text-brand-900 leading-snug">${escapeHtml(r.title)}</h3>
+            <ul class="text-sm text-slate-600 mt-2 space-y-1.5">
+              <li class="flex gap-2">${icon("calendar-days", "text-brand-500 mt-0.5")}${time ? zoneDate(time.start, "Asia/Jakarta") : "Jadwal menyusul"}</li>
+              <li class="flex gap-2">${icon("user-round", "text-brand-500 mt-0.5")}${escapeHtml(r.trainer)}</li>
+              <li class="flex gap-2">${icon("user-round-check", "text-brand-500 mt-0.5")}${r.attendance ? escapeHtml(r.attendance) : "Kehadiran belum tercatat"}</li>
+            </ul>
+            <dl class="mt-5 space-y-4 flex-1">
+              ${bar("Pre-Test", r.pre, "Belum mengisi", "bg-brand-300")}
+              <div>${bar("Post-Test", r.post, "Belum mengisi", "bg-brand-700", r.kkm)}${passed}</div>
+              ${bar("Nilai tugas", r.task, r.taskSent ? "Sudah dikirim, belum dinilai" : "Belum mengumpulkan", "bg-coral-400")}
+            </dl>
+            ${r.note ? `<div class="text-sm bg-brand-50 rounded-2xl p-4 mt-5"><p class="font-bold text-brand-700 flex gap-2 items-center">${icon("message-square-text")}Catatan tugas</p><p class="mt-1 text-slate-700">${escapeHtml(r.note)}</p></div>` : ""}
+            <div class="mt-5 rounded-2xl p-4 flex items-center gap-3 ${done ? "bg-brand-700 text-white" : "bg-brand-50 text-slate-600"}">
+              <span class="h-11 w-11 shrink-0 rounded-xl grid place-items-center ${done ? "bg-sun-400 text-brand-900" : "bg-white text-brand-300"}">${icon(done ? "trophy" : "hourglass")}</span>
+              <div class="flex-1 min-w-0">
+                <p class="font-bold">Nilai akhir</p>
+                <p class="text-xs ${done ? "text-brand-100" : ""}">${finalNote}</p>
+              </div>
+              ${done ? `<p class="text-3xl font-extrabold">${scoreText(r.final)}</p>` : ""}
             </div>
-            <p class="text-2xl font-bold">${r.final === null ? "-" : scoreText(r.final)}</p>
           </div>
         </article>`;
     }
@@ -940,43 +1003,119 @@
     }
 
     function renderSessionGrid() {
+      renderHero();
       document.getElementById("sessionGrid").innerHTML = SESSIONS.map(s => {
         const status = sessionStatus(s);
-        const mustRegister = needsRegistration(s);
-        const canRegister = mustRegister && isOpen(s);
+        const canRegister = needsRegistration(s) && isOpen(s);
+        const joined = !s.comingSoon && !needsRegistration(s) && !isFinished(s);
         return `
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between shadow-sm">
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <span class="text-xs font-bold px-2.5 py-1 bg-slate-100 text-slate-700 rounded-md">${s.code}</span>
-              <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${status.color}">${status.label}</span>
-            </div>
-            <h3 class="font-bold text-lg text-slate-900">${s.title}</h3>
-            <p class="text-xs text-slate-500 mt-1">Pemateri: ${s.trainer}</p>
-            <p class="text-sm text-slate-600 mt-3">${s.desc}</p>
+        <article class="card overflow-hidden flex flex-col">
+          <div class="relative h-36">
+            ${cover(s.code)}
+            <span class="absolute top-3 right-3 text-xs font-bold px-3 py-1.5 rounded-full ${status.color}">${status.label}</span>
           </div>
-          <div class="mt-5 pt-4 border-t border-slate-100">
-            <p class="text-xs text-slate-500 mb-3">${scheduleText(s)}</p>
-            ${!s.comingSoon && !mustRegister && !isFinished(s) ? `<p class="text-xs font-semibold text-emerald-700 mb-3">&#10003; Kamu sudah terdaftar</p>` : ""}
-            ${mustRegister && !canRegister ? `<p class="text-xs text-amber-700 mb-3">Pendaftaran dibuka ${formatWIB(s.openAt)}</p>` : ""}
-            <button ${s.comingSoon ? "disabled" : `onclick="${canRegister ? `registerSession('${s.code}', this)` : `openSession('${s.code}')`}"`}
-              class="w-full py-2.5 rounded-xl text-sm font-semibold ${s.comingSoon ? "bg-slate-100 text-slate-400 cursor-not-allowed" : canRegister ? "bg-amber-500 hover:bg-amber-600 text-slate-900" : "bg-[#0f172a] hover:bg-slate-800 text-white"}">
-              ${s.comingSoon ? "Belum Dibuka" : canRegister ? "Daftar Sesi Ini" : "Masuk Sesi &rarr;"}
-            </button>
+          <div class="p-5 flex-1 flex flex-col">
+            <h3 class="font-extrabold text-lg text-brand-900 leading-snug">${s.title}</h3>
+            <p class="text-sm text-slate-600 mt-2 flex-1">${s.desc}</p>
+            <ul class="text-sm text-slate-600 mt-4 space-y-2">
+              <li class="flex gap-2.5">${icon("user-round", "text-brand-500 mt-0.5")}<span>${s.trainer}</span></li>
+              <li class="flex gap-2.5">${icon("calendar-days", "text-brand-500 mt-0.5")}<span>${s.startAt ? `${zoneDate(s.startAt, "Asia/Jakarta")}, ${zoneTime(s.startAt, "Asia/Jakarta")} WIB` : "Jadwal menyusul"}</span></li>
+              ${joined ? `<li class="flex gap-2.5 font-semibold text-brand-700">${icon("circle-check", "mt-0.5")}Kamu sudah terdaftar</li>` : ""}
+            </ul>
+            ${s.comingSoon ? "" : needsRegistration(s) && !canRegister ? `<p class="mt-5 text-sm font-semibold text-brand-700">Pendaftaran dibuka ${formatWIB(s.openAt)}</p>` : `
+            <button onclick="${canRegister ? `registerSession('${s.code}', this)` : `openSession('${s.code}')`}" class="btn mt-5 w-full ${canRegister ? "btn-main" : "btn-soft"}">
+              ${canRegister ? "Daftar sesi ini" : isFinished(s) ? "Lihat sesi" : "Masuk sesi"}${icon("arrow-right")}
+            </button>`}
             <p id="cardStatus-${s.code}" class="hidden"></p>
           </div>
-        </div>`;
+        </article>`;
       }).join("");
     }
 
-    function openSession(code) {
+    // Sesi terdekat yang belum selesai, beserta langkah peserta berikutnya.
+    function renderHero() {
+      const box = document.getElementById("hero");
+      const s = SESSIONS.filter(x => !x.comingSoon && isOpen(x) && x.startAt && !isFinished(x)).sort((a, b) => new Date(a.startAt) - new Date(b.startAt))[0];
+      const hello = `<p class="text-lg text-brand-100">Halo, <span class="capitalize font-bold text-white">${escapeHtml(String(currentUser.nama || "").trim().split(/\s+/)[0])}</span></p>`;
+      if (!s) {
+        box.innerHTML = `<div class="max-w-6xl mx-auto px-4 py-8 lg:py-12">${hello}<h1 class="text-3xl lg:text-4xl font-extrabold mt-1">Mau belajar apa hari ini?</h1></div>`;
+        return;
+      }
+      const register = needsRegistration(s);
+      const pretestDone = Boolean(readStored("done", "PRETEST", s));
+      const next = register ? ["Daftar sekarang", `registerSession('${s.code}', this)`]
+        : !pretestDone && s.pretest.length && !hasPassed(s.startAt) ? ["Kerjakan Pre-Test", `openSession('${s.code}', 'pretest')`]
+        : ["Masuk sesi", `openSession('${s.code}')`];
+      const days = Math.round((dayNumber(s.startAt) - dayNumber(new Date())));
+      const when = days > 1 ? `${days} hari lagi` : days === 1 ? "Besok" : days === 0 && !hasPassed(s.endAt || s.startAt) ? "Hari ini" : "Tahap tugas";
+      box.innerHTML = `
+        <div class="max-w-6xl mx-auto lg:px-4 ">
+          <div class="px-4 lg:px-0 py-8 lg:py-14 lg:w-[56%]">
+            ${hello}
+            <h1 class="text-3xl lg:text-[2.75rem] font-extrabold leading-[1.1] mt-2">${s.title}</h1>
+            <ul class="mt-5 space-y-2.5 text-brand-100">
+              <li class="flex gap-3">${icon("calendar-days", "text-sun-400 mt-0.5")}<span>${zoneDate(s.startAt, "Asia/Jakarta")} <strong class="text-white whitespace-nowrap">(${when})</strong></span></li>
+              <li class="flex gap-3">${icon("clock", "text-sun-400 mt-0.5")}<span>${allZones(s.startAt, s.endAt).join(", ")}</span></li>
+              <li class="flex gap-3">${icon("user-round", "text-sun-400 mt-0.5")}<span>${s.trainer}</span></li>
+            </ul>
+            <div class="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
+              <button onclick="${next[1]}" class="btn btn-sun w-full sm:w-auto sm:px-7">${next[0]}${icon("arrow-right")}</button>
+              ${register ? "" : `<span class="flex gap-2 text-sm font-semibold">${icon("circle-check", "text-sun-400")}${pretestDone ? "Terdaftar, Pre-Test selesai" : "Kamu sudah terdaftar"}</span>`}
+            </div>
+            <p id="heroStatus" class="hidden"></p>
+          </div>
+          </div>
+        <div class="hidden lg:block absolute inset-y-0 right-0 w-[42%]">${cover(s.code)}</div>`;
+    }
+
+    // Nomor hari menurut kalender WIB, supaya "besok" tidak bergeser karena jam.
+    function dayNumber(date) {
+      return Math.floor((new Date(date).getTime() + 7 * 3600000) / 86400000);
+    }
+
+    function initial() {
+      return (String(currentUser.nama || "").trim().charAt(0) || "?").toUpperCase();
+    }
+
+    function icon(name, cls = "") {
+      return `<svg class="ico ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+    }
+
+    // Gambar sampul per sesi. Sesi baru tanpa gambar memakai sampul grafik.
+    function cover(code) {
+      const art = {
+        // Leadership: bendera di puncak
+        "SES-04": ["#aed7e4", `<circle cx="140" cy="66" r="24" fill="#ffc247"/><path d="M0 200V150L86 84L150 140L232 60L400 176V200Z" fill="#78bbcf"/>
+          <g transform="translate(0 36)"><path d="M70 200L206 46L340 200Z" fill="#085372"/><path d="M206 46L340 200H232L214 128Z" fill="#06415a"/><path d="M206 46L176 80L196 90L208 78L222 92L237 82Z" fill="#fff"/>
+          <path d="M206 50V8" stroke="#042e40" stroke-width="5" stroke-linecap="round"/><path d="M208 8C224 2 232 18 250 10V34C232 42 224 26 208 32Z" fill="#f2795c"/></g>`],
+        // Manajemen Konflik: dua gelembung percakapan yang bertemu
+        "SES-01": ["#fde4db", `<g transform="translate(48 28) scale(.76)"><path d="M66 34H214A20 20 0 0 1 234 54V104A20 20 0 0 1 214 124H122L90 152V124H66A20 20 0 0 1 46 104V54A20 20 0 0 1 66 34Z" fill="#f2795c"/>
+          <path d="M190 74H334A20 20 0 0 1 354 94V142A20 20 0 0 1 334 162H312V188L280 162H190A20 20 0 0 1 170 142V94A20 20 0 0 1 190 74Z" fill="#085372"/>
+          <path d="M190 74H234V104A20 20 0 0 1 214 124H170V94A20 20 0 0 1 190 74Z" fill="#ffc247"/><g fill="#fff"><rect x="76" y="58" width="82" height="9" rx="4.500"/><rect x="76" y="80" width="56" height="9" rx="4.500"/><rect x="252" y="104" width="76" height="9" rx="4.500"/><rect x="252" y="126" width="50" height="9" rx="4.500"/></g></g>`],
+        // Public Speaking: mikrofon
+        "SES-02": ["#ffd877", `<g transform="translate(48 30) scale(.76)"><g fill="none" stroke="#f5ae1f" stroke-width="12" stroke-linecap="round"><path d="M112 54A66 66 0 0 0 112 132"/><path d="M80 34A104 104 0 0 0 80 152"/><path d="M288 54A66 66 0 0 1 288 132"/><path d="M320 34A104 104 0 0 1 320 152"/></g>
+          <rect x="164" y="22" width="72" height="108" rx="36" fill="#085372"/><path d="M200 22A36 36 0 0 1 236 58V94A36 36 0 0 1 200 130Z" fill="#06415a"/><g stroke="#78bbcf" stroke-width="5" stroke-linecap="round"><path d="M180 56H204M180 72H204M180 88H204"/></g>
+          <path d="M146 92A54 54 0 0 0 254 92M200 148V230" fill="none" stroke="#042e40" stroke-width="9" stroke-linecap="round"/></g>`],
+        // Konten Video: papan klap dan tombol putar
+        "SES-03": ["#085372", `<circle cx="56" cy="176" r="70" fill="#06415a"/><circle cx="352" cy="24" r="54" fill="#0b6488"/><g transform="translate(48 22) scale(.76)"><rect x="104" y="70" width="192" height="112" rx="14" fill="#fff"/><path d="M104 84A14 14 0 0 1 118 70H296V94H104Z" fill="#042e40"/>
+          <g transform="rotate(-11 104 66)"><rect x="104" y="42" width="192" height="24" rx="6" fill="#ffc247"/><path d="M128 42H152L138 66H114ZM176 42H200L186 66H162ZM224 42H248L234 66H210ZM272 42H290A6 6 0 0 1 296 48L284 66H258Z" fill="#042e40"/></g>
+          <circle cx="200" cy="138" r="30" fill="#f2795c"/><path d="M191 123V153L216 138Z" fill="#fff"/></g>`],
+        // Komunikasi dan koordinasi: orang yang saling terhubung
+        "SES-05": ["#d6ebf2", `<path d="M96 74L200 118L306 66" fill="none" stroke="#78bbcf" stroke-width="8" stroke-dasharray="2 17" stroke-linecap="round"/>
+          <g fill="#f2795c"><circle cx="90" cy="82" r="24"/><path d="M42 200V158A48 44 0 0 1 138 158V200Z"/></g><g fill="#ffc247"><circle cx="312" cy="76" r="24"/><path d="M264 200V152A48 44 0 0 1 360 152V200Z"/></g><g fill="#085372"><circle cx="200" cy="96" r="30"/><path d="M142 200V186A58 50 0 0 1 258 186V200Z"/></g>`]
+      }[code] || ["#aed7e4", `<g fill="#1b7fa3"><rect x="70" y="120" width="46" height="80" rx="8"/><rect x="140" y="92" width="46" height="108" rx="8"/><rect x="210" y="104" width="46" height="96" rx="8"/><rect x="280" y="60" width="46" height="140" rx="8"/></g><path d="M64 92C150 92 190 42 330 24" fill="none" stroke="#085372" stroke-width="9" stroke-linecap="round"/>`];
+      return `<svg class="cover" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" style="background:${art[0]}" aria-hidden="true">${art[1]}</svg>`;
+    }
+
+    function openSession(code, tab = "daftar") {
       currentSession = SESSIONS.find(s => s.code === code);
       if (!currentSession) return;
       showView("viewSession");
+      document.getElementById("sesCover").innerHTML = cover(code);
       document.getElementById("sesCodeBadge").textContent = currentSession.code;
       document.getElementById("sesTitle").textContent = currentSession.title;
-      document.getElementById("sesMeta").textContent = `Pemateri: ${currentSession.trainer}`;
-      switchTab("daftar");
+      document.getElementById("sesMeta").textContent = `Bersama ${currentSession.trainer}`;
+      switchTab(tab);
       loadSessionInfo();
       window.scrollTo({ top: 0 });
     }
@@ -990,13 +1129,26 @@
       const status = sessionStatus(s);
       const sb = document.getElementById("sesStatusBadge");
       sb.textContent = status.label;
-      sb.className = `px-3 py-1 rounded-full text-xs font-semibold ${status.color}`;
+      sb.className = `px-3 py-1 rounded-full text-xs font-bold ${status.color}`;
       document.getElementById("sesInfo").innerHTML = sessionInfo(s);
-      const count = list => list.length ? ` (${list.length})` : "";
-      document.getElementById("tab-daftar").textContent = showsAttendance(s) ? "1. Kehadiran" : "1. Pendaftaran";
-      document.getElementById("tab-pretest").textContent = `2. Pre-Test${count(s.pretest)}`;
-      document.getElementById("tab-tugas").textContent = `4. Studi Kasus${count(s.cases)}`;
-      document.getElementById("tab-posttest").textContent = `5. Post-Test${count(s.posttest)}`;
+      const attending = showsAttendance(s);
+      const steps = [
+        ["daftar", attending ? "Hadir" : "Daftar", "user-round-check", attending ? readStored("done", "KEHADIRAN") : isRegistered(s)],
+        ["pretest", "Pre-Test", "clipboard-list", readStored("done", "PRETEST")],
+        ["materi", "Materi", "book-open", false],
+        ["tugas", "Tugas", "file-pen-line", readStored("done", "TUGAS")],
+        ["posttest", "Post-Test", "graduation-cap", readStored("done", "POSTTEST")]
+      ];
+      steps.forEach(([tab, label, ico, done]) => {
+        const active = tab === currentTab;
+        const btn = document.getElementById(`tab-${tab}`);
+        btn.className = `tab-btn flex flex-col items-center gap-1.5 rounded-2xl py-2 text-xs sm:text-sm transition ${active ? "font-bold text-brand-700" : "font-medium text-slate-600 hover:text-brand-700"}`;
+        btn.setAttribute("aria-current", active ? "step" : "false");
+        btn.innerHTML = `
+          <span class="relative h-11 w-11 rounded-full grid place-items-center text-base ${active ? "bg-brand-700 text-white" : done ? "bg-brand-100 text-brand-700" : "bg-brand-50 text-brand-500"}">${icon(ico)}
+            ${done ? `<span class="absolute -right-1 -bottom-0.5 h-5 w-5 rounded-full bg-sun-400 text-brand-900 grid place-items-center text-[11px] ring-2 ring-white">${icon("check")}</span><span class="sr-only">selesai</span>` : ""}
+          </span>${label}`;
+      });
     }
 
     function meetingLabel(url) {
@@ -1008,29 +1160,34 @@
     function meetingInfo(s) {
       if (needsRegistration(s)) return "Link muncul di sini setelah kamu mendaftar.";
       if (!s.meetingUrl) return "Link menyusul. Nanti muncul di sini, jadi tidak perlu mencari di grup.";
-      return `<a href="${s.meetingUrl}" target="_blank" rel="noopener" class="inline-block mt-1 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm">${meetingLabel(s.meetingUrl)} &rarr;</a>`;
+      return `<a href="${s.meetingUrl}" target="_blank" rel="noopener" class="btn btn-sun mt-1">${meetingLabel(s.meetingUrl)}${icon("arrow-right")}</a>`;
     }
 
     function sessionInfo(s) {
-      const row = (label, value) => `
-        <div class="sm:flex gap-4 py-2.5">
-          <dt class="text-xs font-semibold text-slate-500 sm:w-28 shrink-0 sm:pt-0.5">${label}</dt>
-          <dd class="text-sm text-slate-800">${value}</dd>
+      const row = (ico, label, value) => `
+        <div class="flex gap-3">
+          <span class="h-10 w-10 shrink-0 rounded-xl bg-brand-50 text-brand-600 grid place-items-center">${icon(ico)}</span>
+          <div class="min-w-0">
+            <dt class="text-xs text-slate-500">${label}</dt>
+            <dd class="text-sm font-medium leading-relaxed">${value}</dd>
+          </div>
         </div>`;
       return `
-        <dl class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-1 divide-y divide-slate-200">
-          ${row("Materi", s.materi ? escapeHtml(s.materi) : "Rincian materi menyusul.")}
-          ${row("Waktu sesi", scheduleText(s))}
-          ${isFinished(s) ? "" : row("Zoom / Meet", meetingInfo(s))}
-          ${s.deadlineAt ? row("Tenggat tugas", `${zoneDate(s.deadlineAt, "Asia/Jakarta")}<br>${allZones(s.deadlineAt).join(" &bull; ")}`) : ""}
+        <dl class="space-y-4">
+          ${row("calendar-days", "Waktu sesi", scheduleText(s))}
+          ${isFinished(s) ? "" : row("video", "Zoom / Meet", meetingInfo(s))}
+          ${s.deadlineAt ? row("hourglass", "Tenggat tugas", `${zoneDate(s.deadlineAt, "Asia/Jakarta")}, ${zoneTime(s.deadlineAt, "Asia/Jakarta")} WIB`) : ""}
         </dl>`;
     }
 
-    function noticeBox(title, body) {
+    function noticeBox(title, body, ico = "hourglass") {
       return `
-        <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-          <p class="font-semibold">${title}</p>
-          <p class="mt-1">${body}</p>
+        <div class="rounded-2xl bg-brand-50 p-5 flex gap-4 text-sm">
+          <span class="h-12 w-12 shrink-0 rounded-2xl bg-white text-brand-600 grid place-items-center text-lg">${icon(ico)}</span>
+          <div class="min-w-0 self-center">
+            <p class="font-bold text-base text-brand-900">${title}</p>
+            <p class="mt-0.5 text-slate-600">${body}</p>
+          </div>
         </div>`;
     }
 
@@ -1041,70 +1198,57 @@
     function switchTab(tab) {
       currentTab = tab;
       renderSessionHeader();
-      document.querySelectorAll(".tab-btn").forEach(b => b.className = "tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-slate-100 text-slate-700");
-      document.getElementById(`tab-${tab}`).className = "tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-[#0f172a] text-white";
       const box = document.getElementById("tabContent");
       const s = currentSession;
-      const heading = text => `<h3 class="text-lg font-bold text-slate-900 mb-3">${text}</h3>`;
+      const heading = (text, sub = "") => `<div class="mb-5"><h3 class="text-xl font-extrabold text-brand-900">${text}</h3>${sub ? `<p class="text-sm text-slate-600 mt-1">${sub}</p>` : ""}</div>`;
 
       if (tab === "daftar") {
         const attending = showsAttendance(s);
-        const title = attending ? "Konfirmasi Kehadiran" : "Daftar Sesi Ini";
         const done = attending ? readStored("done", "KEHADIRAN") : isRegistered(s);
         box.innerHTML = `
-          ${heading(title)}
-          <div class="bg-slate-50 rounded-xl p-4 text-sm space-y-1 mb-4 border border-slate-200 break-words">
-            <p><strong>Nama:</strong> ${escapeHtml(currentUser.nama)}</p>
-            <p><strong>Email:</strong> ${escapeHtml(currentUser.email)}</p>
-            <p><strong>Divisi / Regional:</strong> ${escapeHtml(currentUser.divisi)} / ${escapeHtml(currentUser.regional)}</p>
-          </div>
+          ${heading(attending ? "Konfirmasi kehadiran" : "Daftar sesi ini", done || !isOpen(s) ? "" : attending ? "Pastikan datamu benar, lalu catat kehadiran." : "Pastikan datamu benar, lalu daftar.")}
           ${!isOpen(s) ? notOpenYet("Pendaftaran") : done ? `
-            <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
-              <strong>${attending ? "Kehadiran kamu sudah tercatat." : "Kamu sudah terdaftar di sesi ini."}</strong>
-              ${attending || !s.pretest.length ? "" : `<button onclick="switchTab('pretest')" class="block mt-3 px-5 py-2.5 bg-[#0f172a] text-white font-semibold rounded-xl text-sm">Lanjut ke Pre-Test &rarr;</button>`}
-            </div>` : `
-            <button onclick="${attending ? "submitAttendance(this)" : `registerSession('${s.code}', this)`}" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold rounded-xl text-sm">
-              ${attending ? "Catat Kehadiran" : "Daftar Sekarang"}
-            </button>
+            ${noticeBox(attending ? "Kehadiran kamu sudah tercatat" : "Kamu sudah terdaftar", attending ? "Lanjut ke materi atau tugas lewat menu di atas." : s.pretest.length ? "Langkah berikutnya, kerjakan Pre-Test sebelum sesi dimulai." : "Sampai ketemu di sesinya.", "circle-check")}
+            ${attending || !s.pretest.length ? "" : `<button onclick="switchTab('pretest')" class="btn btn-main mt-5 w-full sm:w-auto">Lanjut ke Pre-Test${icon("arrow-right")}</button>`}` : `
+            <dl class="rounded-2xl bg-brand-50 p-5 grid sm:grid-cols-2 gap-4 text-sm break-words">
+              ${[["Nama", currentUser.nama], ["Email", currentUser.email], ["Divisi", currentUser.divisi], ["Regional", currentUser.regional]].map(([k, v]) => `<div class="min-w-0"><dt class="text-xs text-slate-500">${k}</dt><dd class="font-semibold">${escapeHtml(v)}</dd></div>`).join("")}
+            </dl>
+            <button onclick="${attending ? "submitAttendance(this)" : `registerSession('${s.code}', this)`}" class="btn btn-main mt-5 w-full sm:w-auto">${icon("user-round-check")}${attending ? "Catat Kehadiran" : "Daftar Sekarang"}</button>
             <p id="actionStatus" class="hidden"></p>`}
         `;
       } else if (tab === "pretest") {
-        box.innerHTML = heading(`Pre-Test ${s.code}`) + (
-          !isOpen(s) ? notOpenYet("Pre-Test")
-          : !s.pretest.length ? noticeBox("Pre-Test belum tersedia", "Soal sedang disiapkan.")
-          : needsRegistration(s) ? noticeBox("Daftar dulu, ya", "Pre-Test terbuka setelah kamu mendaftar di sesi ini.") + `
-            <button onclick="registerSession('${s.code}', this)" class="mt-4 px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold rounded-xl text-sm">Daftar Sesi Ini</button>
+        box.innerHTML = !isOpen(s) ? heading("Pre-Test") + notOpenYet("Pre-Test")
+          : !s.pretest.length ? heading("Pre-Test") + noticeBox("Pre-Test belum tersedia", "Soal sedang disiapkan.")
+          : needsRegistration(s) ? heading("Pre-Test") + noticeBox("Daftar dulu, ya", "Pre-Test terbuka setelah kamu mendaftar di sesi ini.", "lock") + `
+            <button onclick="registerSession('${s.code}', this)" class="btn btn-main mt-5 w-full sm:w-auto">Daftar Sesi Ini</button>
             <p id="actionStatus" class="hidden"></p>`
-          : quizSection("PRETEST"));
+          : heading("Pre-Test", `${s.pretest.length} soal untuk mengukur pemahaman awal.`) + quizSection("PRETEST");
       } else if (tab === "materi") {
-        const link = (url, label) => url ? `<a href="${url}" target="_blank" rel="noopener" class="inline-block px-5 py-2.5 bg-[#0f172a] text-white font-semibold rounded-xl text-sm">${label}</a>` : "";
-        const links = link(s.slideUrl, "Buka Slide");
-        box.innerHTML = heading(s.materiTitle) + (s.materi || links ? `
-          <p class="text-sm text-slate-600">${escapeHtml(s.materi)}</p>
-          <div class="flex flex-wrap gap-2 mt-4">${links}</div>`
-          : noticeBox("Materi belum tersedia", "Materi dan slide akan muncul di sini setelah diterima dari pemateri."));
+        const link = s.slideUrl ? `<a href="${s.slideUrl}" target="_blank" rel="noopener" class="btn btn-main mt-5 w-full sm:w-auto">${icon("presentation")}Buka Slide</a>` : "";
+        box.innerHTML = heading(s.materiTitle) + (s.materi || link ? `
+          <p class="text-slate-700 leading-relaxed max-w-prose">${escapeHtml(s.materi)}</p>${link}`
+          : noticeBox("Materi belum tersedia", "Materi dan slide akan muncul di sini setelah diterima dari pemateri.", "book-open"));
       } else if (tab === "tugas") {
-        box.innerHTML = !s.cases.length ? heading("Studi Kasus") + noticeBox("Studi kasus belum tersedia", `Instruksi tugas akan muncul di sini. Tenggat pengumpulan: ${formatWIB(s.deadlineAt)}.`) : `
-          <h3 class="text-lg font-bold text-slate-900 mb-1">Bank ${s.cases.length} Studi Kasus & Pengumpulan</h3>
-          <p class="text-xs text-slate-500 mb-4">Deadline: ${formatWIB(s.deadlineAt)}${s.rubric ? ` &bull; Rubrik: ${s.rubric}` : ""}</p>
-          <form onsubmit="submitCaseTask(event)" class="space-y-4">
-            <select id="caseSelect" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
-              ${s.cases.map(c => `<option value="${c.id}">${c.id} - ${c.title}</option>`).join("")}
-            </select>
-            <input type="url" id="taskLink" required placeholder="https://docs.google.com/..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm">
-            <textarea id="taskNotes" rows="3" required placeholder="Analisis dan solusi kamu..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
-            <button type="submit" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold rounded-xl text-sm">Kumpulkan Studi Kasus</button>
+        const sent = readStored("done", "TUGAS");
+        box.innerHTML = !s.cases.length ? heading("Studi kasus") + noticeBox("Studi kasus belum tersedia", `Instruksi tugas akan muncul di sini. Tenggat pengumpulan: ${formatWIB(s.deadlineAt)}.`, "file-pen-line") : `
+          ${heading("Kumpulkan studi kasus", `Pilih satu dari ${s.cases.length} kasus. Tenggat ${formatWIB(s.deadlineAt)}.`)}
+          ${s.rubric ? `<p class="text-sm text-slate-600 mb-5 flex gap-2.5">${icon("target", "text-brand-500 mt-0.5")}<span>Penilaian: ${s.rubric}</span></p>` : ""}
+          ${sent ? `<div class="mb-5">${noticeBox("Tugas kamu sudah terkirim", "Kalau ada perbaikan, kirim lagi lewat formulir di bawah.", "circle-check")}</div>` : ""}
+          <form onsubmit="submitCaseTask(event)" class="space-y-4 max-w-2xl">
+            <div><label for="caseSelect" class="label">Studi kasus</label>
+              <select id="caseSelect" class="input">${s.cases.map(c => `<option value="${c.id}">${c.id} - ${c.title}</option>`).join("")}</select></div>
+            ${field("taskLink", "Link tugas", `type="url" placeholder="https://docs.google.com/..."`, "link")}
+            <div><label for="taskNotes" class="label">Analisis dan solusi</label>
+              <textarea id="taskNotes" rows="5" required class="input"></textarea></div>
+            <button type="submit" class="btn btn-main w-full sm:w-auto">${icon("send")}Kumpulkan Tugas</button>
           </form>
           <p id="taskStatus" class="hidden"></p>
         `;
       } else if (tab === "posttest") {
-        box.innerHTML = !s.posttest.length ? heading(`Post-Test ${s.code}`) + noticeBox("Post-Test belum tersedia", "Soal akan muncul di sini setelah diterima dari pemateri.") : `
-          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <div>
-              <h3 class="text-lg font-bold text-slate-900">Post-Test ${s.code} (${s.posttest.length} Soal)</h3>
-              <p class="text-xs text-slate-500">KKM: ${KKM}${s.posttestUrl ? ` &bull; <a href="${s.posttestUrl}" target="_blank" rel="noopener" class="text-amber-700 underline">${s.posttestUrl}</a>` : ""}</p>
-            </div>
-            ${s.posttestUrl ? `<img src="https://api.qrserver.com/v1/create-qr-code/?size=96x96&data=${encodeURIComponent(s.posttestUrl)}" alt="QR Post-Test" class="w-20 h-20 rounded-lg border border-slate-200 p-1">` : ""}
+        box.innerHTML = !s.posttest.length ? heading("Post-Test") + noticeBox("Post-Test belum tersedia", "Soal akan muncul di sini setelah diterima dari pemateri.", "graduation-cap") : `
+          <div class="flex items-start justify-between gap-4">
+            ${heading("Post-Test", `${s.posttest.length} soal, batas lulus ${KKM}.${s.posttestUrl ? ` <a href="${s.posttestUrl}" target="_blank" rel="noopener" class="text-brand-600 underline break-all">${s.posttestUrl}</a>` : ""}`)}
+            ${s.posttestUrl ? `<img src="https://api.qrserver.com/v1/create-qr-code/?size=96x96&data=${encodeURIComponent(s.posttestUrl)}" alt="QR Post-Test" class="hidden sm:block w-20 h-20 rounded-xl border border-brand-100 p-1">` : ""}
           </div>
           ${quizSection("POSTTEST")}
         `;
@@ -1116,14 +1260,15 @@
       if (done) return quizResult(type, done);
       const list = type === "PRETEST" ? currentSession.pretest : currentSession.posttest;
       const label = type === "PRETEST" ? "Pre-Test" : "Post-Test";
+      const answered = countAnswered(type);
       return `
-        <p class="text-sm text-slate-500 mb-4">Pilih satu jawaban untuk tiap soal. Jawabanmu tersimpan di HP ini sampai dikirim.</p>
-        <form onsubmit="submitQuiz(event, '${type}')" onchange="saveQuizDraft('${type}')" class="space-y-4">
-          ${renderQuiz(list, type)}
-          <div class="flex flex-wrap items-center gap-3">
-            <button type="submit" class="px-5 py-2.5 bg-[#0f172a] text-white rounded-xl text-sm font-semibold">Kirim ${label}</button>
-            <span id="quizProgress" class="text-xs text-slate-500">Terjawab ${countAnswered(type)} / ${list.length}</span>
+        <form onsubmit="submitQuiz(event, '${type}')" onchange="saveQuizDraft('${type}')">
+          <div class="sticky top-[72px] z-20 -mx-5 md:-mx-8 px-5 md:px-8 py-3 bg-white border-b border-brand-100">
+            <p class="flex justify-between text-sm"><span id="quizProgress" class="font-bold text-brand-700">${answered} dari ${list.length} terjawab</span><span class="text-slate-500">Tersimpan di perangkat ini</span></p>
+            <div class="h-2 rounded-full bg-brand-50 mt-2"><div id="quizBar" class="h-full rounded-full bg-sun-400 transition-all" style="width:${answered / list.length * 100}%"></div></div>
           </div>
+          <div class="divide-y divide-brand-100">${renderQuiz(list, type)}</div>
+          <button type="submit" class="btn btn-main w-full sm:w-auto sm:px-8">${icon("send")}Kirim ${label}</button>
         </form>
         <p id="quizStatus" class="hidden"></p>`;
     }
@@ -1131,12 +1276,19 @@
     function quizResult(type, r) {
       const isPost = type === "POSTTEST";
       const good = !isPost || r.score >= KKM;
+      const ring = 2 * Math.PI * 52;
       return `
-        <div class="p-4 rounded-xl border text-sm ${good ? "bg-emerald-50 border-emerald-200 text-emerald-900" : "bg-amber-50 border-amber-200 text-amber-900"}">
-          <p class="font-semibold">${isPost ? "Post-Test" : "Pre-Test"} sudah terkirim</p>
-          <p class="text-2xl font-bold mt-1">${r.score}/100</p>
-          <p class="mt-1">${r.correct} dari ${r.total} jawaban benar.${isPost ? (good ? ` Lulus KKM (${KKM}).` : ` Belum mencapai KKM (${KKM}).`) : " Nilai ini hanya untuk mengukur pemahaman awal."}</p>
-          ${good ? "" : `<button onclick="retryQuiz('${type}')" class="mt-3 px-5 py-2.5 bg-[#0f172a] text-white font-semibold rounded-xl text-sm">Kerjakan Ulang</button>`}
+        <div class="rounded-3xl p-6 flex flex-col sm:flex-row items-center text-center sm:text-left gap-6 ${good ? "bg-brand-50" : "bg-coral-100"}">
+          <svg viewBox="0 0 120 120" class="h-32 w-32 shrink-0" role="img" aria-label="Skor ${r.score} dari 100">
+            <circle cx="60" cy="60" r="52" fill="none" stroke="#fff" stroke-width="12"/>
+            <circle cx="60" cy="60" r="52" fill="none" stroke="${good ? "#085372" : "#f2795c"}" stroke-width="12" stroke-linecap="${r.score ? "round" : "butt"}" stroke-dasharray="${ring * r.score / 100} ${ring}" transform="rotate(-90 60 60)"/>
+            <text x="60" y="72" text-anchor="middle" font-size="34" font-weight="800" fill="#042e40">${r.score}</text>
+          </svg>
+          <div>
+            <p class="text-xl font-extrabold text-brand-900">${isPost ? "Post-Test" : "Pre-Test"} sudah terkirim</p>
+            <p class="mt-1.5 text-slate-700">${r.correct} dari ${r.total} jawaban benar.${isPost ? (good ? ` Kamu lulus, batasnya ${KKM}.` : ` Batas lulusnya ${KKM}, jadi boleh dicoba lagi.`) : " Nilai ini hanya untuk mengukur pemahaman awal."}</p>
+            ${good ? "" : `<button onclick="retryQuiz('${type}')" class="btn btn-main mt-4">${icon("rotate-ccw")}Kerjakan Ulang</button>`}
+          </div>
         </div>`;
     }
 
@@ -1159,31 +1311,31 @@
 
     function saveQuizDraft(type) {
       const answers = collectAnswers(type);
+      const answered = answers.filter(a => a !== null).length;
       writeStored("draft", type, answers);
-      document.getElementById("quizProgress").textContent = `Terjawab ${answers.filter(a => a !== null).length} / ${answers.length}`;
+      document.getElementById("quizProgress").textContent = `${answered} dari ${answers.length} terjawab`;
+      document.getElementById("quizBar").style.width = `${answered / answers.length * 100}%`;
     }
 
     function renderQuiz(list, type) {
       const draft = readStored("draft", type) || [];
       return list.map((item, idx) => `
-        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60">
-          <p class="text-sm font-semibold text-slate-900 mb-2">${escapeHtml(item.q)}</p>
-          <div class="space-y-1">
+        <fieldset class="py-6 min-w-0">
+          <legend class="float-left w-full mb-4 text-base md:text-lg font-bold text-brand-900 leading-snug">${escapeHtml(item.q)}</legend>
+          <div class="clear-both grid gap-2.5">
             ${item.opts.map((opt, oi) => `
-              <label class="flex items-start gap-2.5 text-sm text-slate-700 cursor-pointer rounded-lg px-2 py-2 hover:bg-white">
-                <input type="radio" name="${type}_${idx}" value="${oi}" required ${draft[idx] === oi ? "checked" : ""} class="accent-amber-500 mt-1 shrink-0">
-                <span><strong>${"ABCD"[oi]}.</strong> ${escapeHtml(opt)}</span>
-              </label>
-            `).join("")}
+              <label class="opt relative">
+                <input type="radio" name="${type}_${idx}" value="${oi}" required ${draft[idx] === oi ? "checked" : ""}>
+                <span class="opt-key">${"ABCD"[oi]}</span><span class="pt-0.5">${escapeHtml(opt)}</span>
+              </label>`).join("")}
           </div>
-        </div>
-      `).join("");
+        </fieldset>`).join("");
     }
 
     // Satu ketukan untuk mendaftar. Setelah berhasil, peserta langsung dibawa ke Pre-Test.
     async function registerSession(code, btn) {
       const s = SESSIONS.find(item => item.code === code);
-      const statusId = currentSession ? "actionStatus" : `cardStatus-${code}`;
+      const statusId = currentSession ? "actionStatus" : btn.closest("#hero") ? "heroStatus" : `cardStatus-${code}`;
       const label = btn.textContent.trim();
       setBusy(btn, true, label);
       try {
@@ -1251,7 +1403,8 @@
           link: document.getElementById("taskLink").value.trim(),
           notes: document.getElementById("taskNotes").value.trim()
         });
-        setStatus("taskStatus", "Tugas berhasil dikirim ke Google Sheets.");
+        writeStored("done", "TUGAS", { at: new Date().toISOString() });
+        switchTab("tugas");
       } catch (err) {
         setStatus("taskStatus", err.message, true);
       } finally {
@@ -1259,6 +1412,7 @@
       }
     }
 
+    switchAuthTab("login");
     document.getElementById("btnForgot").classList.toggle("hidden", !ACCOUNT_URL);
 
     // Buka otomatis saat jam openAt tercapai, tanpa peserta perlu memuat ulang halaman.
