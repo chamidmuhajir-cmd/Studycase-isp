@@ -37,10 +37,15 @@
           onerror="this.style.display='none';"
           class="hidden md:block h-8 rounded bg-white px-2 py-0.5 object-contain">
         <div id="userBadge" class="hidden items-center space-x-3">
-          <div class="text-right hidden sm:block">
-            <p id="badgeName" class="text-sm font-semibold leading-none"></p>
-            <p id="badgeDiv" class="text-xs text-amber-400 mt-1"></p>
-          </div>
+          <!-- Bisa diklik setelah backend akun mendukung profil (lihat loadSessionInfo) -->
+          <button type="button" id="btnProfile" onclick="showProfile()" disabled aria-label="Buka profil saya"
+            class="flex items-center gap-2 rounded-xl px-1.5 py-1 text-right enabled:hover:bg-slate-800 transition">
+            <span class="hidden sm:block">
+              <span id="badgeName" class="block text-sm font-semibold leading-none"></span>
+              <span id="badgeDiv" class="block text-xs text-amber-400 mt-1"></span>
+            </span>
+            <span id="badgeInitial" class="h-9 w-9 shrink-0 rounded-full bg-amber-500 text-slate-900 font-bold text-sm flex items-center justify-center"></span>
+          </button>
           <button onclick="logoutUser()" class="text-xs bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-lg transition">
             Keluar
           </button>
@@ -201,6 +206,30 @@
       <div id="sessionGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
     </section>
 
+    <!-- PROFIL: info akun, ganti PIN/email, riwayat & nilai -->
+    <section id="viewProfile" class="hidden fade-in">
+      <button onclick="showDashboard()" class="inline-flex items-center text-sm font-medium text-slate-600 hover:text-slate-900 mb-4">
+        &larr; Kembali ke Daftar Sesi
+      </button>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <h2 class="text-lg font-bold text-slate-900">Akun Saya</h2>
+          <p id="profileMessage" class="hidden"></p>
+          <dl id="profileInfo" class="mt-3 divide-y divide-slate-100"></dl>
+          <div class="grid grid-cols-2 gap-2 mt-4">
+            <button type="button" onclick="openAccountForm('pin')" class="py-2.5 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800">Ganti PIN</button>
+            <button type="button" onclick="openAccountForm('email')" class="py-2.5 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800">Ganti Email</button>
+          </div>
+          <div id="accountForm"></div>
+        </div>
+        <div class="lg:col-span-2">
+          <h2 class="text-lg font-bold text-slate-900">Riwayat & Nilai</h2>
+          <p class="text-sm text-slate-500 mb-4">Pelatihan yang kamu ikuti beserta nilainya.</p>
+          <div id="resultList"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- RUANG SESI -->
     <section id="viewSession" class="hidden fade-in">
       <button onclick="showDashboard()" class="inline-flex items-center text-sm font-medium text-slate-600 hover:text-slate-900 mb-4">
@@ -245,7 +274,8 @@
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbybg7YKkKWsyMIftTAg_osgLf6Bvwee6E-x9g5sA7ydTZDoMHeWVPsyxkjpJeZzR3BC/exec";
     // URL backend akun (backend/Akun.gs). Selama kosong, login memakai backend lama dan "Lupa PIN" disembunyikan.
     const ACCOUNT_URL = "https://script.google.com/macros/s/AKfycby0deXlkyDRPCmyfTTjlOmBZcdOTC3luDcyZJQS_qvf7JtcAg0O3ZL_kUfUluuMWI71Cw/exec";
-    const ACCOUNT_ACTIONS = ["REGISTER", "LOGIN", "REQUEST_RESET", "CONFIRM_RESET", "SESSIONS"];
+    const ACCOUNT_ACTIONS = ["REGISTER", "LOGIN", "REQUEST_RESET", "CONFIRM_RESET", "SESSIONS", "RESULTS", "REQUEST_VERIFY", "CONFIRM_VERIFY",
+      "CHANGE_PIN", "REQUEST_EMAIL", "CONFIRM_EMAIL"];
     const POSTTEST_SHORT_URL = "https://bit.ly/PelatihanManajemenkonflik";
 
     const SES01_PRETEST = [
@@ -406,6 +436,7 @@
       let data;
       try { data = await apiRequest({ action: "SESSIONS", email: currentUser.email }); } catch (_) { return; }
       if (!data?.ok || !Array.isArray(data.sessions) || !currentUser) return;
+      if (data.profile) document.getElementById("btnProfile").disabled = false;
       data.sessions.forEach(row => {
         const s = SESSIONS.find(item => item.code === row.code);
         if (!s) return;
@@ -550,7 +581,7 @@
           data = await apiRequest({ action: "LOGIN", email, pin: pinTanpaNol });
         }
         if (data && data.ok && data.user) {
-          saveSession(data.user);
+          saveSession(data.user, data.token);
         } else {
           showAuthFeedback(data?.message || "Email atau PIN tidak ditemukan. Silakan daftar baru.", true);
         }
@@ -611,7 +642,7 @@
           pin
         });
         switchAuthTab("login");
-        saveSession(data.user);
+        saveSession(data.user, data.token);
       } catch (err) {
         showAuthFeedback(err.message, true);
       } finally {
@@ -641,7 +672,7 @@
       try {
         const data = await apiRequest({ action: "REGISTER", user: userPayload });
         if (data && data.ok) {
-          saveSession(data.user || userPayload);
+          saveSession(data.user || userPayload, data.token);
         } else {
           showAuthFeedback(data?.message || "Pendaftaran gagal. Coba email lain.", true);
         }
@@ -653,17 +684,29 @@
       }
     }
 
-    function saveSession(user) {
+    // Token disimpan terpisah dari profil, karena profil ikut terkirim ke tab Logs saat mendaftar sesi.
+    function saveToken(token) {
+      if (token) localStorage.setItem("isp_hub_token", token);
+      else localStorage.removeItem("isp_hub_token");
+    }
+
+    function storeAccount(user, token) {
       const { pin, ...profile } = user;
+      saveToken(token);
       currentUser = profile;
       localStorage.setItem("isp_hub_session_user", JSON.stringify(profile));
       updateHeaderUser();
+    }
+
+    function saveSession(user, token) {
+      storeAccount(user, token);
       showDashboard();
     }
 
     function updateHeaderUser() {
       if (!currentUser) return;
       document.getElementById("badgeName").textContent = currentUser.nama;
+      document.getElementById("badgeInitial").textContent = String(currentUser.nama || "?").trim().charAt(0).toUpperCase();
       document.getElementById("badgeDiv").textContent = `${currentUser.divisi} • ${currentUser.regional}`;
       const badge = document.getElementById("userBadge");
       badge.classList.remove("hidden");
@@ -672,21 +715,224 @@
 
     function logoutUser() {
       localStorage.removeItem("isp_hub_session_user");
+      saveToken("");
+      document.getElementById("resultList").innerHTML = "";
       currentUser = null;
       document.getElementById("userBadge").classList.add("hidden");
-      document.getElementById("viewDashboard").classList.add("hidden");
-      document.getElementById("viewSession").classList.add("hidden");
-      document.getElementById("viewAuth").classList.remove("hidden");
+      document.getElementById("btnProfile").disabled = true;
+      showView("viewAuth");
     }
 
     function goHome() {
       if (currentUser) showDashboard();
     }
 
+    function showView(id) {
+      ["viewAuth", "viewDashboard", "viewSession", "viewProfile"].forEach(v => document.getElementById(v).classList.toggle("hidden", v !== id));
+    }
+
+    function showProfile(message = "") {
+      showView("viewProfile");
+      currentSession = null;
+      const row = (label, value) => `
+        <div class="py-2.5">
+          <dt class="text-xs text-slate-500">${label}</dt>
+          <dd class="text-sm font-medium text-slate-900 break-words">${escapeHtml(value || "-")}</dd>
+        </div>`;
+      document.getElementById("profileInfo").innerHTML = row("Nama", currentUser.nama) + row("Email", currentUser.email)
+        + row("No. WhatsApp", currentUser.wa) + row("Divisi", currentUser.divisi) + row("Regional", currentUser.regional);
+      document.getElementById("accountForm").innerHTML = "";
+      setStatus("profileMessage", message);
+      window.scrollTo({ top: 0 });
+      loadResults();
+    }
+
+    function field(id, label, attrs) {
+      return `
+        <div>
+          <label for="${id}" class="block text-sm font-medium text-slate-700 mb-1">${label}</label>
+          <input id="${id}" required ${attrs} class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm">
+        </div>`;
+    }
+
+    function openAccountForm(kind) {
+      const pin = (id, label, auto) => field(id, label, `type="password" minlength="4" maxlength="8" autocomplete="${auto}"`);
+      const submit = label => `<button type="submit" class="w-full py-2.5 bg-[#0f172a] text-white font-semibold rounded-xl text-sm">${label}</button>`;
+      document.getElementById("profileMessage").textContent = "";
+      document.getElementById("accountForm").innerHTML = `
+        <form onsubmit="${kind === "pin" ? "submitNewPin" : "submitNewEmail"}(event)" class="mt-5 pt-5 border-t border-slate-100 space-y-3">
+          ${kind === "pin"
+            ? pin("oldPin", "PIN sekarang", "current-password") + pin("newPin", "PIN baru (4-8 digit)", "new-password") + pin("newPin2", "Ulangi PIN baru", "new-password") + submit("Simpan PIN Baru")
+            : field("newEmail", "Email baru", `type="email" autocomplete="email" placeholder="nama@email.com"`) + pin("emailPin", "PIN sekarang", "current-password")
+              + `<fieldset id="emailStep2" disabled class="hidden">${field("emailCode", "Kode dari email baru", `type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="6 angka"`)}</fieldset>`
+              + submit("Kirim Kode ke Email Baru")}
+          <p id="accountStatus" class="hidden"></p>
+        </form>`;
+    }
+
+    function submitNewPin(e) {
+      const newPin = document.getElementById("newPin").value.trim();
+      if (newPin !== document.getElementById("newPin2").value.trim()) {
+        e.preventDefault();
+        return setStatus("accountStatus", "Kedua PIN baru belum sama. Coba ketik ulang.", true);
+      }
+      runForm(e, "accountStatus", { action: "CHANGE_PIN", pin: document.getElementById("oldPin").value.trim(), newPin }, data => {
+        storeAccount(data.user, data.token);
+        showProfile("PIN berhasil diganti.");
+      });
+    }
+
+    function submitNewEmail(e) {
+      const step2 = document.getElementById("emailStep2");
+      const input = document.getElementById("newEmail");
+      const payload = { newEmail: input.value.trim().toLowerCase(), pin: document.getElementById("emailPin").value.trim() };
+      if (step2.disabled) {
+        return runForm(e, "accountStatus", { action: "REQUEST_EMAIL", ...payload }, data => {
+          step2.disabled = false;
+          step2.classList.remove("hidden");
+          input.readOnly = true;
+          e.target.querySelector("button[type=submit]").textContent = "Ganti Email";
+          setStatus("accountStatus", `${data.message} Kode berlaku 10 menit.`);
+        });
+      }
+      const oldEmail = currentUser.email;
+      runForm(e, "accountStatus", { action: "CONFIRM_EMAIL", ...payload, code: document.getElementById("emailCode").value.trim() }, data => {
+        moveStored(oldEmail, data.user.email);
+        storeAccount(data.user, data.token);
+        showProfile(data.message);
+      });
+    }
+
+    // Catatan di perangkat (tes yang sudah terkirim, draf jawaban) ikut pindah ke email baru.
+    function moveStored(oldEmail, newEmail) {
+      Object.keys(localStorage).forEach(key => {
+        const m = key.match(/^(isp_hub_(?:done|draft)_)(.+)$/);
+        if (!m || !m[2].startsWith(`${oldEmail}_`)) return;
+        localStorage.setItem(m[1] + newEmail + m[2].slice(oldEmail.length), localStorage.getItem(key));
+        localStorage.removeItem(key);
+      });
+    }
+
+    async function loadResults() {
+      const box = document.getElementById("resultList");
+      const email = currentUser.email;
+      box.innerHTML = `<p class="text-sm text-slate-500">Mengambil nilai...</p>`;
+      let data;
+      try {
+        data = await apiRequest({ action: "RESULTS", email, token: localStorage.getItem("isp_hub_token") || "" });
+      } catch (_) {
+        data = { ok: false, message: "Gagal terhubung ke server. Cek koneksi internet, lalu coba lagi." };
+      }
+      if (currentUser?.email !== email) return; // sudah keluar atau ganti akun
+      if (data.needLogin) return renderPinForm(box);
+      if (!data.ok) {
+        box.innerHTML = noticeBox("Nilai belum bisa dibuka", escapeHtml(data.message)) + `
+          <button onclick="loadResults()" class="mt-4 px-5 py-2.5 bg-[#0f172a] text-white font-semibold rounded-xl text-sm">Coba Lagi</button>`;
+        return;
+      }
+      box.innerHTML = `
+        ${data.needVerify ? verifyBox() : ""}
+        ${data.results.length ? `<div class="grid grid-cols-1 lg:grid-cols-2 gap-5">${data.results.map(resultCard).join("")}</div>`
+          : data.needVerify ? "" : noticeBox("Belum ada riwayat", "Riwayat muncul di sini setelah kamu mendaftar di salah satu sesi.")}`;
+    }
+
+    function renderPinForm(box) {
+      box.innerHTML = `
+        <form onsubmit="unlockResults(event)" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 max-w-md space-y-3">
+          <label for="resultPin" class="block text-sm font-medium text-slate-700">Masukkan PIN untuk melihat nilai kamu</label>
+          <input type="password" id="resultPin" required minlength="4" maxlength="8" autocomplete="current-password" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm">
+          <button type="submit" class="px-5 py-2.5 bg-[#0f172a] text-white font-semibold rounded-xl text-sm">Lihat Nilai</button>
+          <p id="resultStatus" class="hidden"></p>
+        </form>`;
+    }
+
+    // Menjalankan kiriman form di halaman profil. Bila gagal, pesannya tampil di bawah form.
+    async function runForm(e, statusId, payload, onSuccess) {
+      e.preventDefault();
+      const btn = e.submitter || e.target.querySelector("button[type=submit]");
+      const label = btn.textContent.trim();
+      setBusy(btn, true, label);
+      try {
+        const data = await sendToSheet({ email: currentUser.email, ...payload });
+        setBusy(btn, false, label);
+        onSuccess(data);
+      } catch (err) {
+        setBusy(btn, false, label);
+        setStatus(statusId, err.message, true);
+      }
+    }
+
+    function unlockResults(e) {
+      runForm(e, "resultStatus", { action: "LOGIN", pin: document.getElementById("resultPin").value.trim() }, data => {
+        saveToken(data.token);
+        loadResults();
+      });
+    }
+
+    function verifyBox() {
+      return `
+        <form onsubmit="submitVerify(event)" class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 mb-5 space-y-3">
+          <p class="font-semibold">Ada nilai pelatihan sebelumnya untuk email ini</p>
+          <p>Supaya tidak dibuka orang lain, kami kirim kode ke <strong class="break-all">${escapeHtml(currentUser.email)}</strong>. Cukup sekali saja.</p>
+          <input type="text" id="verifyCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="Kode 6 angka" aria-label="Kode 6 angka dari email"
+            class="hidden w-full sm:max-w-xs px-4 py-2.5 rounded-xl border border-slate-300 text-slate-800 text-sm">
+          <button type="submit" class="block px-5 py-2.5 bg-[#0f172a] text-white font-semibold rounded-xl text-sm">Kirim Kode</button>
+          <p id="resultStatus" class="hidden"></p>
+        </form>`;
+    }
+
+    function submitVerify(e) {
+      const input = document.getElementById("verifyCode");
+      const btn = e.target.querySelector("button[type=submit]");
+      const token = localStorage.getItem("isp_hub_token") || "";
+      if (input.required) return runForm(e, "resultStatus", { action: "CONFIRM_VERIFY", token, code: input.value.trim() }, loadResults);
+      runForm(e, "resultStatus", { action: "REQUEST_VERIFY", token }, data => {
+        input.classList.remove("hidden");
+        input.required = true;
+        btn.textContent = "Buka Nilai";
+        setStatus("resultStatus", `${data.message} Kode berlaku 10 menit.`);
+      });
+    }
+
+    function scoreText(value) {
+      return Number(value).toLocaleString("id-ID", { maximumFractionDigits: 2 });
+    }
+
+    function resultCard(r) {
+      const time = parseWIB(r.schedule);
+      const row = (label, value, muted) => `
+        <div class="flex justify-between gap-4 py-2.5">
+          <dt class="text-sm text-slate-500">${label}</dt>
+          <dd class="text-sm text-right ${muted ? "text-slate-500" : "font-semibold text-slate-900"}">${value}</dd>
+        </div>`;
+      const score = (label, value, empty, extra = "") => value === null ? row(label, empty, true) : row(label, scoreText(value) + extra);
+      const kkm = r.passed === null ? "" : ` <span class="font-medium ${r.passed ? "text-emerald-700" : "text-amber-700"}">(${r.passed ? "lulus" : "belum lulus"}, batas ${scoreText(r.kkm)})</span>`;
+      const missing = [r.post === null && "Post-Test", r.task === null && "nilai tugas"].filter(Boolean).join(" dan ");
+      const finalNote = !r.finalReleased ? "Belum dirilis HRD." : r.final === null ? `Menunggu ${missing || "bobot nilai"}.` : `${r.weightPost}% Post-Test + ${r.weightTask}% tugas`;
+      return `
+        <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <span class="text-xs font-bold px-2.5 py-1 bg-slate-100 text-slate-700 rounded-md">${escapeHtml(r.code)}</span>
+          <h3 class="font-bold text-lg text-slate-900 mt-3">${escapeHtml(r.title)}</h3>
+          <p class="text-xs text-slate-500 mt-1">${time ? zoneDate(time.start, "Asia/Jakarta") : "Jadwal menyusul"} &bull; Pemateri: ${escapeHtml(r.trainer)}</p>
+          <dl class="mt-4 divide-y divide-slate-100 border-t border-slate-100">
+            ${row("Kehadiran", escapeHtml(r.attendance || "Belum tercatat"), !r.attendance)}
+            ${score("Pre-Test", r.pre, "Belum mengisi")}
+            ${score("Post-Test", r.post, "Belum mengisi", kkm)}
+            ${score("Nilai tugas", r.task, r.taskSent ? "Sudah dikirim, belum dinilai" : "Belum mengumpulkan")}
+          </dl>
+          ${r.note ? `<p class="text-sm text-slate-600 bg-slate-50 rounded-xl p-3 mt-1"><strong>Catatan tugas:</strong> ${escapeHtml(r.note)}</p>` : ""}
+          <div class="mt-4 rounded-xl p-4 flex items-center justify-between gap-4 ${r.final === null ? "bg-slate-100 text-slate-600" : "bg-[#0f172a] text-white"}">
+            <div>
+              <p class="text-sm font-semibold">Nilai akhir</p>
+              <p class="text-xs opacity-80 mt-0.5">${finalNote}</p>
+            </div>
+            <p class="text-2xl font-bold">${r.final === null ? "-" : scoreText(r.final)}</p>
+          </div>
+        </article>`;
+    }
+
     function showDashboard() {
-      document.getElementById("viewAuth").classList.add("hidden");
-      document.getElementById("viewSession").classList.add("hidden");
-      document.getElementById("viewDashboard").classList.remove("hidden");
+      showView("viewDashboard");
       currentSession = null;
 
       renderSessionGrid();
@@ -726,8 +972,7 @@
     function openSession(code) {
       currentSession = SESSIONS.find(s => s.code === code);
       if (!currentSession) return;
-      document.getElementById("viewDashboard").classList.add("hidden");
-      document.getElementById("viewSession").classList.remove("hidden");
+      showView("viewSession");
       document.getElementById("sesCodeBadge").textContent = currentSession.code;
       document.getElementById("sesTitle").textContent = currentSession.title;
       document.getElementById("sesMeta").textContent = `Pemateri: ${currentSession.trainer}`;
