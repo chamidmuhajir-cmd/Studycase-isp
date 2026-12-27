@@ -15,6 +15,9 @@ const SESSIONS_SHEET = "Master_Sesi";
 const RESULTS_SHEET = "Hasil_Peserta"; // terisi rumus dari Logs
 const TASK_SHEET = "Nilai_Tugas"; // Kode_Sesi, Email, Nilai, Catatan
 const OLD_RESULTS_SHEET = "Riwayat_Lama"; // nilai pelatihan sebelum web ini dipakai
+// Sheet jawaban form data pengurus (regional dan nasional). Hanya email di sini yang bisa membuat akun, dan isian baru langsung terbaca.
+// ID aslinya tidak ditulis di repo publik karena sheet itu berisi data pribadi. Isi di Apps Script saat memasang.
+const PENGURUS_SPREADSHEETS = ["ID_SHEET_REGIONAL", "ID_SHEET_NASIONAL"];
 const COL_EMAIL = 3;
 const COL_PIN = 5;
 const COL_VERIFIED = 8;
@@ -65,6 +68,7 @@ function register_(user) {
   if (!email || !String(user.nama || "").trim()) return { ok: false, message: "Nama dan email wajib diisi." };
   if (!validPin_(pin)) return { ok: false, message: "PIN harus 4 sampai 8 karakter." };
   if (findUser_(email)) return { ok: false, message: "Email sudah terdaftar. Silakan login, atau pakai Lupa PIN." };
+  if (!isPengurus_(email)) return { ok: false, notPengurus: true, message: "Email ini belum ada di data pengurus ISP." };
 
   const sheet = usersSheet_();
   const range = sheet.getRange(sheet.getLastRow() + 1, 1, 1, 7);
@@ -385,6 +389,18 @@ function sessions_(body) {
       };
     })
   };
+}
+
+/** Hanya kolom email yang dibaca, karena form pengurus juga berisi data pribadi. */
+function isPengurus_(email) {
+  return PENGURUS_SPREADSHEETS.some(id => {
+    const sheet = SpreadsheetApp.openById(id).getSheets()[0];
+    const titles = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+    const columns = titles.map((title, i) => /^email\b/i.test(String(title).trim()) ? i + 1 : 0).filter(Boolean);
+    if (!columns.length) throw new Error("Kolom email tidak ditemukan di data pengurus " + id);
+    const count = sheet.getLastRow() - 1;
+    return count > 0 && columns.some(c => sheet.getRange(2, c, count, 1).getValues().some(row => cleanEmail_(row[0]) === email));
+  });
 }
 
 function usersSheet_() {
