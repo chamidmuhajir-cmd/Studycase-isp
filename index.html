@@ -258,7 +258,7 @@
       </button>
       <div class="card overflow-hidden mb-5 mt-1">
         <div class="md:grid md:grid-cols-[1fr_320px]">
-          <div id="sesCover" class="h-36 md:h-full md:order-2"></div>
+          <div id="sesCover" class="md:relative md:order-2"></div>
           <div class="p-5 md:p-7">
             <div class="flex items-center gap-2"><span id="sesCodeBadge" class="text-xs font-bold text-brand-600"></span><span id="sesStatusBadge"></span></div>
             <h2 id="sesTitle" class="text-2xl md:text-3xl font-extrabold text-brand-900 mt-1.5 leading-tight"></h2>
@@ -369,6 +369,7 @@
     // startAt    : jam sesi dimulai. Sejak jam ini tab 1 berubah dari pendaftaran menjadi kehadiran.
     // endAt      : jam sesi selesai, boleh dikosongkan.
     // deadlineAt : lewat jam ini status sesi menjadi "Selesai".
+    // flyer      : gambar flyer tegak di halaman sesi. Tanpa flyer, yang tampil gambar sampul.
     // comingSoon : kartu tampil, tetapi sesi belum bisa dimasuki.
     // Jadwal, tenggat, materi, slide, dan link Zoom/Meet di tab Master_Sesi menggantikan isi di sini (lihat loadSessionInfo).
     // Isi yang dikosongkan ([] atau "") otomatis tampil sebagai "belum tersedia".
@@ -380,7 +381,9 @@
         startAt: "2027-01-03T19:00:00+07:00",
         endAt: "2027-01-03T21:00:00+07:00",
         deadlineAt: "2027-01-10T23:59:59+07:00",
-        desc: "Pelatihan leadership untuk semua divisi ISP Nasional.",
+        moderator: "Alvi Wulandari",
+        flyer: "assets/flyer-ses-04.jpg",
+        desc: "Pelatihan leadership untuk seluruh pengurus ISP Nasional dan Regional.",
         pretest: SES04_PRETEST,
         posttest: [],
         cases: [],
@@ -1127,14 +1130,24 @@
       return `<svg class="cover" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" style="background:${art[0]}" aria-hidden="true">${art[1]}</svg>`;
     }
 
+    // Di HP flyer dipotong ke bagian judul supaya langkah sesi tetap dekat. Ketuk untuk melihat utuh.
+    function sessionCover(s) {
+      if (!s.flyer) return `<div class="h-36 md:h-full">${cover(s.code)}</div>`;
+      return `
+        <a href="${s.flyer}" target="_blank" rel="noopener" class="block relative h-48 md:h-full md:min-h-[400px]">
+          <img src="${s.flyer}" alt="Flyer ${s.title}" class="absolute inset-0 w-full h-full object-cover object-top">
+          <span class="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-brand-700">Lihat flyer${icon("external-link")}</span>
+        </a>`;
+    }
+
     function openSession(code, tab = "daftar") {
       currentSession = SESSIONS.find(s => s.code === code);
       if (!currentSession) return;
       showView("viewSession");
-      document.getElementById("sesCover").innerHTML = cover(code);
+      document.getElementById("sesCover").innerHTML = sessionCover(currentSession);
       document.getElementById("sesCodeBadge").textContent = currentSession.code;
       document.getElementById("sesTitle").textContent = currentSession.title;
-      document.getElementById("sesMeta").textContent = `Bersama ${currentSession.trainer}`;
+      document.getElementById("sesMeta").textContent = `Bersama ${currentSession.trainer}${currentSession.moderator ? `, moderator ${currentSession.moderator}` : ""}`;
       switchTab(tab);
       loadSessionInfo();
       window.scrollTo({ top: 0 });
