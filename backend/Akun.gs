@@ -1,5 +1,5 @@
 /**
- * Backend akun ISP Learning Hub: daftar, login, dan lupa PIN lewat kode email.
+ * Backend akun ISP Learning Hub: daftar, login, lupa PIN lewat kode email, serta profil dan nilai peserta.
  *
  * Pasang sebagai project Apps Script BARU, terpisah dari script yang sudah ada:
  *   1. Buka https://script.new, hapus isinya, tempel seluruh file ini, lalu simpan.
@@ -9,16 +9,24 @@
  * Pakai akun Google yang bisa mengedit sheet backend. Email kode terkirim dari akun itu.
  */
 const SPREADSHEET_ID = "1D-MoznKDzbs-V6imarvP-43EBpyFFKEKGxsN_GSE5Xc";
-const USERS_SHEET = "Users"; // Timestamp, Nama, Email, WA, PIN, Divisi, Regional
+const USERS_SHEET = "Users"; // Timestamp, Nama, Email, WA, PIN, Divisi, Regional, Email_Terverifikasi
 const LOGS_SHEET = "Logs"; // Timestamp, Action, Session, Email, Detail
 const SESSIONS_SHEET = "Master_Sesi";
+const RESULTS_SHEET = "Hasil_Peserta"; // terisi rumus dari Logs
+const TASK_SHEET = "Nilai_Tugas"; // Kode_Sesi, Email, Nilai, Catatan
+const OLD_RESULTS_SHEET = "Riwayat_Lama"; // nilai pelatihan sebelum web ini dipakai
 const COL_EMAIL = 3;
 const COL_PIN = 5;
+const COL_VERIFIED = 8;
 
 const CODE_TTL_SECONDS = 10 * 60;
 const RESEND_WAIT_SECONDS = 60;
 const MAX_CODE_ATTEMPTS = 5;
 const MAX_CODES_PER_HOUR = 5;
+const MAX_LOGIN_FAILS = 10;
+const LOGIN_BLOCK_SECONDS = 15 * 60;
+const TOKEN_DAYS = 30;
+const BAD_CODE = { ok: false, message: "Kode salah atau sudah kedaluwarsa. Minta kode baru." };
 
 function doGet() {
   return json_({ ok: true, message: "Backend akun ISP Learning Hub aktif." });
@@ -35,6 +43,12 @@ function doPost(e) {
       case "REQUEST_RESET": return json_(requestReset_(body));
       case "CONFIRM_RESET": return json_(confirmReset_(body));
       case "SESSIONS": return json_(sessions_(body));
+      case "RESULTS": return json_(results_(body));
+      case "REQUEST_VERIFY": return json_(requestVerify_(body));
+      case "CONFIRM_VERIFY": return json_(confirmVerify_(body));
+      case "CHANGE_PIN": return json_(changePin_(body));
+      case "REQUEST_EMAIL": return json_(requestEmail_(body));
+      case "CONFIRM_EMAIL": return json_(confirmEmail_(body));
       default: return json_({ ok: false, message: "Aksi tidak dikenal." });
     }
   } catch (err) {
@@ -57,18 +71,25 @@ function register_(user) {
   // Format teks (@) dipasang sebelum nilainya, supaya nol di depan PIN dan nomor WA tidak hilang.
   range.setNumberFormats([["dd/MM/yyyy HH:mm:ss", "@", "@", "@", "@", "@", "@"]]);
   range.setValues([[new Date(), safe_(user.nama), safe_(email), safe_(user.wa), safe_(pin), safe_(user.divisi), safe_(user.regional)]]);
-  return { ok: true, user: publicUser_(findUser_(email).values) };
+  return session_(findUser_(email).values);
 }
 
 function login_(body) {
   const pin = String(body.pin || "").trim();
-  const found = findUser_(cleanEmail_(body.email));
+  const email = cleanEmail_(body.email);
+  const cache = CacheService.getScriptCache();
+  const fails = Number(cache.get(key_("fail", email)) || 0);
+  if (fails >= MAX_LOGIN_FAILS) return { ok: false, message: "Terlalu banyak PIN salah. Coba lagi 15 menit lagi, atau pakai Lupa PIN." };
+
+  const found = findUser_(email);
   if (!found || !pinMatches_(found.values[COL_PIN - 1], pin)) {
+    cache.put(key_("fail", email), String(fails + 1), LOGIN_BLOCK_SECONDS);
     return { ok: false, message: "Email atau PIN salah." };
   }
+  cache.remove(key_("fail", email));
   // Akun lama yang nol di depannya hilang diperbaiki begitu pemiliknya berhasil login.
   if (typeof found.values[COL_PIN - 1] === "number") savePin_(found.row, pin);
-  return { ok: true, user: publicUser_(found.values) };
+  return session_(findUser_(email).values);
 }
 
 function requestReset_(body) {
@@ -76,26 +97,7 @@ function requestReset_(body) {
   const found = findUser_(email);
   if (!found) return { ok: false, message: "Mohon maaf, email tidak terdaftar atau salah. Cek lagi penulisannya, atau daftar baru." };
 
-  const cache = CacheService.getScriptCache();
-  const sent = Number(cache.get(key_("count", email)) || 0);
-  if (cache.get(key_("wait", email))) return { ok: true, message: "Kode baru saja dikirim ke email ini. Cek juga folder Spam." };
-  if (sent >= MAX_CODES_PER_HOUR) return { ok: false, message: "Kamu sudah terlalu sering meminta kode. Coba lagi sekitar 1 jam lagi." };
-
-  const code = randomCode_();
-  MailApp.sendEmail({
-    to: email,
-    name: "ISP Learning Hub",
-    subject: "Kode ganti PIN ISP Learning Hub",
-    body: "Halo " + found.values[1] + ",\n\n" +
-      "Kode untuk mengganti PIN kamu: " + code + "\n\n" +
-      "Kode berlaku 10 menit. Jangan bagikan kode ini ke siapa pun.\n" +
-      "Kalau kamu tidak memintanya, abaikan email ini. PIN kamu tidak berubah.\n\n" +
-      "HRD ISP Nasional"
-  });
-  cache.put(key_("code", email), JSON.stringify({ hash: hash_(email + code), attempts: 0, expires: Date.now() + CODE_TTL_SECONDS * 1000 }), CODE_TTL_SECONDS);
-  cache.put(key_("wait", email), "1", RESEND_WAIT_SECONDS);
-  cache.put(key_("count", email), String(sent + 1), 60 * 60);
-  return { ok: true, message: "Kode sudah dikirim ke email ini. Cek juga folder Spam." };
+  return sendCode_("reset", email, email, found.values[1], "Kode ganti PIN ISP Learning Hub", "mengganti PIN kamu", " PIN kamu tidak berubah.");
 }
 
 function confirmReset_(body) {
@@ -103,27 +105,260 @@ function confirmReset_(body) {
   const pin = String(body.pin || "").trim();
   if (!validPin_(pin)) return { ok: false, message: "PIN harus 4 sampai 8 karakter." };
 
-  const cache = CacheService.getScriptCache();
-  const codeKey = key_("code", email);
-  const saved = JSON.parse(cache.get(codeKey) || "null");
-  const expired = { ok: false, message: "Kode salah atau sudah kedaluwarsa. Minta kode baru." };
-  if (!saved || saved.expires <= Date.now()) return expired;
+  const found = findUser_(email);
+  const checked = found ? checkCode_("reset", email, body.code) : BAD_CODE;
+  if (!checked.ok) return checked;
+  savePin_(found.row, pin);
+  markVerified_(found.row);
+  CacheService.getScriptCache().remove(key_("fail", email));
+  return Object.assign({ message: "PIN berhasil diganti." }, session_(findUser_(email).values));
+}
 
-  if (hash_(email + String(body.code || "").trim()) !== saved.hash) {
+/** Memastikan pemilik akun juga pemilik emailnya, sebelum nilai pelatihan lama dibuka. */
+function requestVerify_(body) {
+  const found = authorized_(body);
+  if (!found) return needLogin_();
+  return sendCode_("verify", cleanEmail_(body.email), cleanEmail_(body.email), found.values[1], "Kode buka nilai ISP Learning Hub", "membuka nilai pelatihan kamu", "");
+}
+
+function confirmVerify_(body) {
+  const found = authorized_(body);
+  if (!found) return needLogin_();
+  const checked = checkCode_("verify", cleanEmail_(body.email), body.code);
+  if (!checked.ok) return checked;
+  markVerified_(found.row);
+  return { ok: true };
+}
+
+function changePin_(body) {
+  const pin = String(body.newPin || "").trim();
+  if (!validPin_(pin)) return { ok: false, message: "PIN harus 4 sampai 8 karakter." };
+  const login = login_(body);
+  if (!login.ok) return pinError_(login);
+  const row = findUser_(cleanEmail_(body.email)).row;
+  savePin_(row, pin);
+  return session_(findUser_(cleanEmail_(body.email)).values);
+}
+
+/** Kode dikirim ke email BARU, supaya akun tidak terkunci karena salah ketik. */
+function requestEmail_(body) {
+  const newEmail = cleanEmail_(body.newEmail);
+  const login = login_(body);
+  if (!login.ok) return pinError_(login);
+  const problem = newEmailProblem_(newEmail);
+  if (problem) return { ok: false, message: problem };
+  return sendCode_("email", cleanEmail_(body.email), newEmail, login.user.nama, "Kode ganti email ISP Learning Hub", "memakai email ini di akun kamu", "");
+}
+
+function confirmEmail_(body) {
+  const oldEmail = cleanEmail_(body.email);
+  const newEmail = cleanEmail_(body.newEmail);
+  const login = login_(body);
+  if (!login.ok) return pinError_(login);
+  const problem = newEmailProblem_(newEmail);
+  if (problem) return { ok: false, message: problem };
+  const checked = checkCode_("email", newEmail, body.code);
+  if (!checked.ok) return checked;
+
+  const found = findUser_(oldEmail);
+  const verified = Boolean(found.values[COL_VERIFIED - 1]);
+  // Riwayat, pendaftaran, dan nilai memakai email sebagai kunci, jadi ikut dipindahkan. Isi asli di kolom Detail tab Logs tidak diubah.
+  moveEmail_(LOGS_SHEET, 4, oldEmail, newEmail);
+  moveEmail_(TASK_SHEET, 2, oldEmail, newEmail);
+  // Nilai lama hanya ikut pindah bila email lama sudah terbukti milik peserta ini.
+  const keepsOld = !verified && rows_(OLD_RESULTS_SHEET).some(r => ownsRow_(r, oldEmail));
+  if (verified) moveEmail_(OLD_RESULTS_SHEET, 3, oldEmail, newEmail);
+  usersSheet_().getRange(found.row, COL_EMAIL).setValue(safe_(newEmail));
+  markVerified_(found.row);
+
+  try { // email sudah terganti, jadi pemberitahuan yang gagal terkirim tidak boleh membatalkannya
+    MailApp.sendEmail({
+      to: oldEmail,
+      name: "ISP Learning Hub",
+      subject: "Email akun ISP Learning Hub sudah diganti",
+      body: "Halo " + login.user.nama + ",\n\nEmail akun kamu baru saja diganti, jadi alamat ini tidak lagi dipakai untuk login.\n" +
+        "Kalau bukan kamu yang menggantinya, segera hubungi HRD ISP Nasional.\n\nHRD ISP Nasional"
+    });
+  } catch (err) {
+    console.error(err);
+  }
+  return Object.assign({
+    message: "Email berhasil diganti." + (keepsOld ? " Nilai pelatihan lama belum ikut pindah karena email lama belum dikonfirmasi. Hubungi HRD untuk memindahkannya." : "")
+  }, session_(findUser_(newEmail).values));
+}
+
+function pinError_(login) {
+  return { ok: false, message: login.message === "Email atau PIN salah." ? "PIN sekarang salah." : login.message };
+}
+
+function newEmailProblem_(email) {
+  if (!/^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(email)) return "Tulis email baru dengan benar.";
+  return findUser_(email) ? "Email itu sudah dipakai akun lain." : "";
+}
+
+/** Mengganti satu alamat email di satu kolom. Sel di Riwayat_Lama bisa berisi beberapa email dipisah koma. */
+function moveEmail_(sheetName, column, oldEmail, newEmail) {
+  const sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName(sheetName);
+  if (!sheet || sheet.getLastRow() < 2) return;
+  sheet.getRange(2, column, sheet.getLastRow() - 1, 1).getValues().forEach((row, i) => {
+    const emails = String(row[0]).split(",").map(cleanEmail_);
+    if (emails.indexOf(oldEmail) < 0) return;
+    sheet.getRange(i + 2, column).setValue(safe_(emails.map(e => e === oldEmail ? newEmail : e).join(", ")));
+  });
+}
+
+function ownsRow_(row, email) {
+  return String(row.Email).split(",").some(e => cleanEmail_(e) === email);
+}
+
+/** owner = email akun yang meminta, dipakai untuk membatasi jumlah kode per jam. */
+function sendCode_(purpose, owner, email, nama, subject, action, closing) {
+  const cache = CacheService.getScriptCache();
+  const sent = Number(cache.get(key_("count", owner)) || 0);
+  if (cache.get(key_(purpose + "wait", email))) return { ok: true, message: "Kode baru saja dikirim ke email ini. Cek juga folder Spam." };
+  if (sent >= MAX_CODES_PER_HOUR) return { ok: false, message: "Kamu sudah terlalu sering meminta kode. Coba lagi sekitar 1 jam lagi." };
+
+  const code = randomCode_();
+  MailApp.sendEmail({
+    to: email,
+    name: "ISP Learning Hub",
+    subject: subject,
+    body: "Halo " + nama + ",\n\n" +
+      "Kode untuk " + action + ": " + code + "\n\n" +
+      "Kode berlaku 10 menit. Jangan bagikan kode ini ke siapa pun.\n" +
+      "Kalau kamu tidak memintanya, abaikan email ini." + closing + "\n\n" +
+      "HRD ISP Nasional"
+  });
+  cache.put(key_(purpose, email), JSON.stringify({ hash: hash_(email + code), attempts: 0, expires: Date.now() + CODE_TTL_SECONDS * 1000 }), CODE_TTL_SECONDS);
+  cache.put(key_(purpose + "wait", email), "1", RESEND_WAIT_SECONDS);
+  cache.put(key_("count", owner), String(sent + 1), 60 * 60);
+  return { ok: true, message: "Kode sudah dikirim ke email ini. Cek juga folder Spam." };
+}
+
+function checkCode_(purpose, email, code) {
+  const cache = CacheService.getScriptCache();
+  const codeKey = key_(purpose, email);
+  const saved = JSON.parse(cache.get(codeKey) || "null");
+  if (!saved || saved.expires <= Date.now()) return BAD_CODE;
+
+  if (hash_(email + String(code || "").trim()) !== saved.hash) {
     saved.attempts++;
     if (saved.attempts >= MAX_CODE_ATTEMPTS) {
       cache.remove(codeKey);
     } else {
       cache.put(codeKey, JSON.stringify(saved), Math.max(1, Math.ceil((saved.expires - Date.now()) / 1000)));
     }
-    return expired;
+    return BAD_CODE;
   }
-
-  const found = findUser_(email);
-  if (!found) return expired;
-  savePin_(found.row, pin);
   cache.remove(codeKey);
-  return { ok: true, message: "PIN berhasil diganti.", user: publicUser_(found.values) };
+  return { ok: true };
+}
+
+/** Balasan setelah login. Token dipakai untuk membuka nilai, jadi nilai tidak bisa dibuka hanya dengan tahu email orang. */
+function session_(values) {
+  return { ok: true, user: publicUser_(values), token: makeToken_(values, Date.now() + TOKEN_DAYS * 86400000) };
+}
+
+/** PIN ikut ditandatangani, jadi token lama hangus begitu PIN diganti. */
+function makeToken_(values, expires) {
+  const text = [cleanEmail_(values[COL_EMAIL - 1]), expires, values[COL_PIN - 1]].join("|");
+  const signature = Utilities.computeHmacSha256Signature(text, tokenSecret_());
+  return expires + "." + Utilities.base64EncodeWebSafe(signature);
+}
+
+function tokenSecret_() {
+  const props = PropertiesService.getScriptProperties();
+  let secret = props.getProperty("TOKEN_SECRET");
+  if (!secret) {
+    secret = Utilities.getUuid() + Utilities.getUuid();
+    props.setProperty("TOKEN_SECRET", secret);
+  }
+  return secret;
+}
+
+function authorized_(body) {
+  const token = String(body.token || "");
+  const expires = Number(token.split(".")[0]);
+  const found = findUser_(cleanEmail_(body.email));
+  if (!found || !(expires > Date.now())) return null;
+  return makeToken_(found.values, expires) === token ? found : null;
+}
+
+function needLogin_() {
+  return { ok: false, needLogin: true, message: "Masukkan PIN dulu untuk melihat nilai." };
+}
+
+function markVerified_(row) {
+  usersSheet_().getRange(row, COL_VERIFIED).setValue(new Date());
+}
+
+/** Riwayat pelatihan dan nilai, hanya milik akun yang sedang login. */
+function results_(body) {
+  const found = authorized_(body);
+  if (!found) return needLogin_();
+  const email = cleanEmail_(body.email);
+  const old = rows_(OLD_RESULTS_SHEET).filter(r => ownsRow_(r, email));
+  const verified = Boolean(found.values[COL_VERIFIED - 1]);
+  const notes = rows_(TASK_SHEET).filter(r => cleanEmail_(r.Email) === email);
+  const current = rows_(RESULTS_SHEET).filter(r => cleanEmail_(r.Email) === email && !old.some(o => o.Kode_Sesi === r.Kode_Sesi));
+
+  const items = current.map(r => {
+    const task = notes.filter(n => n.Kode_Sesi === r.Kode_Sesi)[0];
+    return { code: r.Kode_Sesi, attendance: r.Waktu_Hadir ? "Hadir" : "", pre: r.Skor_Pretest, post: r.Skor_Posttest,
+      taskSent: Boolean(r.Waktu_Tugas), task: r.Nilai_Tugas, note: task ? task[Object.keys(task)[3]] : "" };
+  }).concat(verified ? old.map(r => ({ code: r.Kode_Sesi, attendance: r.Kehadiran, pre: r.Skor_Pretest, post: r.Skor_Posttest,
+    taskSent: score_(r.Nilai_Tugas) !== null, task: r.Nilai_Tugas, note: r.Catatan_Tugas })) : []);
+
+  const master = rows_(SESSIONS_SHEET);
+  const results = master.filter(m => m.Status_Sesi !== "Coming Soon").map(m => {
+    const item = items.filter(i => i.code === m.Kode_Sesi)[0];
+    return item ? resultCard_(item, m) : null;
+  }).filter(Boolean);
+  return { ok: true, results: results, needVerify: old.length > 0 && !verified };
+}
+
+function resultCard_(item, m) {
+  const pre = score_(item.pre), post = score_(item.post), task = score_(item.task);
+  const kkm = score_(m.KKM_Posttest);
+  const released = String(m.Tampilkan_Nilai_Akhir).trim().toLowerCase() === "ya";
+  const card = {
+    code: m.Kode_Sesi, title: m.Judul_Pelatihan, trainer: m.Pemateri, schedule: String(m.Tanggal_Waktu),
+    attendance: String(item.attendance || ""), pre: pre, post: post, kkm: kkm,
+    passed: post === null || kkm === null ? null : post >= kkm,
+    taskSent: item.taskSent, task: task, note: String(item.note || ""), finalReleased: released, final: null
+  };
+  if (released) {
+    card.weightPost = percent_(m.Bobot_Posttest);
+    card.weightTask = percent_(m.Bobot_Tugas);
+    if (post !== null && task !== null && card.weightPost + card.weightTask === 100) {
+      card.final = Math.round(post * card.weightPost + task * card.weightTask) / 100;
+    }
+  }
+  return card;
+}
+
+/** Sel kosong berarti belum ada nilai, bukan nol. */
+function score_(value) {
+  const text = String(value == null ? "" : value).trim().replace(",", ".");
+  return text === "" || isNaN(Number(text)) ? null : Number(text);
+}
+
+/** Bobot bisa tersimpan sebagai teks "40%" atau angka 0,4. */
+function percent_(value) {
+  if (typeof value === "number") return Math.round(value <= 1 ? value * 100 : value);
+  return score_(String(value).replace("%", "")) || 0;
+}
+
+/** Baris sheet sebagai objek dengan nama kolom dari baris 1. Tab yang belum ada dianggap kosong. */
+function rows_(name) {
+  const sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName(name);
+  if (!sheet) return [];
+  const values = sheet.getDataRange().getValues();
+  return values.slice(1).filter(row => row[0] !== "").map(row => {
+    const item = {};
+    values[0].forEach((title, i) => { if (title !== "") item[title] = row[i]; });
+    return item;
+  });
 }
 
 /** Isi Master_Sesi untuk halaman web. Link Zoom/Meet hanya dikirim untuk sesi yang sudah didaftari email ini. */
@@ -137,6 +372,7 @@ function sessions_(body) {
   };
   return {
     ok: true,
+    profile: true, // memberi tahu halaman web bahwa halaman profil sudah didukung
     sessions: rows.slice(1).filter(row => cell(row, "Kode_Sesi")).map(row => {
       const code = cell(row, "Kode_Sesi");
       return {
