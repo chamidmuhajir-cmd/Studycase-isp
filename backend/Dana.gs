@@ -1,5 +1,5 @@
 /**
- * Backend Pendanaan Regional ISP: program dan syarat, pengajuan, keputusan, pencairan, dan laporan.
+ * Backend ISP Regional Grant: grant yang dibuka pusat, proposal regional, keputusan, pencairan, dan laporan.
  *
  * Pasang sebagai project Apps Script BARU, terpisah dari Akun.gs:
  *   1. Buka https://script.new, hapus isinya, tempel seluruh file ini, lalu simpan.
@@ -27,14 +27,15 @@ const MAX_UPLOADS_PER_HOUR = 60;
 const MAX_ITEMS = 60;
 const MAX_AMOUNT = 1e10;
 const FILE_TYPES = ["application/pdf", "image/jpeg", "image/png"];
+const GRANT_TYPES = ["Seed Grant", "Education Grant", "Collaboration Grant", "Event Grant"];
 const PUSAT_ROLES = ["Admin", "Penyetuju", "Bendahara"];
 
 const TABS = {
-  Program: ["ID", "Nama", "Deskripsi", "Contoh_Biaya", "Syarat_Khusus", "Plafon", "Status"],
+  Grant: ["ID", "Nama", "Jenis", "Deskripsi", "Sponsor", "Plafon", "Total_Dana", "Tutup", "Syarat_Khusus", "Status", "Dibuat_Oleh"],
   Pengaturan: ["Kunci", "Nilai", "Keterangan"],
   Akses: ["Email", "Nama", "Peran", "Regional"],
-  Pengajuan: ["Kode", "Status", "Dibuat", "Regional", "Pengaju", "Email", "WA", "Ketua_Menyetujui", "Program", "Judul", "Tujuan", "Tanggal_Acara",
-    "Tempat", "Target_Peserta", "Total_RAB", "Dana_Lain", "Dana_Diminta", "Bank", "No_Rekening", "Atas_Nama", "Dana_Disetujui", "Catatan_Pusat",
+  Pengajuan: ["Kode", "Status", "Dibuat", "Regional", "Pengaju", "Email", "WA", "Ketua_Menyetujui", "Grant_ID", "Grant", "Judul", "Tujuan", "Tanggal_Acara",
+    "Tempat", "Target_Peserta", "Total_RAB", "Dana_Lain", "Dana_Diminta", "Bank", "No_Rekening", "Atas_Nama", "Dana_Disetujui", "Rencana_Kekurangan", "Catatan_Pusat",
     "Diputus_Oleh", "Tanggal_Cair", "Batas_Laporan", "Lap_Peserta", "Lap_Ringkasan", "Lap_Dana_Lain", "Lap_Realisasi", "Sisa_Dana", "Lap_Dikirim"],
   RAB: ["Kode", "Uraian", "Jumlah", "Harga", "Total"],
   Realisasi: ["Kode", "Uraian", "Jumlah", "Harga", "Total"],
@@ -44,24 +45,21 @@ const TABS = {
 
 // Isi awal. Semuanya masih usulan dan bisa diubah langsung di sheet, tanpa mengubah kode.
 const SEED = {
-  Program: [
-    ["P1", "Kelas dan edukasi pasar modal", "Kelas, sharing session, atau diskusi saham yang diadakan regional untuk anggota dan masyarakat umum.", "Sewa tempat, konsumsi, proyektor, pemateri", "Lampirkan susunan acara dan nama pemateri", "", "Buka"],
-    ["P2", "Oprec dan pengembangan pengurus", "Open recruitment, upgrading, atau pelatihan untuk pengurus regional.", "ATK, konsumsi, sewa ruangan, cetak materi", "Tulis jumlah pengurus sekarang dan target pengurus baru", "", "Buka"],
-    ["P3", "Kolaborasi dengan kampus dan komunitas", "Kegiatan bersama galeri investasi, kampus, atau komunitas lain di daerah.", "Konsumsi, publikasi, plakat, perlengkapan", "Lampirkan surat atau bukti kesediaan dari mitra", "", "Buka"],
-    ["P4", "Kegiatan bersama dan acara nasional", "Kegiatan gabungan beberapa regional, atau keberangkatan regional ke acara ISP Nasional.", "Bus, tol, parkir, konsumsi perjalanan", "Lampirkan daftar peserta yang berangkat", "", "Buka"]
+  Grant: [
+    ["G1", "Ide acara dari regional", "Seed Grant", "Punya rencana acara sendiri? Kelas saham, oprec, sampai kolaborasi kampus bisa diajukan kapan saja. ISP Nasional bisa mendanai penuh atau sebagian.", "", "", "", "", "Lampirkan susunan acara", "Buka", ""]
   ],
   Pengaturan: [
-    ["Status_Ketentuan", "Usulan", "Tulis Resmi kalau program dan syarat sudah disetujui. Selama masih Usulan, web menampilkan tanda bahwa ketentuannya belum final."],
+    ["Status_Ketentuan", "Usulan", "Tulis Resmi kalau syarat dan ketentuan sudah disetujui. Selama masih Usulan, web menampilkan tanda bahwa ketentuannya belum final."],
     ["Min_Hari_Pengajuan", 14, "Pengajuan paling lambat berapa hari sebelum acara."],
     ["Batas_Hari_Laporan", 14, "Laporan paling lambat berapa hari setelah acara."],
-    ["Syarat_Umum", "Pengaju terdaftar di data pengurus ISP\nKetua regional sudah menyetujui pengajuan\nProposal kegiatan, sebaiknya PDF\nRincian anggaran per barang atau jasa\nTidak punya laporan pendanaan yang lewat batas waktu", "Satu syarat per baris."],
+    ["Syarat_Umum", "Terdaftar di data pengurus ISP\nKetua regional sudah setuju\nProposal acara, sebaiknya PDF\nBudget per barang atau jasa\nTidak punya report yang lewat deadline", "Satu syarat per baris."],
     ["Syarat_Laporan", "Rincian pengeluaran sebenarnya\nFoto nota atau bukti transfer\nFoto kegiatan\nJumlah peserta yang hadir\nBukti pengembalian kalau ada sisa dana", "Satu syarat per baris."],
     ["Rekening_Pengembalian", "", "Rekening untuk mengembalikan sisa dana. Hanya tampil ke pengaju yang sudah login."],
     ["Email_CC", CC_EMAIL, "Tembusan semua email pemberitahuan. Boleh dikosongkan."]
   ]
 };
 
-/** Boleh dibuka tanpa login, jadi isinya hanya program dan syarat. */
+/** Boleh dibuka tanpa login, jadi isinya hanya grant dan syarat. */
 function doGet() {
   try {
     return json_(Object.assign({ ok: true }, publicInfo_()));
@@ -84,6 +82,8 @@ function doPost(e) {
         case "CONFIRM_CODE": return confirmCode_(body);
         case "SUBMIT": return withUser_(body, submit_);
         case "CANCEL": return withUser_(body, cancel_);
+        case "SAVE_GRANT": return withUser_(body, saveGrant_);
+        case "ACCEPT_OFFER": return withUser_(body, acceptOffer_);
         case "DECIDE": return withUser_(body, decide_);
         case "DISBURSE": return withUser_(body, disburse_);
         case "REPORT": return withUser_(body, report_);
@@ -113,8 +113,8 @@ function requestCode_(body) {
   const code = String(parseInt(hash_(Utilities.getUuid() + Utilities.getUuid()).slice(0, 12), 16) % 1000000).padStart(6, "0");
   MailApp.sendEmail({
     to: email,
-    name: "Pendanaan Regional ISP",
-    subject: "Kode masuk Pendanaan Regional ISP",
+    name: "ISP Regional Grant",
+    subject: "Kode masuk ISP Regional Grant",
     body: "Halo " + user.nama + ",\n\nKode masuk kamu: " + code +
       "\n\nKode berlaku 10 menit. Jangan bagikan kode ini ke siapa pun.\nKalau kamu tidak memintanya, abaikan email ini.\n\nISP Nasional"
   });
@@ -216,10 +216,13 @@ function cleanRegional_(value) {
 
 function publicInfo_() {
   const set = settings_();
+  const used = usedFunds_();
   return {
-    programs: rows_("Program").map(p => ({
-      id: String(p.ID), nama: String(p.Nama), deskripsi: String(p.Deskripsi), contoh: String(p.Contoh_Biaya),
-      syarat: lines_(p.Syarat_Khusus), plafon: Number(p.Plafon) || 0, buka: String(p.Status).trim().toLowerCase() === "buka"
+    jenisGrant: GRANT_TYPES,
+    grants: rows_("Grant").map(g => ({
+      id: String(g.ID), nama: String(g.Nama), jenis: String(g.Jenis), deskripsi: String(g.Deskripsi), sponsor: String(g.Sponsor), syarat: lines_(g.Syarat_Khusus),
+      plafon: Number(g.Plafon) || 0, total: Number(g.Total_Dana) || 0, sisa: Number(g.Total_Dana) ? Math.max(0, Number(g.Total_Dana) - (used[g.ID] || 0)) : null,
+      tutup: day_(g.Tutup), buka: isOpen_(g)
     })),
     aturan: {
       resmi: String(set.Status_Ketentuan).trim().toLowerCase() === "resmi",
@@ -229,6 +232,19 @@ function publicInfo_() {
       syaratLaporan: lines_(set.Syarat_Laporan)
     }
   };
+}
+
+function isOpen_(g) {
+  return String(g.Status).trim().toLowerCase() === "buka" && (!day_(g.Tutup) || day_(g.Tutup) >= today_());
+}
+
+/** Dana yang sudah dijanjikan per grant. Tawaran sebagian ikut dihitung supaya dananya tidak ditawarkan dua kali. */
+function usedFunds_() {
+  const used = {};
+  rows_("Pengajuan").filter(p => ["Ditolak", "Dibatalkan"].indexOf(p.Status) < 0).forEach(p => {
+    used[p.Grant_ID] = (used[p.Grant_ID] || 0) + (Number(p.Dana_Disetujui) || 0);
+  });
+  return used;
 }
 
 function settings_() {
@@ -249,9 +265,9 @@ function data_(body, user) {
     const budget = name => of(name).map(r => ({ uraian: String(r.Uraian), jumlah: Number(r.Jumlah), harga: Number(r.Harga), total: Number(r.Total) }));
     return {
       kode: p.Kode, status: p.Status, dibuat: p.Dibuat, regional: p.Regional, pengaju: p.Pengaju, milikku: p.Email === user.email, lengkap: full,
-      ketua: p.Ketua_Menyetujui, program: p.Program, judul: p.Judul, tujuan: p.Tujuan, tanggal: day_(p.Tanggal_Acara), tempat: p.Tempat,
+      ketua: p.Ketua_Menyetujui, grantId: String(p.Grant_ID), grant: p.Grant, judul: p.Judul, tujuan: p.Tujuan, tanggal: day_(p.Tanggal_Acara), tempat: p.Tempat,
       target: Number(p.Target_Peserta), totalRab: Number(p.Total_RAB), danaLain: Number(p.Dana_Lain), diminta: Number(p.Dana_Diminta),
-      disetujui: p.Dana_Disetujui === "" ? null : Number(p.Dana_Disetujui), catatan: p.Catatan_Pusat, tanggalCair: day_(p.Tanggal_Cair),
+      disetujui: p.Dana_Disetujui === "" ? null : Number(p.Dana_Disetujui), rencana: p.Rencana_Kekurangan, catatan: p.Catatan_Pusat, tanggalCair: day_(p.Tanggal_Cair),
       batasLaporan: day_(p.Batas_Laporan), telat: isLate_(p, today),
       email: full ? p.Email : "", wa: full ? String(p.WA) : "", bank: full ? p.Bank : "", rekening: full ? String(p.No_Rekening) : "", atasNama: full ? p.Atas_Nama : "",
       rab: budget("RAB"), realisasi: budget("Realisasi"),
@@ -273,7 +289,34 @@ function isLate_(p, today) {
   return ["Dana cair", "Laporan direvisi"].indexOf(p.Status) >= 0 && day_(p.Batas_Laporan) !== "" && day_(p.Batas_Laporan) < today;
 }
 
-// ---------- Alur pengajuan ----------
+// ---------- Grant ----------
+
+function saveGrant_(body, user) {
+  if (!can_(user, "Penyetuju")) return fail_("Kamu tidak punya akses untuk membuka grant.");
+  const f = body.form || {};
+  const old = f.id ? rows_("Grant").filter(g => String(g.ID) === String(f.id))[0] : null;
+  if (f.id && !old) return fail_("Grant tidak ditemukan.");
+  if (GRANT_TYPES.indexOf(f.jenis) < 0) return fail_("Pilih jenis grant dulu.");
+  const plafon = amount_(f.plafon, "Maksimal per proposal");
+  const total = amount_(f.total, "Total dana");
+  if (total && plafon > total) return fail_("Maksimal per proposal tidak boleh melebihi total dana.");
+  const tutup = f.tutup ? validDay_(f.tutup, "Deadline") : "";
+  if (tutup && f.buka && tutup < today_()) return fail_("Deadline sudah lewat. Pilih tanggal lain atau tutup grant ini.");
+  const values = {
+    Nama: need_(f.nama, "Nama grant", 100), Jenis: f.jenis, Deskripsi: need_(f.deskripsi, "Deskripsi", 1000), Sponsor: text_(f.sponsor, 100),
+    Plafon: plafon || "", Total_Dana: total || "", Tutup: tutup, Syarat_Khusus: text_(f.syarat, 1000), Status: f.buka ? "Buka" : "Tutup"
+  };
+  if (old) {
+    update_("Grant", old._row, values);
+    return { ok: true, id: String(old.ID) };
+  }
+  const last = rows_("Grant").map(g => Number(String(g.ID).replace(/\D/g, "")) || 0);
+  const id = "G" + (Math.max.apply(null, [0].concat(last)) + 1);
+  append_("Grant", [Object.assign({ ID: id, Dibuat_Oleh: user.nama }, values)]);
+  return { ok: true, id: id };
+}
+
+// ---------- Alur proposal ----------
 
 function submit_(body, user) {
   const f = body.form || {};
@@ -283,8 +326,9 @@ function submit_(body, user) {
   if (old && old.Status !== "Perlu revisi") return fail_("Pengajuan ini sedang tidak bisa diubah.");
   if (!user.regional) return fail_("Regional kamu belum tercatat di data pengurus. Hubungi ISP Nasional.");
 
-  const program = rows_("Program").filter(p => String(p.ID) === String(f.program))[0];
-  if (!program || (!old && String(program.Status).trim().toLowerCase() !== "buka")) return fail_("Program ini sedang tidak dibuka.");
+  const grant = rows_("Grant").filter(g => String(g.ID) === String(f.grantId))[0];
+  // Revisi tetap diterima walaupun grant-nya sudah tutup, asal tidak pindah grant.
+  if (!grant || (!isOpen_(grant) && !(old && String(old.Grant_ID) === String(grant.ID)))) return fail_("Grant ini sudah tutup. Pilih grant lain.");
   if (!old && rows_("Pengajuan").some(p => p.Regional === user.regional && isLate_(p, today_()))) {
     return fail_("Regional " + user.regional + " masih punya laporan yang lewat batas waktu. Kirim laporannya dulu, baru ajukan lagi.");
   }
@@ -300,8 +344,8 @@ function submit_(body, user) {
   const danaLain = amount_(f.danaLain, "Dana dari sumber lain");
   const diminta = total - danaLain;
   if (diminta <= 0) return fail_("Dana yang diajukan harus lebih dari Rp0.");
-  const plafon = Number(program.Plafon) || 0;
-  if (plafon && diminta > plafon) return fail_("Dana yang diajukan melebihi batas program ini, yaitu " + rupiah_(plafon) + ".");
+  const plafon = Number(grant.Plafon) || 0;
+  if (plafon && diminta > plafon) return fail_("Dana yang diajukan melebihi batas grant ini, yaitu " + rupiah_(plafon) + ".");
 
   const rekening = String(f.rekening || "").replace(/[\s.-]/g, "");
   if (!/^\d{5,20}$/.test(rekening)) return fail_("Nomor rekening harus berupa angka.");
@@ -311,7 +355,7 @@ function submit_(body, user) {
 
   const values = {
     Status: "Diajukan", Regional: user.regional, Pengaju: user.nama, Email: user.email, WA: need_(f.wa, "Nomor WhatsApp", 30),
-    Ketua_Menyetujui: need_(f.ketua, "Nama ketua regional", 100), Program: String(program.Nama), Judul: need_(f.judul, "Nama kegiatan", 150),
+    Ketua_Menyetujui: need_(f.ketua, "Nama ketua regional", 100), Grant_ID: String(grant.ID), Grant: String(grant.Nama), Judul: need_(f.judul, "Nama kegiatan", 150),
     Tujuan: need_(f.tujuan, "Tujuan kegiatan", 2000), Tanggal_Acara: tanggal, Tempat: need_(f.tempat, "Tempat", 200),
     Target_Peserta: count_(f.target, "Target peserta"), Total_RAB: total, Dana_Lain: danaLain, Dana_Diminta: diminta,
     Bank: need_(f.bank, "Nama bank", 60), No_Rekening: rekening, Atas_Nama: need_(f.atasNama, "Nama pemilik rekening", 100), Catatan_Pusat: ""
@@ -325,8 +369,8 @@ function submit_(body, user) {
   }
   replaceBudget_("RAB", kode, rab);
   attachFiles_(files, kode, ["Proposal", "Lampiran"]);
-  log_(kode, user, old ? "Pengajuan direvisi" : "Pengajuan dikirim", "");
-  notifyPusat_(["Admin", "Penyetuju"], (old ? "Revisi pengajuan " : "Pengajuan baru ") + kode + " dari ISP " + user.regional,
+  log_(kode, user, old ? "Proposal direvisi" : "Proposal dikirim", "");
+  notifyPusat_(["Admin", "Penyetuju"], (old ? "Revisi proposal " : "Proposal baru ") + kode + " dari ISP " + user.regional,
     values.Judul + "\nDana diminta: " + rupiah_(diminta) + "\nTanggal acara: " + tanggal);
   return { ok: true, kode: kode };
 }
@@ -334,9 +378,9 @@ function submit_(body, user) {
 function cancel_(body, user) {
   const p = find_(body.kode);
   if (!p || p.Email !== user.email) return fail_("Pengajuan tidak ditemukan.");
-  if (["Diajukan", "Perlu revisi"].indexOf(p.Status) < 0) return fail_("Pengajuan yang sudah diputus tidak bisa dibatalkan di sini. Hubungi ISP Nasional.");
+  if (["Diajukan", "Perlu revisi", "Tawaran sebagian"].indexOf(p.Status) < 0) return fail_("Pengajuan yang sudah diputus tidak bisa dibatalkan di sini. Hubungi ISP Nasional.");
   update_("Pengajuan", p._row, { Status: "Dibatalkan" });
-  log_(p.Kode, user, "Pengajuan dibatalkan", "");
+  log_(p.Kode, user, "Proposal dibatalkan", "");
   return { ok: true };
 }
 
@@ -344,20 +388,43 @@ function decide_(body, user) {
   if (!can_(user, "Penyetuju")) return fail_("Kamu tidak punya akses untuk memutuskan pengajuan.");
   const p = find_(body.kode);
   if (!p || p.Status !== "Diajukan") return fail_("Pengajuan ini sudah diproses. Muat ulang halaman.");
-  const status = { setuju: "Disetujui", revisi: "Perlu revisi", tolak: "Ditolak" }[body.keputusan];
+  const status = { penuh: "Disetujui", sebagian: "Tawaran sebagian", revisi: "Perlu revisi", tolak: "Ditolak" }[body.keputusan];
   if (!status) return fail_("Pilih keputusan dulu.");
-  const catatan = body.keputusan === "setuju" ? text_(body.catatan, 1000) : need_(body.catatan, "Catatan untuk regional", 1000);
+  const diminta = Number(p.Dana_Diminta);
+  const catatan = body.keputusan === "penuh" ? text_(body.catatan, 1000) : need_(body.catatan, "Catatan untuk regional", 1000);
   const values = { Status: status, Catatan_Pusat: catatan, Diputus_Oleh: user.nama };
-  if (body.keputusan === "setuju") {
-    values.Dana_Disetujui = amount_(body.jumlah, "Dana yang disetujui");
-    if (values.Dana_Disetujui <= 0 || values.Dana_Disetujui > Number(p.Dana_Diminta)) return fail_("Dana yang disetujui harus lebih dari Rp0 dan tidak melebihi yang diminta.");
+  const danai = body.keputusan === "penuh" || body.keputusan === "sebagian";
+  if (danai) {
+    const jumlah = body.keputusan === "penuh" ? diminta : amount_(body.jumlah, "Dana yang ditawarkan");
+    if (body.keputusan === "sebagian" && (jumlah <= 0 || jumlah >= diminta)) return fail_("Dana sebagian harus lebih dari Rp0 dan kurang dari " + rupiah_(diminta) + ".");
+    const grant = rows_("Grant").filter(g => String(g.ID) === String(p.Grant_ID))[0];
+    const sisa = grant && Number(grant.Total_Dana) ? Number(grant.Total_Dana) - (usedFunds_()[p.Grant_ID] || 0) : Infinity;
+    if (jumlah > sisa) return fail_("Sisa dana grant ini tinggal " + rupiah_(Math.max(0, sisa)) + ".");
+    values.Dana_Disetujui = jumlah;
   }
   update_("Pengajuan", p._row, values);
-  const extra = status === "Disetujui" ? "Dana disetujui: " + rupiah_(values.Dana_Disetujui) : "";
+  const extra = danai ? rupiah_(values.Dana_Disetujui) + " dari " + rupiah_(diminta) : "";
   log_(p.Kode, user, status, [extra, catatan].filter(Boolean).join(". "));
-  notifyPengaju_(p, "Pengajuan " + p.Kode + ": " + status, [extra, catatan && "Catatan: " + catatan].filter(Boolean).join("\n"));
-  if (status === "Disetujui") notifyPusat_(["Bendahara"], "Siap dicairkan: " + p.Kode + " ISP " + p.Regional, p.Judul + "\n" + extra);
+  notifyPengaju_(p, "Proposal " + p.Kode + ": " + status, [extra && "Dana: " + extra, catatan && "Catatan: " + catatan,
+    status === "Tawaran sebagian" && "Buka web untuk menerima atau menolak tawaran ini."].filter(Boolean).join("\n"));
+  if (status === "Disetujui") notifyReady_(p, values.Dana_Disetujui);
   return { ok: true };
+}
+
+/** Dana sebagian baru dicairkan setelah regional memastikan acaranya tetap bisa jalan. */
+function acceptOffer_(body, user) {
+  const p = find_(body.kode);
+  if (!p || p.Email !== user.email) return fail_("Hanya pengaju yang bisa menjawab tawaran ini.");
+  if (p.Status !== "Tawaran sebagian") return fail_("Tawaran ini sudah dijawab. Muat ulang halaman.");
+  const rencana = need_(body.rencana, "Rencana menutup kekurangan", 1000);
+  update_("Pengajuan", p._row, { Status: "Disetujui", Rencana_Kekurangan: rencana });
+  log_(p.Kode, user, "Tawaran diterima", rencana);
+  notifyReady_(p, p.Dana_Disetujui);
+  return { ok: true };
+}
+
+function notifyReady_(p, jumlah) {
+  notifyPusat_(["Admin", "Bendahara"], "Siap dicairkan: " + p.Kode + " ISP " + p.Regional, p.Judul + "\nDana: " + rupiah_(jumlah));
 }
 
 function disburse_(body, user) {
@@ -401,8 +468,8 @@ function report_(body, user) {
   });
   replaceBudget_("Realisasi", p.Kode, items);
   attachFiles_(files, p.Kode, ["Nota", "Foto kegiatan", "Bukti pengembalian"]);
-  log_(p.Kode, user, "Laporan dikirim", "Pengeluaran " + rupiah_(total) + ", sisa " + rupiah_(sisa));
-  notifyPusat_(["Admin", "Bendahara"], "Laporan masuk: " + p.Kode + " ISP " + p.Regional, p.Judul + "\nPengeluaran: " + rupiah_(total) + "\nSisa dana: " + rupiah_(sisa));
+  log_(p.Kode, user, "Report dikirim", "Pengeluaran " + rupiah_(total) + ", sisa " + rupiah_(sisa));
+  notifyPusat_(["Admin", "Bendahara"], "Report masuk: " + p.Kode + " ISP " + p.Regional, p.Judul + "\nPengeluaran: " + rupiah_(total) + "\nSisa dana: " + rupiah_(sisa));
   return { ok: true };
 }
 
@@ -414,8 +481,8 @@ function reviewReport_(body, user) {
   const catatan = terima ? text_(body.catatan, 1000) : need_(body.catatan, "Catatan untuk regional", 1000);
   const status = terima ? "Selesai" : "Laporan direvisi";
   update_("Pengajuan", p._row, { Status: status, Catatan_Pusat: catatan });
-  log_(p.Kode, user, terima ? "Laporan diterima" : "Laporan perlu revisi", catatan);
-  notifyPengaju_(p, "Laporan " + p.Kode + (terima ? " diterima" : " perlu direvisi"), catatan && "Catatan: " + catatan);
+  log_(p.Kode, user, terima ? "Report diterima" : "Report perlu revisi", catatan);
+  notifyPengaju_(p, "Report " + p.Kode + (terima ? " diterima" : " perlu direvisi"), catatan && "Catatan: " + catatan);
   return { ok: true };
 }
 
@@ -494,7 +561,7 @@ function notifyPusat_(roles, subject, detail) {
 /** Data sudah tersimpan saat email dikirim, jadi email yang gagal tidak boleh membatalkannya. Nomor rekening tidak pernah ditulis di email. */
 function notify_(to, subject, text) {
   try {
-    const message = { to: to.join(","), name: "Pendanaan Regional ISP", subject: subject, body: text + "\nBuka: " + SITE_URL + "\n\nISP Nasional" };
+    const message = { to: to.join(","), name: "ISP Regional Grant", subject: subject, body: text + "\nBuka: " + SITE_URL + "\n\nISP Nasional" };
     const cc = cleanEmail_(settings_().Email_CC);
     if (/^[^\s@]+@[^\s@]+$/.test(cc)) message.cc = cc;
     MailApp.sendEmail(message);
@@ -516,7 +583,7 @@ function spreadsheet_() {
 }
 
 function setup_(props) {
-  const book = SpreadsheetApp.create("Backend Pendanaan Regional ISP (privat)");
+  const book = SpreadsheetApp.create("Backend ISP Regional Grant (privat)");
   const first = book.getSheets()[0];
   Object.keys(TABS).forEach(name => {
     const sheet = book.insertSheet(name);
@@ -527,7 +594,7 @@ function setup_(props) {
   book.deleteSheet(first);
   const owner = Session.getEffectiveUser().getEmail();
   book.getSheetByName("Akses").getRange(2, 1, 1, 4).setValues([[owner, "", "Admin", ""]]);
-  props.setProperty("FOLDER_ID", DriveApp.createFolder("Berkas Pendanaan Regional ISP (privat)").getId());
+  props.setProperty("FOLDER_ID", DriveApp.createFolder("Berkas ISP Regional Grant (privat)").getId());
   // Ditulis terakhir, supaya pemasangan yang terputus di tengah diulang dari awal.
   props.setProperty("SPREADSHEET_ID", book.getId());
 }
@@ -581,7 +648,7 @@ function replaceBudget_(name, kode, items) {
 }
 
 function nextCode_() {
-  const prefix = "DANA-" + today_().slice(0, 4) + "-";
+  const prefix = "GRANT-" + today_().slice(0, 4) + "-";
   const last = rows_("Pengajuan").map(p => String(p.Kode)).filter(k => k.indexOf(prefix) === 0).map(k => Number(k.slice(prefix.length)));
   return prefix + String(Math.max.apply(null, [0].concat(last)) + 1).padStart(3, "0");
 }
