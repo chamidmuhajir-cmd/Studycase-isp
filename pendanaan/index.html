@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pendanaan Regional ISP</title>
+<meta name="claude:search" content="Website pengajuan dana kegiatan untuk regional ISP. Pengurus melihat program dan syarat, mengajukan dana dengan rincian anggaran, memantau status, lalu mengirim laporan. ISP Nasional meninjau, mencairkan, dan memeriksa laporan di tempat yang sama.">
+<meta name="theme-color" content="#085372">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--brand:#085372;--deep:#042e40;--mid:#1b7fa3;--tint:#eef7fa;--line:#cfdfe6;--sun:#ffc247;--coral:#b8401f;--ink:#1c3440;--soft:#536d79;--ok:#1d6b45}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+h1,h2,h3{line-height:1.15;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:28px;font-weight:800}h3{font-size:19px;font-weight:700}
+p{margin:0}ul,ol{margin:0;padding:0;list-style:none}
+.wrap{width:100%;max-width:1160px;margin:0 auto;padding-inline:20px}
+[hidden]{display:none!important}
+:is(a,button,summary):focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+a{color:var(--brand);font-weight:600}
+
+header{background:#fff;border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding-block:10px}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);font-weight:700;margin-right:auto;line-height:1.2}
+.logo img{height:40px;width:auto;display:block}
+nav{display:flex;gap:4px;overflow-x:auto;padding:3px}
+nav a{flex:none;text-decoration:none;padding:10px 14px;border-radius:12px;color:var(--soft);min-height:44px}
+nav a:hover{background:var(--tint)}nav a[aria-current=page]{background:var(--tint);color:var(--brand)}
+
+.hero{background:var(--brand);color:#fff;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:48px;align-items:center;padding-block:56px}
+.hero h1{font-size:clamp(36px,5.4vw,60px);font-weight:800;line-height:1.05}
+.hero p{font-size:18px;margin:18px 0 28px;max-width:34em;color:#d6ebf2}
+.steps li{display:grid;grid-template-columns:44px 1fr;gap:16px;padding-bottom:22px;position:relative}
+.steps li:last-child{padding-bottom:0}
+.steps li:not(:last-child)::before{content:"";position:absolute;left:21px;top:44px;bottom:0;width:2px;background:#4d8ba3}
+.steps .dot{width:44px;height:44px;border-radius:50%;background:var(--sun);color:var(--deep);display:grid;place-items:center}
+.steps b{display:block;font-size:18px;line-height:1.3}.steps span{color:#d6ebf2;font-size:15px}
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+main{flex:1}.page{padding-block:40px 72px}
+.band{padding-block:52px}.tint{background:var(--tint)}
+.lead{color:var(--soft);margin-top:8px;max-width:62ch}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;border-radius:14px;border:0;font-weight:700;font-size:15px;line-height:1.25;font-family:inherit;cursor:pointer;text-decoration:none;background:var(--brand);color:#fff}
+.btn:hover{background:var(--deep)}.btn:disabled{opacity:.6;cursor:progress}
+.btn.sun{background:var(--sun);color:var(--deep)}.btn.sun:hover{background:#f5ae1f}
+.btn.soft{background:var(--tint);color:var(--brand)}.btn.soft:hover{background:#d6ebf2}
+.act .btn.soft{background:#fff}.act .btn.soft:hover{background:#d6ebf2}
+.btn.warn{background:#fdebe4;color:var(--coral)}.btn.warn:hover{background:#fbdccf}
+.link{background:none;border:0;padding:10px 0;font-weight:600;font-size:15px;font-family:inherit;color:var(--brand);cursor:pointer;text-decoration:underline;min-height:44px;text-align:left}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+
+.prog{border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:12px 32px;padding-block:24px;align-items:start}
+.prog:last-child{border-bottom:1px solid var(--line)}
+.prog p{margin-top:6px;color:var(--soft)}
+dl{margin:0}dt{font-size:14px;color:var(--soft)}dd{margin:0 0 10px;font-weight:600;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
+.checks li{padding:10px 0 10px 34px;position:relative}
+.checks li::before{content:"";position:absolute;left:4px;top:16px;width:14px;height:7px;border:solid var(--mid);border-width:0 0 3px 3px;transform:rotate(-45deg)}
+
+.note{border-radius:14px;padding:14px 16px;background:#fff4d9;color:#5b4000;margin-block:16px}
+.note.err{background:#fdebe4;color:#8a2d13}.note.good{background:#e4f4ec;color:#175437}.note.info{background:var(--tint);color:var(--brand)}
+label,.lbl{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+.hint{font-size:14px;color:var(--soft);font-weight:400;margin-top:6px}
+input,select,textarea{width:100%;min-height:48px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:16px;line-height:1.5;font-family:inherit;color:var(--ink);background:#fff}
+textarea{min-height:110px;resize:vertical}
+:is(input,select,textarea):focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 4px rgb(27 127 163/.18)}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.full{grid-column:1/-1}
+fieldset{border:0;border-top:1px solid var(--line);margin:32px 0 0;padding:28px 0 0}
+legend{float:left;width:100%;font-weight:800;font-size:21px;letter-spacing:-.01em;margin-bottom:18px;padding:0}legend+*{clear:both}
+.form{max-width:820px}
+.tick{display:flex;gap:12px;align-items:flex-start;font-weight:500}.tick input{width:24px;min-height:24px;height:24px;flex:none;margin:0;accent-color:var(--brand)}
+.item{display:grid;grid-template-columns:minmax(0,1fr) 84px 150px 130px 44px;gap:10px;align-items:center;margin-bottom:10px}
+.item output{text-align:right;font-weight:600}.item .hd{font-size:14px;color:var(--soft)}
+.x{width:44px;height:44px;border:0;border-radius:12px;background:none;color:var(--coral);cursor:pointer;display:grid;place-items:center}.x:hover{background:#fdebe4}
+.sum{display:grid;gap:6px;margin-top:18px;background:var(--tint);border-radius:14px;padding:16px 18px}
+.sum div{display:flex;justify-content:space-between;gap:16px}.sum .big{font-size:21px;font-weight:800;color:var(--brand)}
+.file{border:1.5px dashed #8fb6c5;border-radius:14px;padding:16px}
+.file input{border:0;padding:6px 0;min-height:0;font-size:15px}
+.files li{display:flex;align-items:center;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:4px 0}
+.files .link{overflow-wrap:anywhere}
+
+.tag{display:inline-block;padding:4px 12px;border-radius:99px;font-size:14px;font-weight:700;background:var(--tint);color:var(--brand);white-space:nowrap}
+.tag.wait{background:#fff1cc;color:#5b4000}.tag.bad{background:#fdebe4;color:#8a2d13}.tag.good{background:#e4f4ec;color:#175437}.tag.off{background:#e9eef0;color:#455a64}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:28px 0;padding-block:20px;border-block:1px solid var(--line)}
+.nums b{display:block;font-size:clamp(22px,2.6vw,30px);font-weight:800;color:var(--brand);line-height:1.2;overflow-wrap:anywhere}.nums span{font-size:15px;color:var(--soft)}
+.list a{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 24px;align-items:center;padding:18px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:400}
+.list a:hover{background:var(--tint)}.list b{font-size:17px;display:block;line-height:1.35}.list small{font-size:14px;color:var(--soft)}
+.list .rp{font-weight:700;text-align:right}
+.filter{display:flex;gap:12px;flex-wrap:wrap}.filter select{width:auto;flex:0 1 240px}
+.empty{padding:36px 0;color:var(--soft)}
+.detail{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:48px;margin-top:28px}
+section.block{margin-bottom:36px}section.block h3{margin-bottom:12px}
+table{border-collapse:collapse;width:100%;font-size:15px}th{font-size:14px;color:var(--soft);font-weight:600}
+th,td{text-align:right;padding:9px 0 9px 12px;border-bottom:1px solid var(--line)}:is(th,td):first-child{text-align:left;padding-left:0;overflow-wrap:anywhere}tfoot td{font-weight:800;border:0}
+.log li{padding:0 0 16px 20px;border-left:2px solid var(--line);position:relative}.log li::before{content:"";position:absolute;left:-6px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--mid)}
+.log small{color:var(--soft);display:block;font-size:14px}
+.act{background:var(--tint);border-radius:20px;padding:22px;margin-bottom:32px}.act>*+*{margin-top:14px}
+dialog{border:0;border-radius:20px;padding:20px;width:min(760px,calc(100vw - 32px));max-height:88vh;color:var(--ink)}dialog::backdrop{background:rgb(4 46 64/.6)}
+dialog img{max-width:100%;display:block;margin-top:14px;border-radius:10px}
+.narrow{max-width:460px}
+footer{background:var(--deep);color:#d6ebf2;font-size:15px}footer .wrap{padding-block:26px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}footer a{color:#fff}
+@media(max-width:860px){.hero .wrap,.detail,.two{grid-template-columns:minmax(0,1fr);gap:32px}.hero .wrap{padding-block:40px}.prog{grid-template-columns:minmax(0,1fr)}.prog .btn{justify-self:start}.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.fields{grid-template-columns:minmax(0,1fr)}.item{grid-template-columns:72px minmax(0,1fr) 44px;border-bottom:1px solid var(--line);padding-bottom:12px}.item .hd{display:none}.item .u{grid-column:1/3}.item .x{grid-column:3;grid-row:1}.item output{grid-column:1/-1}.list a{grid-template-columns:minmax(0,1fr) auto}.list .rp{grid-column:1;text-align:left}.list .tag{grid-row:1;grid-column:2}nav{width:100%;flex-wrap:wrap}nav a{padding-inline:10px}}
+@media(prefers-reduced-motion:no-preference){.btn{transition:background-color .15s}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-cash" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></symbol>
+  <symbol id="i-report" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+</svg>
+
+<header><div class="wrap">
+  <a class="logo" href="#program"><img src="../assets/logo-isp.svg" alt="ISP"><span>Pendanaan<br>Regional</span></a>
+  <nav id="nav" aria-label="Menu utama"></nav>
+</div></header>
+<main id="main"><div class="wrap page"><p>Memuat program…</p></div></main>
+<footer><div class="wrap"><span>Investor Saham Pemula (ISP) Nasional</span><a id="hubLink" href="../">ISP Learning Hub</a></div></footer>
+<dialog id="viewer" aria-label="Lihat berkas"></dialog>
+
+<script>
+{
+  // URL /exec dari Apps Script backend/Dana.gs. Selama kosong, halaman hanya menampilkan pemberitahuan.
+  const API_URL = "";
+  const FORMS = [
+    ["Form pengurus regional", "https://docs.google.com/forms/d/e/1FAIpQLSeHNgshfPflVZN0w7j50YsxzKPD2gfdBFNHd6StHfc0MJd_dg/viewform"],
+    ["Form pengurus nasional", "https://docs.google.com/forms/d/e/1FAIpQLSftau_RXCznRt4aGx0AhJ6ojpsgoLQDsiWRiK4F-Izo0P8VNg/viewform"]
+  ];
+  const MAX_FILE = 5 * 1024 * 1024;
+  const TAG = { "Diajukan": "wait", "Laporan masuk": "wait", "Perlu revisi": "bad", "Laporan direvisi": "bad", "Ditolak": "off", "Dibatalkan": "off", "Selesai": "good" };
+  const $ = s => document.querySelector(s);
+  const main = $("#main");
+  const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const para = v => esc(v).replace(/\n/g, "<br>");
+  const rp = n => "Rp" + Math.round(Number(n) || 0).toLocaleString("id-ID");
+  const num = v => Number(String(v).replace(/\D/g, "")) || 0;
+  const dots = v => String(v).replace(/\D/g, "") && num(v).toLocaleString("id-ID");
+  const tgl = d => /^\d{4}-\d\d-\d\d/.test(d) ? new Date(d.slice(0, 10) + "T00:00:00Z").toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) + d.slice(10).replace(/^ (.+)/, ", $1 WIB") : esc(d);
+  const plusDays = (d, n) => new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+  const ico = n => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+  const tag = (s, late) => `<span class="tag ${late ? "bad" : TAG[s] || ""}">${late ? "Laporan terlambat" : esc(s)}</span>`;
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem("ispDana." + k)); } catch { return null; } },
+    set(k, v) { try { v === null ? localStorage.removeItem("ispDana." + k) : localStorage.setItem("ispDana." + k, JSON.stringify(v)); } catch { /* tanpa penyimpanan, halaman tetap jalan */ } }
+  };
+
+  let info = null;   // program dan syarat, terbuka untuk umum
+  let data = null;   // data setelah masuk
+  let auth = store.get("auth");
+  let flash = "";    // pesan sukses untuk layar berikutnya
+  let draft = null;  // isi formulir pengajuan atau laporan yang sedang dibuka
+  let uploading = 0;
+
+  async function api(payload) {
+    let out;
+    try {
+      const url = window.DEMO_API ? "" : API_URL;
+      out = window.DEMO_API ? await window.DEMO_API(payload)
+        : await (await fetch(url, payload ? { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) } : undefined)).json();
+    } catch {
+      throw new Error("Gagal terhubung ke server. Cek koneksi internet, lalu coba lagi.");
+    }
+    if (out?.needLogin) { logout(); location.hash = "#masuk"; }
+    if (!out?.ok) throw Object.assign(new Error(out?.message || "Server tidak menjawab. Coba lagi."), out);
+    return out;
+  }
+  const call = (action, more) => api({ action, ...auth, ...more });
+  const reload = async () => { data = info = await call("DATA"); };
+  function logout() { auth = data = null; store.set("auth", null); }
+
+  // Menjalankan aksi dari tombol: tombol dikunci, dan kesalahan tampil di dekatnya.
+  async function run(btn, box, action) {
+    const label = btn.innerHTML;
+    btn.disabled = true; btn.textContent = "Mengirim…"; box.innerHTML = "";
+    try { await action(); }
+    catch (err) {
+      box.innerHTML = `<p class="note err" role="alert">${esc(err.message)}</p>` + (err.notPengurus ? `<p>Isi dulu data pengurusmu, lalu coba masuk lagi:</p>${FORMS.map(([n, u]) => `<p><a href="${u}" target="_blank" rel="noopener">${n}</a></p>`).join("")}` : "");
+      box.scrollIntoView({ block: "center" });
+    }
+    finally { if (btn.isConnected) { btn.disabled = false; btn.innerHTML = label; } }
+  }
+
+  // ---------- Navigasi ----------
+  function nav(at) {
+    const items = [["program", "Program dan syarat"]];
+    if (data) {
+      items.push(["pengajuan", data.user.peran ? "Semua pengajuan" : "Pengajuan regional"]);
+      if (data.user.regional) items.push(["ajukan", "Ajukan dana"]);
+      items.push(["akun", "Akun"]);
+    } else items.push(["masuk", "Masuk"]);
+    $("#nav").innerHTML = items.map(([id, t]) => `<a href="#${id}" ${id === at ? 'aria-current="page"' : ""}>${t}</a>`).join("");
+  }
+
+  function route() {
+    if (!info) return;
+    let at = location.hash.slice(1) || "program";
+    const detail = /^DANA-/i.test(at);
+    if (!data && (detail || ["pengajuan", "ajukan", "akun"].includes(at) || at.startsWith("lapor-"))) { store.set("next", at); at = "masuk"; }
+    nav(detail || at.startsWith("lapor-") ? "pengajuan" : at);
+    if (detail) viewDetail(at.toUpperCase());
+    else if (at.startsWith("lapor-")) viewReport(at.slice(6).toUpperCase());
+    else ({ masuk: viewLogin, pengajuan: viewList, ajukan: viewForm, akun: viewAccount })[at]?.() ?? (["masuk", "pengajuan", "ajukan", "akun"].includes(at) || viewHome());
+    if (flash) { main.querySelector(".wrap").insertAdjacentHTML("afterbegin", `<p class="note good" role="status">${esc(flash)}</p>`); flash = ""; }
+    scrollTo(0, 0);
+  }
+  const page = html => { main.innerHTML = `<div class="wrap page">${html}</div>`; };
+  const draftNote = () => info.aturan.resmi ? "" : `<p class="note">Program dan syarat di halaman ini masih usulan dan belum disahkan ISP Nasional.</p>`;
+
+  // ---------- Program dan syarat ----------
+  function viewHome() {
+    const a = info.aturan;
+    const steps = [["send", "Ajukan", `Isi formulir paling lambat ${a.minHari} hari sebelum acara`], ["search", "Ditinjau", "ISP Nasional menyetujui, meminta revisi, atau menolak"],
+      ["cash", "Dana cair", "Bukti transfer langsung terlihat di pengajuanmu"], ["report", "Lapor", `Kirim laporan paling lambat ${a.batasLaporan} hari setelah acara`]];
+    main.innerHTML = `
+      <div class="hero"><div class="wrap">
+        <div><h1>Dana kegiatan untuk ISP regional</h1>
+          <p>Ajukan pendanaan program regionalmu ke ISP Nasional, pantau prosesnya, lalu kirim laporannya di sini.</p>
+          <a class="btn sun" href="#ajukan">Ajukan dana</a></div>
+        <ol class="steps">${steps.map(([i, t, d]) => `<li><span class="dot">${ico(i)}</span><div><b>${t}</b><span>${d}</span></div></li>`).join("")}</ol>
+      </div></div>
+      <div class="wrap band">${draftNote()}
+        <h2>Program yang bisa didanai</h2><p class="lead">Pilih yang paling cocok dengan kegiatanmu. Syarat khususnya ditambahkan ke syarat umum di bawah.</p>
+        <div style="margin-top:24px">${info.programs.map(p => `<article class="prog">
+          <div><h3>${esc(p.nama)}</h3><p>${esc(p.deskripsi)}</p></div>
+          <dl><dt>Contoh biaya</dt><dd>${esc(p.contoh)}</dd>${p.syarat.length ? `<dt>Syarat khusus</dt><dd>${p.syarat.map(esc).join("<br>")}</dd>` : ""}
+            <dt>Batas dana</dt><dd>${p.plafon ? rp(p.plafon) + " per pengajuan" : "Belum ditentukan"}</dd></dl>
+          ${p.buka ? `<a class="btn soft" href="#ajukan" data-program="${esc(p.id)}">Ajukan program ini</a>` : `<span class="tag off">Sedang ditutup</span>`}
+        </article>`).join("") || `<p class="empty">Belum ada program yang dibuka.</p>`}</div>
+      </div>
+      <div class="tint"><div class="wrap band two">
+        <div><h2>Syarat mengajukan</h2><ul class="checks" style="margin-top:14px">${a.syaratUmum.map(s => `<li>${esc(s)}</li>`).join("")}</ul></div>
+        <div><h2>Yang dilaporkan setelah acara</h2><ul class="checks" style="margin-top:14px">${a.syaratLaporan.map(s => `<li>${esc(s)}</li>`).join("")}</ul></div>
+      </div></div>`;
+    main.querySelectorAll("[data-program]").forEach(b => b.onclick = () => store.set("program", b.dataset.program));
+  }
+
+  // ---------- Masuk ----------
+  function viewLogin() {
+    if (data) { location.hash = "#pengajuan"; return; }
+    page(`<div class="narrow"><h2>Masuk dengan email pengurus</h2><p class="lead">Pakai email yang kamu isi di form data pengurus ISP. Kami kirim kode 6 angka ke sana, jadi tidak perlu PIN.</p>
+      <form id="fEmail" style="margin-top:24px"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required value="${esc(store.get("email"))}">
+        <div id="m1"></div><button class="btn" style="margin-top:16px">Kirim kode</button></form>
+      <form id="fCode" hidden style="margin-top:24px"><p id="sent" class="note info"></p><label for="code">Kode dari email</label><input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+        <div id="m2"></div><div class="row" style="margin-top:16px"><button class="btn">Masuk</button><button type="button" class="link" id="again">Ganti email atau kirim ulang</button></div></form></div>`);
+    $("#fEmail").onsubmit = e => {
+      e.preventDefault();
+      run(e.submitter || $("#fEmail button"), $("#m1"), async () => {
+        const email = $("#email").value.trim().toLowerCase();
+        const res = await api({ action: "REQUEST_CODE", email });
+        store.set("email", email);
+        $("#sent").textContent = res.message; $("#fEmail").hidden = true; $("#fCode").hidden = false; $("#code").focus();
+      });
+    };
+    $("#again").onclick = () => { $("#fCode").hidden = true; $("#fEmail").hidden = false; };
+    $("#fCode").onsubmit = e => {
+      e.preventDefault();
+      run(e.submitter || $("#fCode button"), $("#m2"), async () => {
+        const { email, token } = await api({ action: "CONFIRM_CODE", email: $("#email").value.trim().toLowerCase(), code: $("#code").value });
+        auth = { email, token };
+        await reload();
+        store.set("auth", auth);
+        const next = store.get("next") || "pengajuan"; store.set("next", null);
+        if (location.hash === "#" + next) route(); else location.hash = "#" + next;
+      });
+    };
+  }
+
+  function viewAccount() {
+    const u = data.user;
+    page(`<div class="narrow"><h2>Akun</h2><dl style="margin:22px 0">${[["Nama", u.nama], ["Email", u.email], ["Regional", u.regional || "Tidak tercatat"], ["Jabatan di regional", u.jabatan], ["Akses pusat", u.peran]].filter(r => r[1]).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
+      <p class="hint">Data ini diambil dari form data pengurus. Kalau ada yang salah, isi ulang formnya atau hubungi ISP Nasional.</p><button class="btn soft" id="out" style="margin-top:20px">Keluar</button></div>`);
+    $("#out").onclick = async () => { logout(); location.hash = "#program"; };
+  }
+
+  // ---------- Daftar ----------
+  const filter = { status: "", regional: "" };
+  function viewList() {
+    const pusat = data.user.peran, all = data.items;
+    const total = (list, k) => list.reduce((s, i) => s + (i[k] || 0), 0);
+    const at = (...s) => all.filter(i => s.includes(i.status));
+    const nums = pusat ? [[at("Diajukan").length, "menunggu keputusan"], [rp(total(at("Disetujui"), "disetujui")), "disetujui, belum dicairkan"], [rp(total(at("Dana cair", "Laporan masuk", "Laporan direvisi", "Selesai"), "disetujui")), "sudah dicairkan"], [all.filter(i => i.telat).length, "laporan terlambat"]] : null;
+    const opts = (list, now, label) => `<option value="">${label}</option>` + [...new Set(list)].sort().map(v => `<option ${v === now ? "selected" : ""}>${esc(v)}</option>`).join("");
+    page(`<div class="row" style="justify-content:space-between"><div><h2>${pusat ? "Semua pengajuan" : "Pengajuan ISP " + esc(data.user.regional)}</h2></div>${data.user.regional ? `<a class="btn" href="#ajukan">Ajukan dana</a>` : ""}</div>
+      ${nums ? `<div class="nums">${nums.map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join("")}</div>` : ""}
+      ${all.length ? `<div class="filter" style="margin-block:20px"><select id="fs" aria-label="Saring status">${opts(all.map(i => i.status), filter.status, "Semua status")}</select>${pusat ? `<select id="fr" aria-label="Saring regional">${opts(all.map(i => i.regional), filter.regional, "Semua regional")}</select>` : ""}</div>` : ""}
+      <div class="list" id="list"></div>`);
+    const draw = () => {
+      const show = all.filter(i => (!filter.status || i.status === filter.status) && (!filter.regional || i.regional === filter.regional));
+      $("#list").innerHTML = show.map(i => `<a href="#${esc(i.kode)}"><div><b>${esc(i.judul)}</b><small>${esc(i.kode)} · ${pusat ? "ISP " + esc(i.regional) : esc(i.pengaju)} · acara ${tgl(i.tanggal)}</small></div><span class="rp">${rp(i.disetujui ?? i.diminta)}</span>${tag(i.status, i.telat)}</a>`).join("")
+        || `<p class="empty">${all.length ? "Tidak ada pengajuan yang cocok dengan saringan ini." : "Belum ada pengajuan. Lihat dulu program dan syaratnya, lalu ajukan dari tombol di atas."}</p>`;
+    };
+    if (all.length) $("#fs").onchange = e => { filter.status = e.target.value; draw(); };
+    if (all.length && pusat) $("#fr").onchange = e => { filter.regional = e.target.value; draw(); };
+    draw();
+  }
+
+  // ---------- Rincian biaya (dipakai pengajuan dan laporan) ----------
+  function budgetEditor(box, list, changed) {
+    const draw = () => {
+      box.innerHTML = `<div class="item hd-row"><span class="hd">Uraian</span><span class="hd">Jumlah</span><span class="hd">Harga satuan</span><span class="hd" style="text-align:right">Total</span></div>` +
+        list.map((r, i) => `<div class="item" data-i="${i}"><input class="u" data-k="uraian" aria-label="Uraian baris ${i + 1}" placeholder="Contoh: Konsumsi peserta" maxlength="150" value="${esc(r.uraian)}"><input data-k="jumlah" inputmode="numeric" aria-label="Jumlah baris ${i + 1}" placeholder="Jml" value="${dots(r.jumlah || "")}"><input data-k="harga" inputmode="numeric" aria-label="Harga satuan baris ${i + 1}" placeholder="Harga satuan" value="${dots(r.harga || "")}"><output>${rp(r.jumlah * r.harga)}</output><button type="button" class="x" aria-label="Hapus baris ${i + 1}">${ico("x")}</button></div>`).join("") +
+        `<button type="button" class="btn soft" data-add>Tambah baris</button>`;
+    };
+    box.oninput = e => {
+      const row = e.target.closest("[data-i]"), r = list[row.dataset.i], k = e.target.dataset.k;
+      if (k === "uraian") r.uraian = e.target.value;
+      else { r[k] = num(e.target.value); e.target.value = dots(e.target.value); row.querySelector("output").textContent = rp(r.jumlah * r.harga); }
+      changed();
+    };
+    box.onclick = e => {
+      if (e.target.closest("[data-add]")) { list.push({ uraian: "", jumlah: 0, harga: 0 }); draw(); box.querySelector(".item:last-of-type .u").focus(); }
+      else if (e.target.closest(".x")) { list.splice(e.target.closest("[data-i]").dataset.i, 1); draw(); }
+      else return;
+      changed();
+    };
+    draw();
+  }
+  const filled = list => list.filter(r => r.uraian.trim() || r.jumlah || r.harga);
+  const total = list => list.reduce((s, r) => s + r.jumlah * r.harga, 0);
+
+  // ---------- Berkas ----------
+  // Foto dari HP dikecilkan dulu supaya cepat terkirim. PDF dikirim apa adanya.
+  async function prepare(file) {
+    if (file.type === "image/jpeg" || (file.type === "image/png" && file.size > 1e6)) {
+      const img = await createImageBitmap(file, { imageOrientation: "from-image" }), scale = Math.min(1, 1800 / Math.max(img.width, img.height));
+      const c = Object.assign(document.createElement("canvas"), { width: Math.round(img.width * scale), height: Math.round(img.height * scale) }), g = c.getContext("2d");
+      g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      const small = await new Promise(r => c.toBlob(r, "image/jpeg", .85));
+      if (small && small.size < file.size) return small;
+    }
+    return file;
+  }
+  const base64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(",")[1]); r.onerror = no; r.readAsDataURL(blob); });
+
+  function fileBox(box, jenis, hint, list, changed = () => {}) {
+    const id = "f-" + jenis.toLowerCase().replace(/\W/g, "-");
+    box.className = "file";
+    box.innerHTML = `<label for="${id}">${jenis}</label><p class="hint" style="margin:0 0 6px">${hint} PDF, JPG, atau PNG, maksimal 5 MB.</p><input type="file" id="${id}" multiple accept="application/pdf,image/jpeg,image/png"><div aria-live="polite"></div><ul class="files"></ul>`;
+    const [status, ul] = [box.querySelector("[aria-live]"), box.querySelector("ul")];
+    const draw = () => { ul.innerHTML = list.filter(f => f.jenis === jenis).map(f => `<li><button type="button" class="link" data-open="${esc(f.id)}">${esc(f.nama)}</button><button type="button" class="x" data-del="${esc(f.id)}" aria-label="Hapus ${esc(f.nama)}">${ico("x")}</button></li>`).join(""); };
+    box.querySelector("input").onchange = async e => {
+      const files = [...e.target.files]; e.target.value = "";
+      const errors = [];
+      uploading++;
+      for (const [i, file] of files.entries()) {
+        status.innerHTML = `<p class="note info">Mengunggah ${esc(file.name)} (${i + 1} dari ${files.length})…</p>`;
+        try {
+          if (!["application/pdf", "image/jpeg", "image/png"].includes(file.type)) throw new Error("harus PDF, JPG, atau PNG");
+          const blob = await prepare(file).catch(() => file);
+          if (blob.size > MAX_FILE) throw new Error("lebih dari 5 MB");
+          const res = await call("UPLOAD", { jenis, nama: file.name, tipe: blob.type || file.type, isi: await base64(blob) });
+          list.push(res.berkas); draw(); changed();
+        } catch (err) { errors.push(`${file.name}: ${err.message}`); }
+      }
+      uploading--;
+      status.innerHTML = errors.length ? `<p class="note err">Belum terunggah.<br>${errors.map(esc).join("<br>")}</p>` : "";
+    };
+    ul.onclick = e => {
+      const del = e.target.closest("[data-del]"), open = e.target.closest("[data-open]");
+      if (del) { list.splice(list.findIndex(f => f.id === del.dataset.del), 1); draw(); changed(); }
+      if (open) openFile(open.dataset.open);
+    };
+    draw();
+  }
+
+  async function openFile(id) {
+    const d = $("#viewer"), close = `<div class="row" style="justify-content:flex-end"><button class="btn soft" data-close>Tutup</button></div>`;
+    d.innerHTML = `<p>Membuka berkas…</p>${close}`; d.showModal();
+    try {
+      const f = await call("FILE", { id });
+      const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(f.isi), c => c.charCodeAt(0))], { type: f.tipe }));
+      d.innerHTML = `<h3>${esc(f.nama)}</h3>${f.tipe.startsWith("image/") ? `<img src="${url}" alt="${esc(f.nama)}">` : `<p style="margin-block:14px"><a class="btn" href="${url}" target="_blank" rel="noopener">Buka PDF</a></p>`}${close}`;
+      d.addEventListener("close", () => setTimeout(() => URL.revokeObjectURL(url), 6e4), { once: true });
+    } catch (err) { d.innerHTML = `<p class="note err">${esc(err.message)}</p>${close}`; }
+  }
+  $("#viewer").onclick = e => { if (e.target.closest("[data-close]") || e.target === $("#viewer")) $("#viewer").close(); };
+
+  // ---------- Formulir pengajuan ----------
+  function viewForm() {
+    if (!data.user.regional) return page(`<h2>Regional kamu belum tercatat</h2><p class="lead">Pengajuan dana dikirim atas nama regional. Isi <a href="${FORMS[0][1]}" target="_blank" rel="noopener">form pengurus regional</a> dulu, atau hubungi ISP Nasional.</p>`);
+    const late = data.items.find(i => i.telat && i.regional === data.user.regional);
+    if (late && !draft?.kode) return page(`<h2>Kirim laporan sebelumnya dulu</h2><p class="lead">Laporan <a href="#${esc(late.kode)}">${esc(late.judul)}</a> sudah lewat batas ${tgl(late.batasLaporan)}. Setelah laporannya terkirim, ISP ${esc(late.regional)} bisa mengajukan lagi.</p>`);
+    const key = "draft." + data.user.email;
+    if (!draft || draft.lapor) draft = { ...store.get(key), rab: store.get(key)?.rab || [{ uraian: "", jumlah: 0, harga: 0 }], berkas: store.get(key)?.berkas || [] };
+    const picked = store.get("program"); if (picked && !draft.kode) { draft.program = picked; store.set("program", null); }
+    const d = draft, programs = info.programs.filter(p => p.buka || p.id === d.program), min = plusDays(data.today, info.aturan.minHari);
+    const field = (k, label, attr = "", hint = "") => `<div><label for="${k}">${label}</label><input id="${k}" name="${k}" value="${esc(d[k])}" required ${attr}>${hint && `<p class="hint">${hint}</p>`}</div>`;
+    page(`<form class="form" id="form" novalidate><h2>${d.kode ? "Revisi " + esc(d.kode) : "Ajukan dana untuk ISP " + esc(data.user.regional)}</h2>
+      <p class="lead">${d.kode ? "Ubah bagian yang diminta, lalu kirim lagi." : "Isian tersimpan otomatis di perangkat ini, kecuali nomor rekening."}</p>${d.catatan ? `<p class="note"><b>Catatan ISP Nasional</b><br>${para(d.catatan)}</p>` : ""}${draftNote()}
+      <fieldset><legend>Kegiatan</legend><div class="fields">
+        <div class="full"><label for="program">Program</label><select id="program" name="program" required><option value="">Pilih program</option>${programs.map(p => `<option value="${esc(p.id)}" ${p.id === d.program ? "selected" : ""}>${esc(p.nama)}</option>`).join("")}</select><p class="hint" id="syarat"></p></div>
+        <div class="full"><label for="judul">Nama kegiatan</label><input id="judul" name="judul" maxlength="150" required value="${esc(d.judul)}"></div>
+        <div class="full"><label for="tujuan">Tujuan dan gambaran kegiatan</label><textarea id="tujuan" name="tujuan" maxlength="2000" required>${esc(d.tujuan)}</textarea></div>
+        ${field("tanggal", "Tanggal acara", `type="date" ${d.kode ? "" : `min="${min}"`}`, `Paling cepat ${tgl(min)}`)}${field("target", "Target peserta", 'inputmode="numeric"')}
+        <div class="full"><label for="tempat">Tempat</label><input id="tempat" name="tempat" maxlength="200" required value="${esc(d.tempat)}"></div></div></fieldset>
+      <fieldset><legend>Rincian anggaran</legend><div id="rab"></div>
+        <div style="margin-top:20px;max-width:320px"><label for="danaLain">Dana dari sumber lain</label><input id="danaLain" name="danaLain" inputmode="numeric" placeholder="0" value="${dots(d.danaLain || "")}"><p class="hint">Kas regional, sponsor, atau iuran peserta. Kosongkan kalau tidak ada.</p></div>
+        <div class="sum" id="sum" aria-live="polite"></div></fieldset>
+      <fieldset><legend>Berkas</legend><div style="display:grid;gap:16px"><div id="b1"></div><div id="b2"></div></div></fieldset>
+      <fieldset><legend>Rekening penerima</legend><div class="fields">${field("bank", "Bank", 'maxlength="60"')}${field("rekening", "Nomor rekening", 'inputmode="numeric" autocomplete="off" maxlength="25"')}${field("atasNama", "Atas nama", 'maxlength="100"')}</div><p class="hint">Hanya kamu dan ISP Nasional yang bisa melihat rekening ini.</p></fieldset>
+      <fieldset><legend>Penanggung jawab</legend><div class="fields">${field("wa", "Nomor WhatsApp kamu", 'type="tel" maxlength="30"')}${field("ketua", "Ketua regional yang menyetujui", 'maxlength="100"')}</div>
+        <label class="tick" style="margin-top:20px"><input type="checkbox" id="setuju"><span>Data ini benar, ketua regional sudah menyetujui, dan kami akan mengirim laporan paling lambat ${info.aturan.batasLaporan} hari setelah acara.</span></label></fieldset>
+      <div id="msg"></div><div class="row" style="margin-top:24px"><button class="btn">${d.kode ? "Kirim revisi" : "Kirim pengajuan"}</button>${d.kode ? `<a class="btn soft" href="#${esc(d.kode)}">Kembali</a>` : ""}</div></form>`);
+    const save = () => { if (!d.kode) store.set(key, { ...d, rekening: "" }); };
+    const sum = () => {
+      const all = total(d.rab), ask = all - (d.danaLain || 0), p = info.programs.find(p => p.id === d.program);
+      $("#sum").innerHTML = `<div><span>Total anggaran</span><span>${rp(all)}</span></div><div><span>Dana dari sumber lain</span><span>${rp(d.danaLain)}</span></div><div class="big"><span>Dana yang diajukan</span><span>${rp(Math.max(0, ask))}</span></div>` + (p?.plafon && ask > p.plafon ? `<div style="color:var(--coral)">Melebihi batas program, yaitu ${rp(p.plafon)}.</div>` : "");
+      $("#syarat").textContent = p?.syarat.join(". ") || "";
+    };
+    budgetEditor($("#rab"), d.rab, () => { sum(); save(); });
+    fileBox($("#b1"), "Proposal", "Latar belakang, susunan acara, dan panitia.", d.berkas, save);
+    fileBox($("#b2"), "Lampiran", "Kalau ada, misalnya surat mitra atau penawaran harga.", d.berkas, save);
+    $("#form").addEventListener("input", e => {
+      const k = e.target.name; if (!k) return;
+      if (k === "danaLain") { d.danaLain = num(e.target.value); e.target.value = dots(e.target.value); }
+      else if (k === "target") d.target = e.target.value = dots(e.target.value);
+      else d[k] = e.target.value;
+      sum(); save();
+    });
+    sum();
+    $("#form").onsubmit = e => {
+      e.preventDefault();
+      run($("#form .btn:not(.soft)[class='btn']"), $("#msg"), async () => {
+        if (uploading) throw new Error("Tunggu sampai semua berkas selesai diunggah.");
+        checkForm($("#form"));
+        const { berkas, ...form } = d;
+        const res = await call("SUBMIT", { form: { ...form, target: num(d.target), rab: filled(d.rab), berkas: berkas.map(f => f.id), setuju: $("#setuju").checked } });
+        if (!d.kode) store.set(key, null);
+        draft = null;
+        await reload();
+        flash = d.kode ? "Revisi terkirim ke ISP Nasional." : "Pengajuan terkirim. Kamu akan menerima email saat ada keputusan.";
+        location.hash = "#" + res.kode;
+      });
+    };
+  }
+
+  function checkForm(form) {
+    const bad = [...form.querySelectorAll("[required]")].find(el => !el.value.trim());
+    if (!bad) return;
+    setTimeout(() => bad.focus(), 0);
+    throw new Error(`${bad.labels[0].textContent} masih kosong.`);
+  }
+
+  // ---------- Formulir laporan ----------
+  function viewReport(kode) {
+    const p = data.items.find(i => i.kode === kode);
+    if (!p?.milikku || !["Dana cair", "Laporan direvisi"].includes(p.status)) return page(`<h2>Laporan tidak bisa diisi</h2><p class="lead">Laporan diisi oleh pengaju setelah dana cair. <a href="#pengajuan">Lihat semua pengajuan</a></p>`);
+    const kinds = ["Nota", "Foto kegiatan", "Bukti pengembalian"], key = "lapor." + kode;
+    if (draft?.lapor !== kode) {
+      const saved = store.get(key), l = p.laporan;
+      draft = saved || { lapor: kode, realisasi: (l ? p.realisasi : p.rab).map(r => ({ uraian: r.uraian, jumlah: l ? r.jumlah : 0, harga: l ? r.harga : 0 })), danaLain: l ? l.danaLain : p.danaLain, peserta: l ? l.peserta : "", ringkasan: l ? l.ringkasan : "", berkas: p.berkas.filter(f => kinds.includes(f.jenis)) };
+    }
+    const d = draft, save = () => store.set(key, d);
+    page(`<form class="form" id="form" novalidate><h2>Laporan ${esc(p.judul)}</h2><p class="lead">${esc(p.kode)}, dana diterima ${rp(p.disetujui)}. Batas kirim ${tgl(p.batasLaporan)}.</p>${p.status === "Laporan direvisi" && p.catatan ? `<p class="note"><b>Catatan ISP Nasional</b><br>${para(p.catatan)}</p>` : ""}
+      <fieldset><legend>Pelaksanaan</legend><div class="fields"><div><label for="peserta">Jumlah peserta yang hadir</label><input id="peserta" name="peserta" inputmode="numeric" required value="${esc(d.peserta)}"><p class="hint">Target awal ${esc(p.target)} orang</p></div>
+        <div class="full"><label for="ringkasan">Ringkasan kegiatan</label><textarea id="ringkasan" name="ringkasan" maxlength="3000" required placeholder="Apa yang berjalan, hasilnya, kendala, dan saran untuk berikutnya">${esc(d.ringkasan)}</textarea></div></div></fieldset>
+      <fieldset><legend>Pengeluaran sebenarnya</legend><p class="hint" style="margin:0 0 14px">Uraian diambil dari anggaran. Isi jumlah dan harga sesuai nota, lalu hapus yang tidak terpakai.</p><div id="real"></div>
+        <div style="margin-top:20px;max-width:320px"><label for="danaLain">Dana lain yang benar-benar masuk</label><input id="danaLain" name="danaLain" inputmode="numeric" placeholder="0" value="${dots(d.danaLain || "")}"></div><div class="sum" id="sum" aria-live="polite"></div></fieldset>
+      <fieldset><legend>Bukti</legend><div style="display:grid;gap:16px"><div id="b1"></div><div id="b2"></div><div id="b3"></div></div></fieldset>
+      <div id="msg"></div><div class="row" style="margin-top:24px"><button class="btn">Kirim laporan</button><a class="btn soft" href="#${esc(kode)}">Kembali</a></div></form>`);
+    const sum = () => {
+      const spent = total(d.realisasi), left = Math.max(0, Math.min(p.disetujui, p.disetujui + d.danaLain - spent)), over = spent - p.disetujui - d.danaLain;
+      $("#sum").innerHTML = `<div><span>Dana dari ISP Nasional</span><span>${rp(p.disetujui)}</span></div>${d.danaLain ? `<div><span>Dana dari sumber lain</span><span>${rp(d.danaLain)}</span></div>` : ""}<div><span>Total pengeluaran</span><span>${rp(spent)}</span></div><div class="big"><span>Sisa yang dikembalikan</span><span>${rp(left)}</span></div>` + (over > 0 ? `<div>Pengeluaran ${rp(over)} lebih besar dari dana yang ada dan ditanggung regional.</div>` : "");
+      $("#b3").hidden = !left;
+    };
+    fileBox($("#b1"), "Nota", "Nota, kwitansi, atau bukti transfer untuk setiap pengeluaran.", d.berkas, save);
+    fileBox($("#b2"), "Foto kegiatan", "Minimal satu foto.", d.berkas, save);
+    fileBox($("#b3"), "Bukti pengembalian", (data.rekeningPengembalian ? "Kembalikan sisa dana ke " + esc(data.rekeningPengembalian) + "." : "Tanyakan rekening pengembalian ke bendahara ISP Nasional."), d.berkas, save);
+    budgetEditor($("#real"), d.realisasi, () => { sum(); save(); });
+    $("#form").addEventListener("input", e => {
+      const k = e.target.name; if (!k) return;
+      if (k === "danaLain") { d.danaLain = num(e.target.value); e.target.value = dots(e.target.value); }
+      else if (k === "peserta") d.peserta = e.target.value = e.target.value.replace(/\D/g, "");
+      else d[k] = e.target.value;
+      sum(); save();
+    });
+    sum();
+    $("#form").onsubmit = e => {
+      e.preventDefault();
+      run($("#form button[class='btn']"), $("#msg"), async () => {
+        if (uploading) throw new Error("Tunggu sampai semua berkas selesai diunggah.");
+        checkForm($("#form"));
+        await call("REPORT", { form: { kode, peserta: d.peserta, ringkasan: d.ringkasan, danaLain: d.danaLain, realisasi: d.realisasi.filter(r => r.jumlah || r.harga), berkas: d.berkas.map(f => f.id) } });
+        store.set(key, null); draft = null;
+        await reload();
+        flash = "Laporan terkirim. ISP Nasional akan memeriksanya.";
+        location.hash = "#" + kode;
+      });
+    };
+  }
+
+  // ---------- Detail dan tindakan pusat ----------
+  function viewDetail(kode) {
+    const p = data.items.find(i => i.kode === kode);
+    if (!p) return page(`<h2>Pengajuan tidak ditemukan</h2><p class="lead"><a href="#pengajuan">Lihat semua pengajuan</a></p>`);
+    const table = (rows, sum) => `<div style="overflow-x:auto"><table><thead><tr><th>Uraian</th><th>Jml</th><th>Harga</th><th>Total</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r.uraian)}</td><td>${r.jumlah.toLocaleString("id-ID")}</td><td>${rp(r.harga)}</td><td>${rp(r.total)}</td></tr>`).join("")}</tbody><tfoot><tr><td colspan="3">Total</td><td>${rp(sum)}</td></tr></tfoot></table></div>`;
+    const dl = rows => `<dl>${rows.filter(r => r[1] !== "" && r[1] != null).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>`;
+    const l = p.laporan;
+    page(`<p><a href="#pengajuan">Semua pengajuan</a></p><div class="row" style="margin-top:14px">${tag(p.status, p.telat)}<span style="color:var(--soft)">${esc(p.kode)} · ISP ${esc(p.regional)}</span></div><h2 style="margin-top:10px">${esc(p.judul)}</h2>
+      <div class="detail"><div><div id="act"></div>
+        ${l ? `<section class="block"><h3>Laporan</h3><p style="margin-bottom:14px">${para(l.ringkasan)}</p>${dl([["Peserta hadir", `${l.peserta} dari target ${p.target}`], ["Dikirim", tgl(l.dikirim)]])}${table(p.realisasi, l.total)}<div class="sum"><div><span>Dana dari ISP Nasional</span><span>${rp(p.disetujui)}</span></div><div><span>Dana dari sumber lain</span><span>${rp(l.danaLain)}</span></div><div class="big"><span>Sisa dikembalikan</span><span>${rp(l.sisa)}</span></div></div></section>` : ""}
+        <section class="block"><h3>Kegiatan</h3><p style="margin-bottom:14px">${para(p.tujuan)}</p>${dl([["Program", esc(p.program)], ["Tanggal acara", tgl(p.tanggal)], ["Tempat", esc(p.tempat)], ["Target peserta", p.target.toLocaleString("id-ID")]])}</section>
+        <section class="block"><h3>Rincian anggaran</h3>${table(p.rab, p.totalRab)}${p.danaLain ? `<p class="hint">${rp(p.danaLain)} ditanggung dari sumber lain.</p>` : ""}</section></div>
+      <aside><section class="block"><h3>Dana</h3>${dl([["Diajukan", rp(p.diminta)], ["Disetujui", p.disetujui == null ? "" : rp(p.disetujui)], ["Ditransfer", p.tanggalCair && tgl(p.tanggalCair)], ["Batas laporan", p.batasLaporan && tgl(p.batasLaporan)], ["Catatan ISP Nasional", para(p.catatan)]])}</section>
+        <section class="block"><h3>Penanggung jawab</h3>${dl([["Pengaju", esc(p.pengaju)], ["Ketua yang menyetujui", esc(p.ketua)], ["WhatsApp", esc(p.wa)], ["Email", esc(p.email)], ["Rekening penerima", p.lengkap ? `${esc(p.bank)} ${esc(p.rekening)}<br>a.n. ${esc(p.atasNama)}` : ""]])}${p.lengkap ? "" : `<p class="hint">Kontak, rekening, dan berkas hanya terlihat oleh pengaju dan ISP Nasional.</p>`}</section>
+        ${p.berkas.length ? `<section class="block"><h3>Berkas</h3><ul class="files">${p.berkas.map(f => `<li><span><small style="color:var(--soft)">${esc(f.jenis)}</small><br><button class="link" data-open="${esc(f.id)}" style="padding-top:0">${esc(f.nama)}</button></span></li>`).join("")}</ul></section>` : ""}
+        <section class="block"><h3>Riwayat</h3><ul class="log">${p.riwayat.map(r => `<li><b>${esc(r.kejadian)}</b><small>${tgl(r.waktu)} oleh ${esc(r.oleh)}</small>${r.catatan ? para(r.catatan) : ""}</li>`).join("")}</ul></section></aside></div>`);
+    main.querySelectorAll("[data-open]").forEach(b => b.onclick = () => openFile(b.dataset.open));
+    actions(p);
+  }
+
+  function actions(p) {
+    const box = $("#act"), role = data.user.peran, can = r => role === "Admin" || role === r;
+    const show = html => { box.innerHTML = `<div class="act">${html}<div id="msg"></div></div>`; };
+    const done = async (action, more, text) => { await call(action, { kode: p.kode, ...more }); await reload(); flash = text; route(); };
+    const note = `<div><label for="catatan">Catatan untuk regional</label><textarea id="catatan" maxlength="1000"></textarea><p class="hint">Wajib diisi kalau meminta revisi atau menolak.</p></div>`;
+
+    if (p.status === "Diajukan" && can("Penyetuju")) {
+      show(`<h3>Putuskan pengajuan ini</h3><div style="max-width:320px"><label for="jumlah">Dana yang disetujui</label><input id="jumlah" inputmode="numeric" value="${dots(p.diminta)}"></div>${note}<div class="row"><button class="btn" data-d="setuju">Setujui</button><button class="btn soft" data-d="revisi">Minta revisi</button><button class="btn warn" data-d="tolak">Tolak</button></div>`);
+      $("#jumlah").oninput = e => { e.target.value = dots(e.target.value); };
+      box.querySelectorAll("[data-d]").forEach(b => b.onclick = () => run(b, $("#msg"), () => done("DECIDE", { keputusan: b.dataset.d, jumlah: num($("#jumlah").value), catatan: $("#catatan").value }, "Keputusan tersimpan dan regional diberi tahu lewat email.")));
+    } else if (p.status === "Disetujui" && can("Bendahara")) {
+      const files = [];
+      show(`<h3>Catat pencairan ${rp(p.disetujui)}</h3><p>Transfer ke <b>${esc(p.bank)} ${esc(p.rekening)}</b> a.n. <b>${esc(p.atasNama)}</b>, lalu unggah buktinya.</p><div style="max-width:320px"><label for="tcair">Tanggal transfer</label><input type="date" id="tcair" max="${data.today}" value="${data.today}"></div><div id="bt"></div><button class="btn" id="cair">Tandai sudah ditransfer</button>`);
+      fileBox($("#bt"), "Bukti transfer", "Bukti ini terlihat oleh pengaju.", files);
+      $("#cair").onclick = e => run(e.currentTarget, $("#msg"), () => { if (uploading) throw new Error("Tunggu sampai berkas selesai diunggah."); return done("DISBURSE", { tanggal: $("#tcair").value, berkas: files.map(f => f.id) }, "Pencairan tercatat dan pengaju diberi tahu lewat email."); });
+    } else if (p.status === "Laporan masuk" && can("Bendahara")) {
+      show(`<h3>Periksa laporan ini</h3><p>Cocokkan pengeluaran dengan nota di bagian Berkas${p.laporan.sisa ? `, dan pastikan sisa ${rp(p.laporan.sisa)} sudah masuk` : ""}.</p>${note.replace("meminta revisi atau menolak", "meminta revisi")}<div class="row"><button class="btn" data-d="terima">Terima laporan</button><button class="btn soft" data-d="revisi">Minta revisi</button></div>`);
+      box.querySelectorAll("[data-d]").forEach(b => b.onclick = () => run(b, $("#msg"), () => done("REVIEW_REPORT", { keputusan: b.dataset.d, catatan: $("#catatan").value }, "Pemeriksaan laporan tersimpan.")));
+    } else if (p.milikku && p.status === "Perlu revisi") {
+      show(`<h3>Pengajuan perlu direvisi</h3><p>${para(p.catatan)}</p><div class="row"><button class="btn" id="rev">Revisi pengajuan</button><button class="btn warn" id="batal">Batalkan</button></div>`);
+      $("#rev").onclick = () => {
+        draft = { ...p, program: info.programs.find(x => x.nama === p.program)?.id || "", target: dots(p.target), rab: p.rab.map(r => ({ uraian: r.uraian, jumlah: r.jumlah, harga: r.harga })), berkas: p.berkas.filter(f => ["Proposal", "Lampiran"].includes(f.jenis)) };
+        location.hash = "#ajukan";
+      };
+      cancelButton(p, done);
+    } else if (p.milikku && p.status === "Diajukan") {
+      show(`<h3>Menunggu keputusan ISP Nasional</h3><p>Kamu akan menerima email saat ada keputusan.</p><button class="btn warn" id="batal">Batalkan pengajuan</button>`);
+      cancelButton(p, done);
+    } else if (p.milikku && ["Dana cair", "Laporan direvisi"].includes(p.status)) {
+      show(`<h3>${p.status === "Dana cair" ? "Dana sudah cair" : "Laporan perlu direvisi"}</h3><p>${p.status === "Laporan direvisi" ? para(p.catatan) : `Setelah acara selesai, kirim laporannya paling lambat ${tgl(p.batasLaporan)}.`}</p><a class="btn" href="#lapor-${esc(p.kode)}">${p.status === "Dana cair" ? "Isi laporan" : "Perbaiki laporan"}</a>`);
+    }
+  }
+
+  // Dua ketukan, supaya pengajuan tidak batal karena salah pencet.
+  function cancelButton(p, done) {
+    $("#batal").onclick = e => {
+      const b = e.currentTarget;
+      if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Ketuk lagi untuk membatalkan"; return; }
+      run(b, $("#msg"), () => done("CANCEL", {}, "Pengajuan dibatalkan."));
+    };
+  }
+
+  // Formulir revisi hanya berlaku selama halamannya terbuka, supaya tidak tertukar dengan pengajuan baru.
+  addEventListener("hashchange", () => { if (draft?.kode && location.hash !== "#ajukan") draft = null; route(); });
+
+  async function start() {
+    if (!API_URL && !window.DEMO_API) return page(`<h2>Pengajuan dana belum dibuka</h2><p class="lead">Halaman ini sedang disiapkan oleh ISP Nasional.</p>`);
+    try {
+      if (auth) await reload().catch(err => { if (!err.needLogin) throw err; });
+      if (!info) info = await api();
+      route();
+    } catch (err) {
+      page(`<h2>Halaman belum bisa dimuat</h2><p class="note err">${esc(err.message)}</p><button class="btn" id="retry">Coba lagi</button>`);
+      $("#retry").onclick = start;
+    }
+  }
+  start();
+}
+</script>
+</body>
+</html>
