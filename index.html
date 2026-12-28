@@ -93,6 +93,7 @@
     <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2" /><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2" /><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3" /><path d="M4 22h16" /><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z" /><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3" /></symbol>
     <symbol id="i-user-round" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5" /><path d="M20 21a8 8 0 0 0-16 0" /></symbol>
     <symbol id="i-user-round-check" viewBox="0 0 24 24"><path d="M2 21a8 8 0 0 1 13.292-6" /><circle cx="10" cy="8" r="5" /><path d="m16 19 2 2 4-4" /></symbol>
+    <symbol id="i-users-round" viewBox="0 0 24 24"><path d="M18 21a8 8 0 0 0-16 0" /><circle cx="10" cy="8" r="5" /><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3" /></symbol>
     <symbol id="i-video" viewBox="0 0 24 24"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /><rect x="2" y="6" width="14" height="12" rx="2" /></symbol>
   </svg>
 
@@ -139,6 +140,7 @@
           <div class="relative z-10 max-w-md">
             <h1 class="text-[2.6rem] sm:text-6xl font-extrabold leading-[1.05] tracking-tight">Ruang belajar pengurus ISP</h1>
             <p class="mt-4 text-white text-lg lg:text-xl leading-relaxed">Ikuti pelatihannya, kerjakan tes dan tugasnya, lalu lihat perkembangan nilaimu. Khusus untuk pengurus ISP.</p>
+            <div id="authCount" class="hidden mt-5 rounded-2xl bg-brand-900/50 px-4 py-3 w-fit"></div>
           </div>
           <!-- Ilustrasi: grafik yang naik, seperti di logo -->
           <svg class="absolute right-0 bottom-0 w-44 lg:w-full opacity-25 lg:opacity-100" viewBox="0 0 520 330" aria-hidden="true">
@@ -499,6 +501,42 @@
       if (!currentSession) return renderSessionGrid();
       renderSessionHeader();
       if (currentTab === "materi") switchTab("materi");
+    }
+
+    // Jumlah pendaftar per sesi dari backend akun. Bisa dibaca tanpa login karena isinya hanya angka.
+    // Selama backend belum mendukungnya atau sedang gagal, angkanya tidak ditampilkan.
+    async function loadCounts() {
+      if (!ACCOUNT_URL || document.hidden) return;
+      let data;
+      try { data = await (await fetch(`${ACCOUNT_URL}?action=COUNTS`)).json(); } catch (_) { return; }
+      if (!data?.counts) return;
+      // Angka dari server bisa tertinggal sebentar, jadi pendaftaran yang baru saja dikirim dari sini tidak dikurangi lagi.
+      SESSIONS.forEach(s => { s.registered = Math.max(s.registered || 0, Number(data.counts[s.code]) || 0); });
+      renderCounts();
+    }
+
+    function countText(s) {
+      return s.registered && !s.comingSoon ? `<strong>${s.registered}</strong> pengurus sudah daftar` : "";
+    }
+
+    // Tempat angka pendaftar. Isinya diganti sendiri oleh renderCounts tanpa menggambar ulang halaman.
+    function countSlot(s, cls = "", iconCls = "text-brand-500") {
+      const text = countText(s);
+      return `<div data-count="${s.code}" class="${text ? "flex" : "hidden"} gap-2.5 ${cls}">${icon("users-round", `${iconCls} mt-0.5`)}<span>${text}</span></div>`;
+    }
+
+    function renderCounts() {
+      document.querySelectorAll("[data-count]").forEach(el => {
+        const text = countText(SESSIONS.find(s => s.code === el.dataset.count));
+        el.classList.toggle("hidden", !text);
+        el.classList.toggle("flex", Boolean(text));
+        el.querySelector("span").innerHTML = text;
+      });
+      const next = nextSession();
+      const text = next ? countText(next) : "";
+      const box = document.getElementById("authCount");
+      box.classList.toggle("hidden", !text);
+      box.innerHTML = text ? `<p class="font-bold">${next.title}</p><p class="mt-1 flex gap-2.5">${icon("users-round", "text-sun-400 mt-0.5")}<span>${text}</span></p>` : "";
     }
 
     function sessionStatus(s) {
@@ -1043,6 +1081,7 @@
             <ul class="text-sm text-slate-600 mt-4 space-y-2">
               <li class="flex gap-2.5">${icon("user-round", "text-brand-500 mt-0.5")}<span>${s.trainer}</span></li>
               <li class="flex gap-2.5">${icon("calendar-days", "text-brand-500 mt-0.5")}<span>${s.startAt ? `${zoneDate(s.startAt, "Asia/Jakarta")}, ${zoneTime(s.startAt, "Asia/Jakarta")} WIB` : "Jadwal menyusul"}</span></li>
+              <li class="has-[>.hidden]:hidden">${countSlot(s)}</li>
               ${joined ? `<li class="flex gap-2.5 font-semibold text-brand-700">${icon("circle-check", "mt-0.5")}Kamu sudah terdaftar</li>` : ""}
             </ul>
             ${s.comingSoon ? "" : needsRegistration(s) && !canRegister ? `<p class="mt-5 text-sm font-semibold text-brand-700">Pendaftaran dibuka ${formatWIB(s.openAt)}</p>` : `
@@ -1055,10 +1094,14 @@
       }).join("");
     }
 
+    function nextSession() {
+      return SESSIONS.filter(x => !x.comingSoon && isOpen(x) && x.startAt && !isFinished(x)).sort((a, b) => new Date(a.startAt) - new Date(b.startAt))[0];
+    }
+
     // Sesi terdekat yang belum selesai, beserta langkah peserta berikutnya.
     function renderHero() {
       const box = document.getElementById("hero");
-      const s = SESSIONS.filter(x => !x.comingSoon && isOpen(x) && x.startAt && !isFinished(x)).sort((a, b) => new Date(a.startAt) - new Date(b.startAt))[0];
+      const s = nextSession();
       const hello = `<p class="text-lg text-brand-100">Halo, <span class="capitalize font-bold text-white">${escapeHtml(String(currentUser.nama || "").trim().split(/\s+/)[0])}</span></p>`;
       if (!s) {
         box.innerHTML = `<div class="max-w-6xl mx-auto px-4 py-8 lg:py-12">${hello}<h1 class="text-3xl lg:text-4xl font-extrabold mt-1">Mau belajar apa hari ini?</h1></div>`;
@@ -1080,6 +1123,7 @@
               <li class="flex gap-3">${icon("calendar-days", "text-sun-400 mt-0.5")}<span>${zoneDate(s.startAt, "Asia/Jakarta")} <strong class="text-white whitespace-nowrap">(${when})</strong></span></li>
               <li class="flex gap-3">${icon("clock", "text-sun-400 mt-0.5")}<span>${allZones(s.startAt, s.endAt).join(", ")}</span></li>
               <li class="flex gap-3">${icon("user-round", "text-sun-400 mt-0.5")}<span>${s.trainer}</span></li>
+              <li class="has-[>.hidden]:hidden">${countSlot(s, "text-white", "text-sun-400")}</li>
             </ul>
             <div class="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
               <button onclick="${next[1]}" class="btn btn-sun w-full sm:w-auto sm:px-7">${next[0]}${icon("arrow-right")}</button>
@@ -1210,7 +1254,8 @@
           ${row("calendar-days", "Waktu sesi", scheduleText(s))}
           ${isFinished(s) ? "" : row("video", "Zoom / Meet", meetingInfo(s))}
           ${s.deadlineAt ? row("hourglass", "Tenggat tugas", `${zoneDate(s.deadlineAt, "Asia/Jakarta")}, ${zoneTime(s.deadlineAt, "Asia/Jakarta")} WIB`) : ""}
-        </dl>`;
+        </dl>
+        ${countSlot(s, "mt-4 rounded-xl bg-brand-50 text-brand-700 text-sm px-3.5 py-2.5 w-fit")}`;
     }
 
     function noticeBox(title, body, ico = "hourglass") {
@@ -1374,6 +1419,7 @@
       try {
         await sendToSheet({ action: "DAFTAR", jenis: "PENDAFTARAN", session: code, email: currentUser.email, user: currentUser });
         currentUser.sessions = [...(currentUser.sessions || []), code];
+        if (s.registered) s.registered++;
         try { localStorage.setItem("isp_hub_session_user", JSON.stringify(currentUser)); } catch (_) { /* diblokir */ }
         openSession(code); // sekaligus mengambil link Zoom/Meet yang hanya dikirim ke peserta terdaftar
         writeStored("done", "PENDAFTARAN", { at: new Date().toISOString() });
@@ -1462,6 +1508,10 @@
       updateHeaderUser();
       showDashboard();
     }
+
+    loadCounts();
+    setInterval(loadCounts, 60000);
+    document.addEventListener("visibilitychange", loadCounts);
   </script>
 </body>
 </html>

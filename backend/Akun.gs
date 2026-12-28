@@ -29,9 +29,12 @@ const MAX_CODES_PER_HOUR = 5;
 const MAX_LOGIN_FAILS = 10;
 const LOGIN_BLOCK_SECONDS = 15 * 60;
 const TOKEN_DAYS = 30;
+const COUNTS_CACHE_SECONDS = 30;
 const BAD_CODE = { ok: false, message: "Kode salah atau sudah kedaluwarsa. Minta kode baru." };
 
-function doGet() {
+/** ?action=COUNTS boleh dibuka tanpa login, jadi isinya hanya angka per sesi, tanpa nama atau email. */
+function doGet(e) {
+  if (e && e.parameter && e.parameter.action === "COUNTS") return json_({ ok: true, counts: registrationCounts_() });
   return json_({ ok: true, message: "Backend akun ISP Learning Hub aktif." });
 }
 
@@ -437,6 +440,26 @@ function registeredSessions_(email) {
   const codes = sheet.getDataRange().getValues()
     .filter(r => r[1] === "DAFTAR" && cleanEmail_(r[3]) === email).map(r => String(r[2]));
   return codes.filter((code, i) => codes.indexOf(code) === i);
+}
+
+/** Jumlah pendaftar per sesi, misalnya {"SES-04": 20}. Satu email dihitung sekali, dan catatan kehadiran tidak ikut dihitung. */
+function registrationCounts_() {
+  const cache = CacheService.getScriptCache();
+  const saved = cache.get("counts");
+  if (saved) return JSON.parse(saved);
+
+  const sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName(LOGS_SHEET);
+  const seen = {};
+  const counts = {};
+  (sheet ? sheet.getDataRange().getValues() : []).forEach(r => {
+    const code = String(r[2]);
+    const id = code + "|" + cleanEmail_(r[3]);
+    if (r[1] !== "DAFTAR" || !/"jenis":\s*"PENDAFTARAN"/.test(String(r[4])) || seen[id]) return;
+    seen[id] = true;
+    counts[code] = (counts[code] || 0) + 1;
+  });
+  cache.put("counts", JSON.stringify(counts), COUNTS_CACHE_SECONDS);
+  return counts;
 }
 
 function validPin_(pin) {
