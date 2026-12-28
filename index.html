@@ -1068,11 +1068,14 @@
       document.getElementById("sessionGrid").innerHTML = SESSIONS.map(s => {
         const status = sessionStatus(s);
         const canRegister = needsRegistration(s) && isOpen(s);
+        const active = isOpen(s) && !isFinished(s); // kelas yang belum dibuka atau sudah selesai tampil abu-abu gelap
         const joined = !s.comingSoon && !needsRegistration(s) && !isFinished(s);
         return `
-        <article class="card overflow-hidden flex flex-col">
+        <article class="card overflow-hidden flex flex-col ${active ? "" : "grayscale !bg-slate-200"}">
           <div class="relative h-36">
+            <div class="h-full ${active ? "" : "brightness-[.6]"}">
             ${s.flyer ? `<img src="${s.flyer}" alt="" class="w-full h-full object-cover object-top">` : cover(s.code)}
+            </div>
             <span class="absolute top-3 right-3 text-xs font-bold px-3 py-1.5 rounded-full ${status.color}">${status.label}</span>
           </div>
           <div class="p-5 flex-1 flex flex-col">
