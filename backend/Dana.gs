@@ -46,14 +46,14 @@ const TABS = {
 // Isi awal. Semuanya masih usulan dan bisa diubah langsung di sheet, tanpa mengubah kode.
 const SEED = {
   Grant: [
-    ["G1", "Ide acara dari regional", "Seed Grant", "Punya rencana acara sendiri? Kelas saham, oprec, sampai kolaborasi kampus bisa diajukan kapan saja. ISP Nasional bisa mendanai penuh atau sebagian.", "", "", "", "", "Lampirkan susunan acara", "Buka", ""]
+    ["G1", "Acara inisiatif regional", "Seed Grant", "Pendanaan untuk acara yang dirancang sendiri oleh regional, seperti kelas saham, oprec, atau kolaborasi kampus. Proposal bisa dikirim kapan saja.", "", "", "", "", "Lampirkan susunan acara", "Buka", ""]
   ],
   Pengaturan: [
-    ["Status_Ketentuan", "Usulan", "Tulis Resmi kalau syarat dan ketentuan sudah disetujui. Selama masih Usulan, web menampilkan tanda bahwa ketentuannya belum final."],
+    ["Status_Ketentuan", "Usulan", "Tulis Resmi jika syarat dan ketentuan sudah disetujui. Selama masih Usulan, web menampilkan tanda bahwa ketentuannya belum final."],
     ["Min_Hari_Pengajuan", 14, "Pengajuan paling lambat berapa hari sebelum acara."],
     ["Batas_Hari_Laporan", 14, "Laporan paling lambat berapa hari setelah acara."],
     ["Syarat_Umum", "Terdaftar di data pengurus ISP\nKetua regional sudah setuju\nProposal acara, sebaiknya PDF\nBudget per barang atau jasa\nTidak punya report yang lewat deadline", "Satu syarat per baris."],
-    ["Syarat_Laporan", "Rincian pengeluaran sebenarnya\nFoto nota atau bukti transfer\nFoto kegiatan\nJumlah peserta yang hadir\nBukti pengembalian kalau ada sisa dana", "Satu syarat per baris."],
+    ["Syarat_Laporan", "Rincian pengeluaran sebenarnya\nFoto nota atau bukti transfer\nFoto kegiatan\nJumlah peserta yang hadir\nBukti pengembalian jika ada sisa dana", "Satu syarat per baris."],
     ["Rekening_Pengembalian", "", "Rekening untuk mengembalikan sisa dana. Hanya tampil ke pengaju yang sudah login."],
     ["Email_CC", CC_EMAIL, "Tembusan semua email pemberitahuan. Boleh dikosongkan."]
   ]
@@ -115,20 +115,20 @@ function requestCode_(body) {
     to: email,
     name: "ISP Regional Grant",
     subject: "Kode masuk ISP Regional Grant",
-    body: "Halo " + user.nama + ",\n\nKode masuk kamu: " + code +
-      "\n\nKode berlaku 10 menit. Jangan bagikan kode ini ke siapa pun.\nKalau kamu tidak memintanya, abaikan email ini.\n\nISP Nasional"
+    body: "Halo " + user.nama + ",\n\nKode masuk Anda: " + code +
+      "\n\nKode berlaku 10 menit. Jangan bagikan kode ini ke siapa pun.\nJika Anda tidak memintanya, abaikan email ini.\n\nISP Nasional"
   });
   cache.put(key_("code", email), JSON.stringify({ hash: hash_(email + code), attempts: 0, expires: Date.now() + CODE_TTL_SECONDS * 1000 }), CODE_TTL_SECONDS);
   cache.put(key_("wait", email), "1", RESEND_WAIT_SECONDS);
   cache.put(key_("count", email), String(sent + 1), 60 * 60);
-  return { ok: true, message: "Kode sudah dikirim ke email kamu. Cek juga folder Spam." };
+  return { ok: true, message: "Kode sudah dikirim ke email Anda. Cek juga folder Spam." };
 }
 
 function confirmCode_(body) {
   const email = cleanEmail_(body.email);
   const cache = CacheService.getScriptCache();
   const saved = JSON.parse(cache.get(key_("code", email)) || "null");
-  const bad = { ok: false, message: "Kode salah atau sudah kedaluwarsa. Minta kode baru kalau perlu." };
+  const bad = { ok: false, message: "Kode salah atau sudah kedaluwarsa. Minta kode baru jika perlu." };
   if (!saved || saved.expires <= Date.now()) return bad;
   if (hash_(email + String(body.code || "").trim()) !== saved.hash) {
     saved.attempts++;
@@ -292,11 +292,11 @@ function isLate_(p, today) {
 // ---------- Grant ----------
 
 function saveGrant_(body, user) {
-  if (!can_(user, "Penyetuju")) return fail_("Kamu tidak punya akses untuk membuka grant.");
+  if (!can_(user, "Penyetuju")) return fail_("Anda tidak punya akses untuk membuka grant.");
   const f = body.form || {};
   const old = f.id ? rows_("Grant").filter(g => String(g.ID) === String(f.id))[0] : null;
   if (f.id && !old) return fail_("Grant tidak ditemukan.");
-  if (GRANT_TYPES.indexOf(f.jenis) < 0) return fail_("Pilih jenis grant dulu.");
+  if (GRANT_TYPES.indexOf(f.jenis) < 0) return fail_("Pilih jenis grant terlebih dahulu.");
   const plafon = amount_(f.plafon, "Maksimal per proposal");
   const total = amount_(f.total, "Total dana");
   if (total && plafon > total) return fail_("Maksimal per proposal tidak boleh melebihi total dana.");
@@ -324,13 +324,13 @@ function submit_(body, user) {
   const old = f.kode ? find_(f.kode) : null;
   if (old && old.Email !== user.email) return fail_("Hanya pengaju yang bisa mengubah pengajuan ini.");
   if (old && old.Status !== "Perlu revisi") return fail_("Pengajuan ini sedang tidak bisa diubah.");
-  if (!user.regional) return fail_("Regional kamu belum tercatat di data pengurus. Hubungi ISP Nasional.");
+  if (!user.regional) return fail_("Regional Anda belum tercatat di data pengurus. Hubungi ISP Nasional.");
 
   const grant = rows_("Grant").filter(g => String(g.ID) === String(f.grantId))[0];
   // Revisi tetap diterima walaupun grant-nya sudah tutup, asal tidak pindah grant.
   if (!grant || (!isOpen_(grant) && !(old && String(old.Grant_ID) === String(grant.ID)))) return fail_("Grant ini sudah tutup. Pilih grant lain.");
   if (!old && rows_("Pengajuan").some(p => p.Regional === user.regional && isLate_(p, today_()))) {
-    return fail_("Regional " + user.regional + " masih punya laporan yang lewat batas waktu. Kirim laporannya dulu, baru ajukan lagi.");
+    return fail_("Regional " + user.regional + " masih punya laporan yang lewat batas waktu. Kirim laporan tersebut sebelum mengajukan lagi.");
   }
 
   const tanggal = validDay_(f.tanggal, "Tanggal acara");
@@ -349,9 +349,9 @@ function submit_(body, user) {
 
   const rekening = String(f.rekening || "").replace(/[\s.-]/g, "");
   if (!/^\d{5,20}$/.test(rekening)) return fail_("Nomor rekening harus berupa angka.");
-  if (f.setuju !== true) return fail_("Centang pernyataan persetujuan dulu.");
+  if (f.setuju !== true) return fail_("Centang pernyataan persetujuan terlebih dahulu.");
   const files = ownedFiles_(f.berkas, old ? old.Kode : "", user);
-  if (!files.some(x => x.Jenis === "Proposal")) return fail_("Unggah proposal kegiatan dulu.");
+  if (!files.some(x => x.Jenis === "Proposal")) return fail_("Unggah proposal kegiatan terlebih dahulu.");
 
   const values = {
     Status: "Diajukan", Regional: user.regional, Pengaju: user.nama, Email: user.email, WA: need_(f.wa, "Nomor WhatsApp", 30),
@@ -385,11 +385,11 @@ function cancel_(body, user) {
 }
 
 function decide_(body, user) {
-  if (!can_(user, "Penyetuju")) return fail_("Kamu tidak punya akses untuk memutuskan pengajuan.");
+  if (!can_(user, "Penyetuju")) return fail_("Anda tidak punya akses untuk memutuskan pengajuan.");
   const p = find_(body.kode);
   if (!p || p.Status !== "Diajukan") return fail_("Pengajuan ini sudah diproses. Muat ulang halaman.");
   const status = { penuh: "Disetujui", sebagian: "Tawaran sebagian", revisi: "Perlu revisi", tolak: "Ditolak" }[body.keputusan];
-  if (!status) return fail_("Pilih keputusan dulu.");
+  if (!status) return fail_("Pilih keputusan terlebih dahulu.");
   const diminta = Number(p.Dana_Diminta);
   const catatan = body.keputusan === "penuh" ? text_(body.catatan, 1000) : need_(body.catatan, "Catatan untuk regional", 1000);
   const values = { Status: status, Catatan_Pusat: catatan, Diputus_Oleh: user.nama };
@@ -428,13 +428,13 @@ function notifyReady_(p, jumlah) {
 }
 
 function disburse_(body, user) {
-  if (!can_(user, "Bendahara")) return fail_("Kamu tidak punya akses untuk mencatat pencairan.");
+  if (!can_(user, "Bendahara")) return fail_("Anda tidak punya akses untuk mencatat pencairan.");
   const p = find_(body.kode);
   if (!p || p.Status !== "Disetujui") return fail_("Pengajuan ini tidak sedang menunggu pencairan. Muat ulang halaman.");
   const tanggal = validDay_(body.tanggal, "Tanggal transfer");
   if (tanggal > today_()) return fail_("Tanggal transfer tidak boleh di masa depan.");
   const files = ownedFiles_(body.berkas, "", user).filter(f => f.Jenis === "Bukti transfer");
-  if (!files.length) return fail_("Unggah bukti transfer dulu.");
+  if (!files.length) return fail_("Unggah bukti transfer terlebih dahulu.");
   const event = day_(p.Tanggal_Acara);
   const batas = addDays_(tanggal > event ? tanggal : event, Number(settings_().Batas_Hari_Laporan) || 0);
   update_("Pengajuan", p._row, { Status: "Dana cair", Tanggal_Cair: tanggal, Batas_Laporan: batas });
@@ -450,7 +450,7 @@ function report_(body, user) {
   if (!p || p.Email !== user.email) return fail_("Hanya pengaju yang bisa mengirim laporan ini.");
   if (["Dana cair", "Laporan direvisi"].indexOf(p.Status) < 0) return fail_("Laporan untuk pengajuan ini sedang tidak bisa dikirim.");
 
-  // Baris boleh kosong kalau acaranya batal. Seluruh dana lalu dihitung sebagai sisa.
+  // Baris boleh kosong jika acaranya batal. Seluruh dana lalu dihitung sebagai sisa.
   const items = budget_(f.realisasi, "pengeluaran");
   const total = sum_(items);
   const danaLain = amount_(f.danaLain, "Dana dari sumber lain");
@@ -458,9 +458,9 @@ function report_(body, user) {
   const sisa = Math.max(0, Math.min(cair, cair + danaLain - total));
   const files = ownedFiles_(f.berkas, p.Kode, user);
   const has = jenis => files.some(x => x.Jenis === jenis);
-  if (total > 0 && !has("Nota")) return fail_("Unggah nota atau bukti pengeluaran dulu.");
+  if (total > 0 && !has("Nota")) return fail_("Unggah nota atau bukti pengeluaran terlebih dahulu.");
   if (total > 0 && !has("Foto kegiatan")) return fail_("Unggah minimal satu foto kegiatan.");
-  if (sisa > 0 && !has("Bukti pengembalian")) return fail_("Ada sisa dana " + rupiah_(sisa) + ". Unggah bukti pengembaliannya dulu.");
+  if (sisa > 0 && !has("Bukti pengembalian")) return fail_("Ada sisa dana " + rupiah_(sisa) + ". Unggah bukti pengembaliannya terlebih dahulu.");
 
   update_("Pengajuan", p._row, {
     Status: "Laporan masuk", Lap_Peserta: count_(f.peserta, "Jumlah peserta"), Lap_Ringkasan: need_(f.ringkasan, "Ringkasan kegiatan", 3000),
@@ -474,7 +474,7 @@ function report_(body, user) {
 }
 
 function reviewReport_(body, user) {
-  if (!can_(user, "Bendahara")) return fail_("Kamu tidak punya akses untuk memeriksa laporan.");
+  if (!can_(user, "Bendahara")) return fail_("Anda tidak punya akses untuk memeriksa laporan.");
   const p = find_(body.kode);
   if (!p || p.Status !== "Laporan masuk") return fail_("Laporan ini sudah diproses. Muat ulang halaman.");
   const terima = body.keputusan === "terima";
