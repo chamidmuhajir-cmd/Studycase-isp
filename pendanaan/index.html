@@ -83,7 +83,7 @@ fieldset{border:0;margin:0;padding:0}legend{float:left;width:100%;margin-bottom:
 .item output{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.item .hd{font-size:14px;color:var(--soft)}
 .x{width:44px;height:44px;border:0;border-radius:8px;background:none;color:var(--soft);cursor:pointer;display:grid;place-items:center;flex:none}.x:hover{background:#fdf1f0;color:var(--red)}
 .sum{display:grid;gap:8px;margin-top:20px;background:var(--tint);border:1px solid var(--line);border-radius:12px;padding:16px 18px;font-variant-numeric:tabular-nums}
-.sum div{display:flex;justify-content:space-between;align-items:baseline;gap:16px}.sum .big{font-weight:700;font-size:18px;border-top:1px solid var(--line);padding-top:10px}.sum .bad{color:var(--red)}
+.sum div{display:flex;justify-content:space-between;align-items:baseline;gap:16px}.sum .big{font-weight:700;font-size:18px;border-top:1px solid var(--line);padding-top:10px}.sum div>span+span{flex:none}.sum .bad{color:var(--red)}
 .file{border:1px solid var(--line);border-radius:12px;padding:18px}
 .file input{border:0;padding:6px 0;min-height:0;font-size:15px;background:none}.file input::file-selector-button{border:1px solid #a9c3ce;border-radius:8px;background:#fff;color:var(--brand);font-weight:600;font-size:15px;font-family:inherit;padding:10px 16px;margin-right:12px;cursor:pointer}
 .files li{display:flex;align-items:center;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:4px 0}.files .link{overflow-wrap:anywhere}
@@ -98,7 +98,7 @@ fieldset{border:0;margin:0;padding:0}legend{float:left;width:100%;margin-bottom:
 .list a:hover b{color:var(--brand);text-decoration:underline}.list a>div{grid-column:1/-1}.list b{font-weight:600;display:block;line-height:1.4}.list small{font-size:14px;color:var(--soft);display:block;margin-top:2px}
 .list .rp{font-weight:600;font-variant-numeric:tabular-nums}
 .empty{border:1px solid var(--line);border-radius:12px;padding:28px 22px;margin-top:20px}
-.track{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:24px 0}.track li{border-top:4px solid var(--line);padding-top:8px;font-size:14px;color:var(--soft)}
+.track{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:24px 0}.track li{border-top:4px solid var(--line);padding-top:8px;font-size:14px;color:var(--soft)}
 .track .on{border-color:var(--brand);color:var(--ink)}.track .now{border-color:var(--mid);font-weight:700}
 .detail{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 section.block{margin-bottom:32px}section.block h3{margin-bottom:12px}
@@ -174,7 +174,7 @@ h1{font-size:48px}.hero .wrap{padding-block:84px}.hero h1,.hero p{max-width:600p
   const MAX_FILE = 5 * 1024 * 1024;
   // Nama status di sheet, lalu tulisan dan warnanya di web.
   const STATUS = { "Diajukan": ["Sedang direview", "wait"], "Perlu revisi": ["Perlu revisi", "bad"], "Tawaran sebagian": ["Ditawari sebagian", "wait"], "Disetujui": ["Disetujui", "good"], "Ditolak": ["Ditolak", "off"],
-    "Dibatalkan": ["Dibatalkan", "off"], "Dana cair": ["Dana cair", "good"], "Laporan masuk": ["Report direview", "wait"], "Laporan direvisi": ["Report perlu revisi", "bad"], "Selesai": ["Selesai", ""] };
+    "Dibatalkan": ["Dibatalkan", "off"], "Dana cair": ["Dana acara cair", "good"], "Laporan masuk": ["Report direview", "wait"], "Laporan direvisi": ["Report perlu revisi", "bad"], "Laporan disetujui": ["Menunggu dana kas", "wait"], "Selesai": ["Selesai", ""] };
   const $ = s => document.querySelector(s);
   const main = $("#main");
   const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -184,6 +184,9 @@ h1{font-size:48px}.hero .wrap{padding-block:84px}.hero h1,.hero p{max-width:600p
   const dots = v => String(v).replace(/\D/g, "") && num(v).toLocaleString("id-ID");
   const tglPendek = d => new Date(d.slice(0, 10) + "T00:00:00Z").toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
   const tgl = d => /^\d{4}-\d\d-\d\d/.test(d) ? new Date(d.slice(0, 10) + "T00:00:00Z").toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) + d.slice(10).replace(/^ (.+)/, ", $1 WIB") : esc(d);
+  // Regional mengisi budget acara, lalu dana kas ditambahkan di atasnya. Hitungannya sama dengan Dana.gs.
+  const grantFor = (acara, g) => Math.round(acara * 100 / (100 - g.persenKas));
+  const eventPart = g => Math.round(g.plafon * (100 - g.persenKas) / 100);
   const plusDays = (d, n) => new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
   const tag = (s, late) => `<span class="tag ${late ? "bad" : STATUS[s]?.[1] || ""}">${late ? "Report terlambat" : esc(STATUS[s]?.[0] || s)}</span>`;
   const store = {
@@ -271,14 +274,14 @@ h1{font-size:48px}.hero .wrap{padding-block:84px}.hero h1,.hero p{max-width:600p
     return days < 1 ? "Hari ini" : `${tgl(g.tutup)}${days <= 30 ? ` (${days} hari lagi)` : ""}`;
   }
   function grantCard(g) {
-    const pairs = [["Dana maksimal", g.plafon ? rp(g.plafon) : "Sesuai budget"], ["Sisa dana", g.sisa != null ? rp(g.sisa) : "Belum ditentukan"], ["Deadline", deadline(g)], ["Sumber dana", esc(g.sponsor) || "ISP Nasional"]];
+    const pairs = [["Dana maksimal", g.plafon ? rp(g.plafon) : "Sesuai budget"], ["Sisa dana", g.sisa != null ? rp(g.sisa) : "Belum ditentukan"], ["Dana kas regional", g.persenKas ? g.persenKas + "% dari grant" : "Tidak ada"], ["Deadline", deadline(g)], ["Sumber dana", esc(g.sponsor) || "ISP Nasional"]];
     return `<article class="grant ${g.buka ? "" : "closed"}"><div class="kind">${kind(g.jenis)}<span class="tag ${g.buka ? "good" : "off"}">${g.buka ? "Dibuka" : "Ditutup"}</span></div>
       <h3>${esc(g.nama)}</h3><p>${para(g.deskripsi)}</p><dl class="pairs">${pairs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
       <div class="row">${g.buka && !(data && !data.user.regional) ? `<a class="btn" href="#apply-${esc(g.id)}">Apply</a>` : ""}${canReview() ? `<a class="btn soft" href="#edit-${esc(g.id)}">Edit</a>${g.buka ? `<button class="btn soft" data-copy="${esc(g.id)}">Salin info</button>` : ""}` : ""}</div></article>`;
   }
   function viewHome() {
     const a = info.aturan, list = [...info.grants].sort((x, y) => y.buka - x.buka);
-    const steps = [["send", "Apply", `Kirim proposal paling lambat ${a.minHari} hari sebelum acara.`], ["review", "Review", "ISP Nasional menyetujui dana penuh, sebagian, atau meminta revisi."], ["cash", "Pencairan", "Dana ditransfer dan bukti transfernya tersimpan di proposal."], ["report", "Report", `Laporkan hasil dan pengeluaran paling lambat ${a.batasLaporan} hari setelah acara.`]];
+    const steps = [["send", "Apply", `Kirim proposal paling lambat ${a.minHari} hari sebelum acara.`], ["review", "Review", "ISP Nasional menyetujui dana penuh, sebagian, atau meminta revisi."], ["cash", "Pencairan", `Sebanyak ${100 - a.persenKas}% ditransfer sebelum acara sebagai dana acara.`], ["report", "Report", `Kirim paling lambat ${a.batasLaporan} hari setelah acara.${a.persenKas ? ` Setelah disetujui, ${a.persenKas}% sisanya masuk ke kas regional.` : ""}`]];
     main.innerHTML = `<div class="hero">${MARK}<div class="wrap"><h1>Pendanaan untuk kegiatan ISP regional</h1><p>Apply ke grant yang dibuka ISP Nasional, atau ajukan proposal acara dari regional Anda.</p>
         <div class="row"><a class="btn white" href="#grants" id="see">Lihat grant</a></div></div></div>
       <div class="wrap"><ol class="steps">${steps.map(([i, t, d]) => `<li><span class="dot">${ico(i)}</span><div><b>${t}</b>${d}</div></li>`).join("")}</ol></div>
@@ -297,14 +300,14 @@ h1{font-size:48px}.hero .wrap{padding-block:84px}.hero h1,.hero p{max-width:600p
 
   // ---------- Pusat membuka grant ----------
   function viewGrantForm(id) {
-    const g = id ? grantOf(id) : { jenis: info.jenisGrant[1], buka: true, syarat: [] };
+    const g = id ? grantOf(id) : { jenis: info.jenisGrant[1], persenKas: info.aturan.persenKas, buka: true, syarat: [] };
     if (!canReview() || !g) return page(`<h2>Halaman ini khusus ISP Nasional</h2><p class="lead"><a href="#grants">Lihat grant yang tersedia</a></p>`);
     page(`<form class="form" id="form" novalidate><h2>${id ? "Edit grant" : "Buka grant baru"}</h2><p class="lead" style="margin-bottom:30px">Grant yang dibuka langsung tampil di halaman depan dan bisa di-apply semua regional.</p>
       <div class="fields"><div class="full"><label for="nama">Nama grant</label><input id="nama" required maxlength="100" placeholder="Contoh: Sponsor kelas pasar modal" value="${esc(g.nama)}"></div>
         <div><label for="jenis">Jenis</label><select id="jenis">${info.jenisGrant.map(j => `<option ${j === g.jenis ? "selected" : ""}>${esc(j)}</option>`).join("")}</select></div><div><label for="sponsor">Sponsor</label><input id="sponsor" maxlength="100" placeholder="Kosongkan jika dari kas ISP" value="${esc(g.sponsor)}"></div>
         <div class="full"><label for="deskripsi">Deskripsi</label><textarea id="deskripsi" required maxlength="1000" placeholder="Acara seperti apa yang dicari, dan apa saja yang ditanggung">${esc(g.deskripsi)}</textarea></div>
-        <div><label for="plafon">Maksimal per proposal</label><input id="plafon" inputmode="numeric" placeholder="Rp, kosongkan jika fleksibel" value="${dots(g.plafon || "")}"></div><div><label for="total">Total dana grant</label><input id="total" inputmode="numeric" placeholder="Rp, kosongkan jika belum tahu" value="${dots(g.total || "")}"><p class="hint">Jika diisi, web menghitung sisa dananya.</p></div>
-        <div><label for="tutup">Deadline apply</label><input type="date" id="tutup" value="${esc(g.tutup)}"><p class="hint">Kosongkan jika buka terus.</p></div>
+        <div><label for="plafon">Maksimal per proposal</label><input id="plafon" inputmode="numeric" placeholder="Rp, kosongkan jika fleksibel" value="${dots(g.plafon || "")}"><p class="hint">Sudah termasuk dana kas regional.</p></div><div><label for="total">Total dana grant</label><input id="total" inputmode="numeric" placeholder="Rp, kosongkan jika belum tahu" value="${dots(g.total || "")}"><p class="hint">Jika diisi, web menghitung sisa dananya.</p></div>
+        <div><label for="tutup">Deadline apply</label><input type="date" id="tutup" value="${esc(g.tutup)}"><p class="hint">Kosongkan jika buka terus.</p></div><div><label for="persenKas">Dana kas regional (%)</label><input id="persenKas" inputmode="numeric" maxlength="2" required value="${g.persenKas}"><p class="hint">Ditransfer setelah report disetujui. Isi 0 jika sponsor tidak mengizinkan.</p></div>
         <div class="full"><label for="syarat">Syarat khusus</label><textarea id="syarat" maxlength="1000" placeholder="Satu syarat per baris">${esc(g.syarat.join("\n"))}</textarea></div></div>
       <label class="tick" style="margin-top:22px"><input type="checkbox" id="buka" ${g.buka || !id ? "checked" : ""}><span>Terima proposal sekarang</span></label>
       <div id="msg"></div><div class="row" style="margin-top:28px"><button class="btn">${id ? "Simpan" : "Buka grant"}</button><a class="btn soft" href="#grants">Batal</a></div></form>`);
@@ -314,7 +317,7 @@ h1{font-size:48px}.hero .wrap{padding-block:84px}.hero h1,.hero p{max-width:600p
       run($("#form button"), $("#msg"), async () => {
         checkForm($("#form"));
         const v = k => $("#" + k).value;
-        await call("SAVE_GRANT", { form: { id, nama: v("nama"), jenis: v("jenis"), sponsor: v("sponsor"), deskripsi: v("deskripsi"), plafon: num(v("plafon")), total: num(v("total")), tutup: v("tutup"), syarat: v("syarat"), buka: $("#buka").checked } });
+        await call("SAVE_GRANT", { form: { id, nama: v("nama"), jenis: v("jenis"), sponsor: v("sponsor"), deskripsi: v("deskripsi"), plafon: num(v("plafon")), total: num(v("total")), tutup: v("tutup"), persenKas: num(v("persenKas")), syarat: v("syarat"), buka: $("#buka").checked } });
         await reload();
         flash = id ? "Grant tersimpan." : "Grant sudah dibuka. Pakai Salin info untuk mengumumkannya di grup WhatsApp.";
         location.hash = "#grants";
@@ -364,12 +367,13 @@ h1{font-size:48px}.hero .wrap{padding-block:84px}.hero h1,.hero p{max-width:600p
   const filter = { status: "", regional: "" };
   function needsMe(i) {
     const r = data.user.peran, yours = i.milikku && ["Perlu revisi", "Tawaran sebagian", "Dana cair", "Laporan direvisi"].includes(i.status);
-    return yours || (i.status === "Diajukan" && canReview()) || (["Disetujui", "Laporan masuk"].includes(i.status) && ["Admin", "Bendahara"].includes(r));
+    return yours || (i.status === "Diajukan" && canReview()) || (["Disetujui", "Laporan masuk", "Laporan disetujui"].includes(i.status) && ["Admin", "Bendahara"].includes(r));
   }
   function viewList() {
     const pusat = data.user.peran, all = data.items;
-    const total = (...s) => rp(all.filter(i => s.includes(i.status)).reduce((n, i) => n + (i.disetujui || 0), 0));
-    const nums = pusat ? [[all.filter(i => i.status === "Diajukan").length, "proposal perlu direview"], [total("Tawaran sebagian", "Disetujui"), "disetujui, belum cair"], [total("Dana cair", "Laporan masuk", "Laporan direvisi", "Selesai"), "sudah cair"], [all.filter(i => i.telat).length, "report terlambat"]] : null;
+    const paid = i => (i.tanggalCair ? i.danaAcara : 0) + (i.tanggalKas ? i.danaKas : 0);
+    const active = all.filter(i => !["Ditolak", "Dibatalkan"].includes(i.status)), sum = f => rp(active.reduce((n, i) => n + f(i), 0));
+    const nums = pusat ? [[all.filter(i => i.status === "Diajukan").length, "proposal perlu direview"], [sum(i => i.danaAcara + i.danaKas - paid(i)), "disetujui, belum cair"], [sum(paid), "sudah cair"], [all.filter(i => i.telat).length, "report terlambat"]] : null;
     const opts = (list, now, label, name = v => v) => `<option value="">${label}</option>` + [...new Set(list)].sort().map(v => `<option value="${esc(v)}" ${v === now ? "selected" : ""}>${esc(name(v))}</option>`).join("");
     page(`<div class="row apart"><h2>${pusat ? "Proposal masuk" : "Proposal ISP " + esc(data.user.regional)}</h2>${data.user.regional ? `<a class="btn" href="#grants">Apply grant</a>` : ""}</div>
       ${nums ? `<div class="nums">${nums.map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join("")}</div>` : ""}
@@ -480,7 +484,7 @@ h1{font-size:48px}.hero .wrap{padding-block:84px}.hero h1,.hero p{max-width:600p
     const d = draft, min = plusDays(data.today, info.aturan.minHari), names = ["Acara", "Budget", "Berkas", "Kirim"];
     const field = (k, label, attr = "", hint = "") => `<div><label for="${k}">${label}</label><input id="${k}" name="${k}" value="${esc(d[k])}" required ${attr}>${hint && `<p class="hint">${hint}</p>`}</div>`;
     page(`<h2 style="margin-bottom:28px">${d.kode ? "Revisi proposal" : "Apply grant"}</h2><div class="apply">
-      <aside><span class="hint">${esc(g.jenis)}</span><h3>${esc(g.nama)}</h3><dl><dt>Dana maksimal</dt><dd>${g.plafon ? rp(g.plafon) : "Sesuai budget"}</dd><dt>Deadline</dt><dd style="margin:0">${deadline(g)}</dd></dl>${g.syarat.length ? `<ul class="checks" style="margin-top:12px">${g.syarat.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</aside><form class="form" id="form" novalidate>
+      <aside><span class="hint">${esc(g.jenis)}</span><h3>${esc(g.nama)}</h3><dl><dt>Dana maksimal</dt><dd>${g.plafon ? rp(g.plafon) + (g.persenKas ? `<br><span class="hint">${rp(eventPart(g))} untuk acara</span>` : "") : "Sesuai budget"}</dd><dt>Deadline</dt><dd style="margin:0">${deadline(g)}</dd></dl>${g.syarat.length ? `<ul class="checks" style="margin-top:12px">${g.syarat.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</aside><form class="form" id="form" novalidate>
       ${d.catatan ? `<p class="note"><b>Catatan ISP Nasional</b><br>${para(d.catatan)}</p>` : ""}
       <div class="wiz">${names.map((n, i) => `<button type="button" data-step="${i}">${n}</button>`).join("")}</div>
       <fieldset><legend>Informasi acara</legend><div class="fields">
@@ -499,14 +503,14 @@ h1{font-size:48px}.hero .wrap{padding-block:84px}.hero h1,.hero p{max-width:600p
     const sets = [...main.querySelectorAll("fieldset")];
     let step = 0;
     const save = () => { if (!d.kode) store.set(key, { ...d, rekening: "" }); };
-    const ask = () => total(d.rab) - (d.danaLain || 0);
+    const need = () => total(d.rab) - (d.danaLain || 0), ask = () => grantFor(need(), g);
     const sum = () => {
-      $("#sum").innerHTML = `<div><span>Total budget</span><span>${rp(total(d.rab))}</span></div><div><span>Dana yang sudah ada</span><span>${rp(d.danaLain)}</span></div><div class="big"><span>Dana yang diajukan</span><span>${rp(Math.max(0, ask()))}</span></div>` + (g.plafon && ask() > g.plafon ? `<div class="bad">Lebih dari batas grant ini, yaitu ${rp(g.plafon)}.</div>` : "");
+      $("#sum").innerHTML = `<div><span>Total budget acara</span><span>${rp(total(d.rab))}</span></div><div><span>Dana yang sudah ada</span><span>${rp(d.danaLain)}</span></div>${g.persenKas ? `<div><span>Dana acara, ditransfer di awal</span><span>${rp(Math.max(0, need()))}</span></div><div><span>Dana kas regional, setelah report disetujui</span><span>${rp(Math.max(0, ask() - need()))}</span></div>` : ""}<div class="big"><span>Dana yang diajukan</span><span>${rp(Math.max(0, ask()))}</span></div>` + (g.plafon && ask() > g.plafon ? `<div class="bad">Lebih dari batas grant ini, yaitu ${rp(g.plafon)}. Kebutuhan acara maksimal ${rp(eventPart(g))}.</div>` : "");
     };
     const checks = [() => checkForm(sets[0]), () => {
       if (!filled(d.rab).length || filled(d.rab).some(r => !r.uraian.trim() || !r.jumlah || !r.harga)) throw new Error("Lengkapi uraian, jumlah, dan harga di setiap baris.");
       if (ask() <= 0) throw new Error("Dana yang diajukan harus lebih dari Rp0.");
-      if (g.plafon && ask() > g.plafon) throw new Error(`Batas grant ini ${rp(g.plafon)}. Kurangi budget, atau isi dana yang sudah ada.`);
+      if (g.plafon && ask() > g.plafon) throw new Error(`Batas grant ini ${rp(g.plafon)}, jadi kebutuhan acara maksimal ${rp(eventPart(g))}. Kurangi budget, atau isi dana yang sudah ada.`);
     }, () => {
       if (uploading) throw new Error("Tunggu sampai semua berkas selesai diunggah.");
       if (!d.berkas.some(f => f.jenis === "Proposal")) throw new Error("Unggah proposalnya dulu.");
@@ -565,14 +569,14 @@ h1{font-size:48px}.hero .wrap{padding-block:84px}.hero h1,.hero p{max-width:600p
   // ---------- Formulir laporan ----------
   function viewReport(kode) {
     const p = data.items.find(i => i.kode === kode);
-    if (!p?.milikku || !["Dana cair", "Laporan direvisi"].includes(p.status)) return page(`<h2>Report belum bisa diisi</h2><p class="lead">Report diisi oleh pengaju setelah dana cair. <a href="#proposal">Lihat semua proposal</a></p>`);
+    if (!p?.milikku || !["Dana cair", "Laporan direvisi"].includes(p.status)) return page(`<h2>Report belum bisa diisi</h2><p class="lead">Report diisi oleh pengaju setelah dana acara cair. <a href="#proposal">Lihat semua proposal</a></p>`);
     const kinds = ["Nota", "Foto kegiatan", "Bukti pengembalian"], key = "lapor." + kode;
     if (draft?.lapor !== kode) {
       const saved = store.get(key), l = p.laporan;
-      draft = saved || { lapor: kode, realisasi: (l ? p.realisasi : p.rab).map(r => ({ uraian: r.uraian, jumlah: l ? r.jumlah : 0, harga: l ? r.harga : 0 })), danaLain: l ? l.danaLain : p.danaLain + p.diminta - p.disetujui, peserta: l ? l.peserta : "", ringkasan: l ? l.ringkasan : "", berkas: p.berkas.filter(f => kinds.includes(f.jenis)) };
+      draft = saved || { lapor: kode, realisasi: (l ? p.realisasi : p.rab).map(r => ({ uraian: r.uraian, jumlah: l ? r.jumlah : 0, harga: l ? r.harga : 0 })), danaLain: l ? l.danaLain : p.danaLain + p.acaraDiminta - p.danaAcara, peserta: l ? l.peserta : "", ringkasan: l ? l.ringkasan : "", berkas: p.berkas.filter(f => kinds.includes(f.jenis)) };
     }
     const d = draft, save = () => store.set(key, d);
-    page(`<form class="form" id="form" novalidate><h2>Report ${esc(p.judul)}</h2><p class="lead">${esc(p.kode)}, dana diterima ${rp(p.disetujui)}. Deadline ${tgl(p.batasLaporan)}.</p>${p.status === "Laporan direvisi" && p.catatan ? `<p class="note"><b>Catatan ISP Nasional</b><br>${para(p.catatan)}</p>` : ""}<div style="height:28px"></div>
+    page(`<form class="form" id="form" novalidate><h2>Report ${esc(p.judul)}</h2><p class="lead">${esc(p.kode)}, dana acara ${rp(p.danaAcara)}. Deadline ${tgl(p.batasLaporan)}.</p>${p.status === "Laporan direvisi" && p.catatan ? `<p class="note"><b>Catatan ISP Nasional</b><br>${para(p.catatan)}</p>` : ""}<div style="height:28px"></div>
       <fieldset><legend>Pelaksanaan acara</legend><div class="fields"><div><label for="peserta">Jumlah peserta yang hadir</label><input id="peserta" name="peserta" inputmode="numeric" required value="${esc(d.peserta)}"><p class="hint">Target awal ${esc(p.target)} orang</p></div>
         <div class="full"><label for="ringkasan">Ringkasan hasil</label><textarea id="ringkasan" name="ringkasan" maxlength="3000" required placeholder="Apa yang berjalan, hasilnya, kendala, dan saran untuk berikutnya">${esc(d.ringkasan)}</textarea></div></div></fieldset>
       <fieldset><legend>Pengeluaran sebenarnya</legend><p class="hint" style="margin:0 0 14px">Uraian diambil dari budget. Isi jumlah dan harga sesuai nota, lalu hapus yang tidak terpakai.</p><div id="real"></div>
@@ -580,8 +584,8 @@ h1{font-size:48px}.hero .wrap{padding-block:84px}.hero h1,.hero p{max-width:600p
       <fieldset><legend>Lampirkan bukti</legend><div style="display:grid;gap:16px"><div id="b1"></div><div id="b2"></div><div id="b3"></div></div></fieldset>
       <div id="msg"></div><div class="row" style="margin-top:24px"><button class="btn">Kirim report</button><a class="btn soft" href="#${esc(kode)}">Kembali</a></div></form>`);
     const sum = () => {
-      const spent = total(d.realisasi), left = Math.max(0, Math.min(p.disetujui, p.disetujui + d.danaLain - spent)), over = spent - p.disetujui - d.danaLain;
-      $("#sum").innerHTML = `<div><span>Dana dari ISP Nasional</span><span>${rp(p.disetujui)}</span></div>${d.danaLain ? `<div><span>Dana dari sumber lain</span><span>${rp(d.danaLain)}</span></div>` : ""}<div><span>Total pengeluaran</span><span>${rp(spent)}</span></div><div class="big"><span>Sisa yang dikembalikan</span><span>${rp(left)}</span></div>` + (over > 0 ? `<div>Pengeluaran ${rp(over)} lebih besar dari dana yang ada dan ditanggung regional.</div>` : "");
+      const spent = total(d.realisasi), left = Math.max(0, Math.min(p.danaAcara, p.danaAcara + d.danaLain - spent)), over = spent - p.danaAcara - d.danaLain;
+      $("#sum").innerHTML = `<div><span>Dana acara dari ISP Nasional</span><span>${rp(p.danaAcara)}</span></div>${d.danaLain ? `<div><span>Dana dari sumber lain</span><span>${rp(d.danaLain)}</span></div>` : ""}<div><span>Total pengeluaran</span><span>${rp(spent)}</span></div><div class="big"><span>Sisa yang dikembalikan</span><span>${rp(left)}</span></div>` + (over > 0 ? `<div>Pengeluaran ${rp(over)} lebih besar dari dana yang ada dan ditanggung regional.</div>` : "");
       $("#b3").hidden = !left;
     };
     fileBox($("#b1"), "Nota", "Nota, kwitansi, atau bukti transfer untuk setiap pengeluaran.", d.berkas, save);
@@ -611,21 +615,23 @@ h1{font-size:48px}.hero .wrap{padding-block:84px}.hero h1,.hero p{max-width:600p
   }
 
   // ---------- Detail dan tindakan ----------
-  const STAGE = { "Diajukan": 1, "Perlu revisi": 1, "Tawaran sebagian": 1, "Disetujui": 2, "Dana cair": 3, "Laporan masuk": 4, "Laporan direvisi": 3, "Selesai": 5 };
+  const STAGE = { "Diajukan": 1, "Perlu revisi": 1, "Tawaran sebagian": 1, "Disetujui": 2, "Dana cair": 3, "Laporan masuk": 4, "Laporan direvisi": 4, "Laporan disetujui": 5, "Selesai": 6 };
   function viewDetail(kode) {
     const p = data.items.find(i => i.kode === kode);
     if (!p) return page(`<h2>Proposal tidak ditemukan</h2><p class="lead"><a href="#proposal">Lihat semua proposal</a></p>`);
     const table = (rows, sum) => `<div style="overflow-x:auto"><table><thead><tr><th>Uraian</th><th>Jml</th><th>Harga</th><th>Total</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r.uraian)}</td><td>${r.jumlah.toLocaleString("id-ID")}</td><td>${rp(r.harga)}</td><td>${rp(r.total)}</td></tr>`).join("")}</tbody><tfoot><tr><td colspan="3">Total</td><td>${rp(sum)}</td></tr></tfoot></table></div>`;
     const dl = rows => `<dl class="info">${rows.filter(r => r[1] !== "" && r[1] != null).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
+    const payout = (name, n, day, wait) => `<div><span>${name}<small class="hint" style="display:block;margin:0">${day ? "Ditransfer " + tgl(day) : wait}</small></span><span>${rp(n)}</span></div>`;
     const l = p.laporan, at = STAGE[p.status], given = p.disetujui != null && at, pct = given ? Math.round(p.disetujui / p.diminta * 100) : 0;
     page(`<p><a href="#proposal">Semua proposal</a></p><div class="row" style="margin-top:14px">${tag(p.status, p.telat)}<span style="color:var(--soft)">ISP ${esc(p.regional)} · ${esc(p.kode)}</span></div><h2 style="margin-top:14px">${esc(p.judul)}</h2>
-      ${at ? `<ol class="track">${["Apply", "Review", "Cair", "Acara", "Report"].map((t, i) => `<li class="${i < at ? "on" : i === at ? "on now" : ""}">${t}</li>`).join("")}</ol>` : ``}
+      ${at ? `<ol class="track">${["Apply", "Review", "Dana acara", "Acara", "Report", "Dana kas"].map((t, i) => `<li class="${i < at ? "on" : i === at ? "on now" : ""}">${t}</li>`).join("")}</ol>` : ``}
       <div class="nums"><div><b>${rp(p.diminta)}</b><span>Dana diajukan</span></div><div><b>${given ? rp(p.disetujui) : "Belum ada"}</b><span>${given ? (p.status === "Tawaran sebagian" ? "Ditawarkan" : "Disetujui") + `, ${pct}%` : "Dana disetujui"}</span>${given ? `<div class="bar" style="padding:0"><i style="width:${pct}%"></i></div>` : ""}</div><div><b>${tglPendek(p.tanggal)}</b><span>Tanggal acara</span></div><div><b>${p.batasLaporan ? tglPendek(p.batasLaporan) : "Belum ada"}</b><span>Deadline report</span></div></div>
       <div class="detail"><div><div id="act"></div>
-        ${l ? `<section class="block"><h3>Report</h3><p style="margin-bottom:14px">${para(l.ringkasan)}</p>${dl([["Peserta hadir", `${l.peserta} dari target ${p.target}`], ["Dikirim", tgl(l.dikirim)]])}${table(p.realisasi, l.total)}<div class="sum"><div><span>Dana dari ISP Nasional</span><span>${rp(p.disetujui)}</span></div><div><span>Dana dari sumber lain</span><span>${rp(l.danaLain)}</span></div><div class="big"><span>Sisa dikembalikan</span><span>${rp(l.sisa)}</span></div></div></section>` : ""}
+        ${given ? `<section class="block"><h3>Pencairan</h3><div class="sum" style="margin:0">${payout("Dana acara", p.danaAcara, p.tanggalCair, "Ditransfer sebelum acara")}${payout("Dana kas regional", p.danaKas, p.tanggalKas, p.status === "Selesai" ? "Tidak dicairkan" : p.status === "Laporan disetujui" ? "Siap ditransfer" : "Ditransfer setelah report disetujui")}</div></section>` : ""}
+        ${l ? `<section class="block"><h3>Report</h3><p style="margin-bottom:14px">${para(l.ringkasan)}</p>${dl([["Peserta hadir", `${l.peserta} dari target ${p.target}`], ["Dikirim", tgl(l.dikirim)]])}${table(p.realisasi, l.total)}<div class="sum"><div><span>Dana acara dari ISP Nasional</span><span>${rp(p.danaAcara)}</span></div><div><span>Dana dari sumber lain</span><span>${rp(l.danaLain)}</span></div><div class="big"><span>Sisa dikembalikan</span><span>${rp(l.sisa)}</span></div></div></section>` : ""}
         <section class="block"><h3>Tentang acara</h3><p style="margin-bottom:16px">${para(p.tujuan)}</p>${dl([["Grant", esc(p.grant)], ["Tempat", esc(p.tempat)], ["Target peserta", p.target.toLocaleString("id-ID")]])}</section>
-        <section class="block"><h3>Budget</h3>${table(p.rab, p.totalRab)}${p.danaLain ? `<p class="hint">${rp(p.danaLain)} sudah ada dari sumber lain.</p>` : ""}</section></div>
-      <aside><section class="block"><h3>Informasi proposal</h3>${dl([["Tanggal transfer", p.tanggalCair && tgl(p.tanggalCair)], ["Catatan ISP Nasional", para(p.catatan)], ["Rencana menutup kekurangan", para(p.rencana)], ["Pengaju", esc(p.pengaju)], ["Ketua yang menyetujui", esc(p.ketua)], ["WhatsApp", esc(p.wa)], ["Email", esc(p.email)], ["Rekening penerima", p.lengkap ? `${esc(p.bank)} ${esc(p.rekening)}<br>a.n. ${esc(p.atasNama)}` : ""]])}${p.lengkap ? "" : `<p class="hint">Kontak, rekening, dan berkas hanya terlihat oleh pengaju dan ISP Nasional.</p>`}</section>
+        <section class="block"><h3>Budget</h3>${table(p.rab, p.totalRab)}${p.danaLain ? `<p class="hint">${rp(p.danaLain)} sudah ada dari sumber lain.</p>` : ""}${!given && p.diminta > p.acaraDiminta ? `<p class="hint">Pengajuan ${rp(p.diminta)} terdiri dari dana acara ${rp(p.acaraDiminta)} dan dana kas ${rp(p.diminta - p.acaraDiminta)}.</p>` : ""}</section></div>
+      <aside><section class="block"><h3>Informasi proposal</h3>${dl([["Catatan ISP Nasional", para(p.catatan)], ["Rencana menutup kekurangan", para(p.rencana)], ["Pengaju", esc(p.pengaju)], ["Ketua yang menyetujui", esc(p.ketua)], ["WhatsApp", esc(p.wa)], ["Email", esc(p.email)], ["Rekening penerima", p.lengkap ? `${esc(p.bank)} ${esc(p.rekening)}<br>a.n. ${esc(p.atasNama)}` : ""]])}${p.lengkap ? "" : `<p class="hint">Kontak, rekening, dan berkas hanya terlihat oleh pengaju dan ISP Nasional.</p>`}</section>
         ${p.berkas.length ? `<section class="block"><h3>Berkas</h3><ul class="files">${p.berkas.map(f => `<li><span><small style="color:var(--soft)">${esc(f.jenis)}</small><br><button class="link" data-open="${esc(f.id)}" style="padding-top:0">${esc(f.nama)}</button></span></li>`).join("")}</ul></section>` : ""}
         <section class="block"><h3>Riwayat</h3><ul class="log">${p.riwayat.map(r => `<li><b>${esc(r.kejadian)}</b><small>${tgl(r.waktu)} oleh ${esc(r.oleh)}</small>${r.catatan ? para(r.catatan) : ""}</li>`).join("")}</ul></section></aside></div>`);
     main.querySelectorAll("[data-open]").forEach(b => b.onclick = () => openFile(b.dataset.open));
@@ -641,9 +647,9 @@ h1{font-size:48px}.hero .wrap{padding-block:84px}.hero h1,.hero p{max-width:600p
       const picks = [["penuh", "Danai penuh"], ["sebagian", "Danai sebagian"], ["revisi", "Minta revisi"], ["tolak", "Tolak"]];
       const why = { penuh: "Catatan, jika ada", sebagian: "Bagian yang didanai", revisi: "Bagian yang perlu direvisi", tolak: "Alasan penolakan" }, go = { penuh: `Danai ${rp(p.diminta)}`, sebagian: "Kirim tawaran", revisi: "Kirim permintaan revisi", tolak: "Kirim keputusan" };
       show(`<h3>Keputusan ISP Nasional</h3><fieldset class="seg">${picks.map(([v, t]) => `<label><input type="radio" name="d" value="${v}">${t}</label>`).join("")}</fieldset>
-        <div id="part" hidden><label for="jumlah">Dana yang ditawarkan</label><input id="jumlah" inputmode="numeric" style="max-width:300px" value="${dots(Math.round(p.diminta / 2))}"><div class="row" style="margin-top:10px">${[25, 50, 75].map(n => `<button type="button" class="chip" data-p="${n}">${n}%</button>`).join("")}<span id="rest" style="font-weight:600"></span></div></div>
+        <div id="part" hidden><label for="jumlah">Total dana yang ditawarkan</label><input id="jumlah" inputmode="numeric" style="max-width:300px" value="${dots(Math.round(p.diminta / 2))}"><div class="row" style="margin-top:10px">${[25, 50, 75].map(n => `<button type="button" class="chip" data-p="${n}">${n}%</button>`).join("")}<span id="rest" style="font-weight:600"></span></div><p class="hint" id="split"></p></div>
         <div id="why" hidden><label for="catatan"></label><textarea id="catatan" maxlength="1000"></textarea></div><button class="btn" id="go" hidden></button>`);
-      const rest = () => { const n = num($("#jumlah").value); $("#rest").textContent = `${Math.round(n / p.diminta * 100)}%, regional menutup ${rp(Math.max(0, p.diminta - n))}`; };
+      const rest = () => { const n = num($("#jumlah").value); $("#rest").textContent = `${Math.round(n / p.diminta * 100)}%`; const acara = Math.round(n * p.acaraDiminta / p.diminta); $("#split").textContent = `Dana acara ${rp(acara)} dan dana kas ${rp(n - acara)}. Kekurangan acara ${rp(Math.max(0, p.acaraDiminta - acara))} ditutup regional.`; };
       const pick = () => box.querySelector("[name=d]:checked").value;
       $("#jumlah").oninput = e => { e.target.value = dots(e.target.value); rest(); };
       box.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { $("#jumlah").value = dots(Math.round(p.diminta * b.dataset.p / 100)); rest(); });
@@ -651,16 +657,16 @@ h1{font-size:48px}.hero .wrap{padding-block:84px}.hero h1,.hero p{max-width:600p
       rest();
       $("#go").onclick = e => run(e.currentTarget, $("#msg"), () => done("DECIDE", { keputusan: pick(), jumlah: num($("#jumlah").value), catatan: $("#catatan").value }, "Keputusan terkirim, dan regional diberi tahu lewat email."));
     } else if (p.milikku && p.status === "Tawaran sebagian") {
-      show(`<h3>Tawaran pendanaan ${rp(p.disetujui)}</h3><p>${para(p.catatan)}</p><div><label for="rencana">Kekurangan ${rp(p.diminta - p.disetujui)} ditutup dari mana?</label><textarea id="rencana" maxlength="1000" placeholder="Contoh: kas regional, tiket peserta, atau budget konsumsi dikurangi"></textarea></div><div class="row"><button class="btn" id="terima">Terima tawaran</button><button class="btn warn" id="batal">Tidak lanjut</button></div>`);
+      show(`<h3>Tawaran pendanaan ${rp(p.disetujui)}</h3><p>${para(p.catatan)}</p><p>Dana acara ${rp(p.danaAcara)} ditransfer di awal${p.danaKas ? `, dan dana kas ${rp(p.danaKas)} setelah report disetujui` : ""}.</p><div><label for="rencana">Kekurangan dana acara ${rp(p.acaraDiminta - p.danaAcara)} ditutup dari mana?</label><textarea id="rencana" maxlength="1000" placeholder="Contoh: kas regional, tiket peserta, atau budget konsumsi dikurangi"></textarea></div><div class="row"><button class="btn" id="terima">Terima tawaran</button><button class="btn warn" id="batal">Tidak lanjut</button></div>`);
       $("#terima").onclick = e => run(e.currentTarget, $("#msg"), () => done("ACCEPT_OFFER", { rencana: $("#rencana").value }, "Tawaran diterima. Dana segera diproses ISP Nasional."));
       cancelButton(p, done);
-    } else if (p.status === "Disetujui" && bendahara) {
-      const files = [];
-      show(`<h3>Transfer ${rp(p.disetujui)}</h3><p>Ke <b>${esc(p.bank)} ${esc(p.rekening)}</b> a.n. <b>${esc(p.atasNama)}</b>, lalu unggah buktinya.</p><div style="max-width:320px"><label for="tcair">Tanggal transfer</label><input type="date" id="tcair" max="${data.today}" value="${data.today}"></div><div id="bt"></div><button class="btn" id="cair">Tandai sudah cair</button>`);
-      fileBox($("#bt"), "Bukti transfer", "Bukti ini terlihat oleh pengaju.", files);
+    } else if (["Disetujui", "Laporan disetujui"].includes(p.status) && bendahara) {
+      const files = [], kas = p.status === "Laporan disetujui";
+      show(`<h3>Transfer ${kas ? "dana kas" : "dana acara"} ${rp(kas ? p.danaKas : p.danaAcara)}</h3><p>Ke <b>${esc(p.bank)} ${esc(p.rekening)}</b> a.n. <b>${esc(p.atasNama)}</b>, lalu unggah buktinya.</p><div style="max-width:320px"><label for="tcair">Tanggal transfer</label><input type="date" id="tcair" max="${data.today}" value="${data.today}"></div><div id="bt"></div><button class="btn" id="cair">Tandai sudah cair</button>`);
+      fileBox($("#bt"), kas ? "Bukti transfer kas" : "Bukti transfer", "Bukti ini terlihat oleh pengaju.", files);
       $("#cair").onclick = e => run(e.currentTarget, $("#msg"), () => { if (uploading) throw new Error("Tunggu sampai berkas selesai diunggah."); return done("DISBURSE", { tanggal: $("#tcair").value, berkas: files.map(f => f.id) }, "Pencairan tercatat, dan pengaju diberi tahu lewat email."); });
     } else if (p.status === "Laporan masuk" && bendahara) {
-      show(`<h3>Periksa report</h3><p>Cocokkan pengeluaran dengan nota di bagian Berkas${p.laporan.sisa ? `, dan pastikan sisa ${rp(p.laporan.sisa)} sudah masuk` : ""}.</p><div><label for="catatan">Catatan untuk regional</label><textarea id="catatan" maxlength="1000"></textarea><p class="hint">Wajib diisi jika meminta revisi.</p></div><div class="row"><button class="btn" data-d="terima">Terima report</button><button class="btn soft" data-d="revisi">Minta revisi</button></div>`);
+      show(`<h3>Periksa report</h3><p>Cocokkan pengeluaran dengan nota di bagian Berkas${p.laporan.sisa ? `, dan pastikan sisa ${rp(p.laporan.sisa)} sudah masuk` : ""}.${p.laporan.total ? (p.danaKas ? ` Jika disetujui, dana kas ${rp(p.danaKas)} siap ditransfer.` : "") : " Tidak ada pengeluaran, jadi dana kas tidak dicairkan."}</p><div><label for="catatan">Catatan untuk regional</label><textarea id="catatan" maxlength="1000"></textarea><p class="hint">Wajib diisi jika meminta revisi.</p></div><div class="row"><button class="btn" data-d="terima">Setujui report</button><button class="btn soft" data-d="revisi">Minta revisi</button></div>`);
       box.querySelectorAll("[data-d]").forEach(b => b.onclick = () => run(b, $("#msg"), () => done("REVIEW_REPORT", { keputusan: b.dataset.d, catatan: $("#catatan").value }, "Pemeriksaan report tersimpan.")));
     } else if (p.milikku && p.status === "Perlu revisi") {
       show(`<h3>Proposal perlu direvisi</h3><p>${para(p.catatan)}</p><div class="row"><button class="btn" id="rev">Revisi proposal</button><button class="btn warn" id="batal">Batalkan</button></div>`);
@@ -673,7 +679,9 @@ h1{font-size:48px}.hero .wrap{padding-block:84px}.hero h1,.hero p{max-width:600p
       show(`<h3>Proposal sedang direview</h3><p>Hasilnya akan dikirim ke email Anda.</p><button class="btn warn" id="batal">Batalkan proposal</button>`);
       cancelButton(p, done);
     } else if (p.milikku && ["Dana cair", "Laporan direvisi"].includes(p.status)) {
-      show(`<h3>${p.status === "Dana cair" ? "Dana sudah cair" : "Report perlu direvisi"}</h3><p>${p.status === "Laporan direvisi" ? para(p.catatan) : `Kirim report paling lambat ${tgl(p.batasLaporan)}.`}</p><a class="btn" href="#lapor-${esc(p.kode)}">${p.status === "Dana cair" ? "Isi report" : "Perbaiki report"}</a>`);
+      show(`<h3>${p.status === "Dana cair" ? "Dana acara sudah cair" : "Report perlu direvisi"}</h3><p>${p.status === "Laporan direvisi" ? para(p.catatan) : `Kirim report paling lambat ${tgl(p.batasLaporan)}.${p.danaKas ? ` Dana kas ${rp(p.danaKas)} ditransfer setelah report disetujui.` : ""}`}</p><a class="btn" href="#lapor-${esc(p.kode)}">${p.status === "Dana cair" ? "Isi report" : "Perbaiki report"}</a>`);
+    } else if (p.milikku && p.status === "Laporan disetujui") {
+      show(`<h3>Report sudah disetujui</h3><p>Dana kas ${rp(p.danaKas)} sedang diproses bendahara ISP Nasional.</p>`);
     }
   }
 

@@ -31,12 +31,12 @@ const GRANT_TYPES = ["Seed Grant", "Education Grant", "Collaboration Grant", "Ev
 const PUSAT_ROLES = ["Admin", "Penyetuju", "Bendahara"];
 
 const TABS = {
-  Grant: ["ID", "Nama", "Jenis", "Deskripsi", "Sponsor", "Plafon", "Total_Dana", "Tutup", "Syarat_Khusus", "Status", "Dibuat_Oleh"],
+  Grant: ["ID", "Nama", "Jenis", "Deskripsi", "Sponsor", "Plafon", "Total_Dana", "Tutup", "Persen_Kas", "Syarat_Khusus", "Status", "Dibuat_Oleh"],
   Pengaturan: ["Kunci", "Nilai", "Keterangan"],
   Akses: ["Email", "Nama", "Peran", "Regional"],
   Pengajuan: ["Kode", "Status", "Dibuat", "Regional", "Pengaju", "Email", "WA", "Ketua_Menyetujui", "Grant_ID", "Grant", "Judul", "Tujuan", "Tanggal_Acara",
-    "Tempat", "Target_Peserta", "Total_RAB", "Dana_Lain", "Dana_Diminta", "Bank", "No_Rekening", "Atas_Nama", "Dana_Disetujui", "Rencana_Kekurangan", "Catatan_Pusat",
-    "Diputus_Oleh", "Tanggal_Cair", "Batas_Laporan", "Lap_Peserta", "Lap_Ringkasan", "Lap_Dana_Lain", "Lap_Realisasi", "Sisa_Dana", "Lap_Dikirim"],
+    "Tempat", "Target_Peserta", "Total_RAB", "Dana_Lain", "Dana_Diminta", "Bank", "No_Rekening", "Atas_Nama", "Dana_Disetujui", "Dana_Acara", "Dana_Kas", "Rencana_Kekurangan", "Catatan_Pusat",
+    "Diputus_Oleh", "Tanggal_Cair", "Tanggal_Kas", "Batas_Laporan", "Lap_Peserta", "Lap_Ringkasan", "Lap_Dana_Lain", "Lap_Realisasi", "Sisa_Dana", "Lap_Dikirim"],
   RAB: ["Kode", "Uraian", "Jumlah", "Harga", "Total"],
   Realisasi: ["Kode", "Uraian", "Jumlah", "Harga", "Total"],
   Berkas: ["ID", "Kode", "Jenis", "Nama", "Tipe", "Email", "Waktu"],
@@ -46,14 +46,15 @@ const TABS = {
 // Isi awal. Semuanya masih usulan dan bisa diubah langsung di sheet, tanpa mengubah kode.
 const SEED = {
   Grant: [
-    ["G1", "Acara inisiatif regional", "Seed Grant", "Pendanaan untuk acara yang dirancang sendiri oleh regional, seperti kelas saham, oprec, atau kolaborasi kampus. Proposal bisa dikirim kapan saja.", "", "", "", "", "Lampirkan susunan acara", "Buka", ""]
+    ["G1", "Acara inisiatif regional", "Seed Grant", "Pendanaan untuk acara yang dirancang sendiri oleh regional, seperti kelas saham, oprec, atau kolaborasi kampus. Proposal bisa dikirim kapan saja.", "", "", "", "", "", "Lampirkan susunan acara", "Buka", ""]
   ],
   Pengaturan: [
     ["Status_Ketentuan", "Usulan", "Tulis Resmi jika syarat dan ketentuan sudah disetujui. Selama masih Usulan, web menampilkan tanda bahwa ketentuannya belum final."],
     ["Min_Hari_Pengajuan", 14, "Pengajuan paling lambat berapa hari sebelum acara."],
     ["Batas_Hari_Laporan", 14, "Laporan paling lambat berapa hari setelah acara."],
+    ["Persen_Kas", 20, "Berapa persen dari grant yang menjadi dana kas regional. Ditransfer setelah report disetujui. Sisanya adalah dana acara yang ditransfer di awal. Bisa dibedakan per grant lewat kolom Persen_Kas di tab Grant."],
     ["Syarat_Umum", "Terdaftar di data pengurus ISP\nKetua regional sudah setuju\nProposal acara, sebaiknya PDF\nBudget per barang atau jasa\nTidak punya report yang lewat deadline", "Satu syarat per baris."],
-    ["Syarat_Laporan", "Rincian pengeluaran sebenarnya\nFoto nota atau bukti transfer\nFoto kegiatan\nJumlah peserta yang hadir\nBukti pengembalian jika ada sisa dana", "Satu syarat per baris."],
+    ["Syarat_Laporan", "Rincian pengeluaran sebenarnya\nFoto nota atau bukti transfer\nFoto kegiatan\nJumlah peserta yang hadir\nBukti pengembalian jika ada sisa dana acara", "Satu syarat per baris."],
     ["Rekening_Pengembalian", "", "Rekening untuk mengembalikan sisa dana. Hanya tampil ke pengaju yang sudah login."],
     ["Email_CC", CC_EMAIL, "Tembusan semua email pemberitahuan. Boleh dikosongkan."]
   ]
@@ -222,12 +223,13 @@ function publicInfo_() {
     grants: rows_("Grant").map(g => ({
       id: String(g.ID), nama: String(g.Nama), jenis: String(g.Jenis), deskripsi: String(g.Deskripsi), sponsor: String(g.Sponsor), syarat: lines_(g.Syarat_Khusus),
       plafon: Number(g.Plafon) || 0, total: Number(g.Total_Dana) || 0, sisa: Number(g.Total_Dana) ? Math.max(0, Number(g.Total_Dana) - (used[g.ID] || 0)) : null,
-      tutup: day_(g.Tutup), buka: isOpen_(g)
+      persenKas: kasPercent_(g, set), tutup: day_(g.Tutup), buka: isOpen_(g)
     })),
     aturan: {
       resmi: String(set.Status_Ketentuan).trim().toLowerCase() === "resmi",
       minHari: Number(set.Min_Hari_Pengajuan) || 0,
       batasLaporan: Number(set.Batas_Hari_Laporan) || 0,
+      persenKas: kasPercent_({ Persen_Kas: "" }, set),
       syaratUmum: lines_(set.Syarat_Umum),
       syaratLaporan: lines_(set.Syarat_Laporan)
     }
@@ -245,6 +247,12 @@ function usedFunds_() {
     used[p.Grant_ID] = (used[p.Grant_ID] || 0) + (Number(p.Dana_Disetujui) || 0);
   });
   return used;
+}
+
+/** Dibatasi 90 supaya salah ketik di sheet tidak menghabiskan dana acara. */
+function kasPercent_(grant, set) {
+  const own = String(grant.Persen_Kas).trim();
+  return Math.min(90, Math.max(0, Number(own === "" ? set.Persen_Kas : own) || 0));
 }
 
 function settings_() {
@@ -267,7 +275,7 @@ function data_(body, user) {
       kode: p.Kode, status: p.Status, dibuat: p.Dibuat, regional: p.Regional, pengaju: p.Pengaju, milikku: p.Email === user.email, lengkap: full,
       ketua: p.Ketua_Menyetujui, grantId: String(p.Grant_ID), grant: p.Grant, judul: p.Judul, tujuan: p.Tujuan, tanggal: day_(p.Tanggal_Acara), tempat: p.Tempat,
       target: Number(p.Target_Peserta), totalRab: Number(p.Total_RAB), danaLain: Number(p.Dana_Lain), diminta: Number(p.Dana_Diminta),
-      disetujui: p.Dana_Disetujui === "" ? null : Number(p.Dana_Disetujui), rencana: p.Rencana_Kekurangan, catatan: p.Catatan_Pusat, tanggalCair: day_(p.Tanggal_Cair),
+      disetujui: p.Dana_Disetujui === "" ? null : Number(p.Dana_Disetujui), acaraDiminta: eventNeed_(p), danaAcara: Number(p.Dana_Acara) || 0, danaKas: Number(p.Dana_Kas) || 0, rencana: p.Rencana_Kekurangan, catatan: p.Catatan_Pusat, tanggalCair: day_(p.Tanggal_Cair), tanggalKas: day_(p.Tanggal_Kas),
       batasLaporan: day_(p.Batas_Laporan), telat: isLate_(p, today),
       email: full ? p.Email : "", wa: full ? String(p.WA) : "", bank: full ? p.Bank : "", rekening: full ? String(p.No_Rekening) : "", atasNama: full ? p.Atas_Nama : "",
       rab: budget("RAB"), realisasi: budget("Realisasi"),
@@ -302,9 +310,11 @@ function saveGrant_(body, user) {
   if (total && plafon > total) return fail_("Maksimal per proposal tidak boleh melebihi total dana.");
   const tutup = f.tutup ? validDay_(f.tutup, "Deadline") : "";
   if (tutup && f.buka && tutup < today_()) return fail_("Deadline sudah lewat. Pilih tanggal lain atau tutup grant ini.");
+  const kas = count_(f.persenKas, "Persen dana kas");
+  if (kas > 90) return fail_("Dana kas maksimal 90%.");
   const values = {
     Nama: need_(f.nama, "Nama grant", 100), Jenis: f.jenis, Deskripsi: need_(f.deskripsi, "Deskripsi", 1000), Sponsor: text_(f.sponsor, 100),
-    Plafon: plafon || "", Total_Dana: total || "", Tutup: tutup, Syarat_Khusus: text_(f.syarat, 1000), Status: f.buka ? "Buka" : "Tutup"
+    Plafon: plafon || "", Total_Dana: total || "", Tutup: tutup, Persen_Kas: kas, Syarat_Khusus: text_(f.syarat, 1000), Status: f.buka ? "Buka" : "Tutup"
   };
   if (old) {
     update_("Grant", old._row, values);
@@ -342,10 +352,12 @@ function submit_(body, user) {
   if (!rab.length) return fail_("Isi rincian anggaran, minimal satu baris.");
   const total = sum_(rab);
   const danaLain = amount_(f.danaLain, "Dana dari sumber lain");
-  const diminta = total - danaLain;
-  if (diminta <= 0) return fail_("Dana yang diajukan harus lebih dari Rp0.");
+  const acara = total - danaLain;
+  // Regional hanya mengisi budget acara. Dana kas ditambahkan di atasnya, sehingga kebutuhan acara tetap tertutup penuh oleh transfer pertama.
+  const diminta = Math.round(acara * 100 / (100 - kasPercent_(grant, set)));
+  if (acara <= 0) return fail_("Dana yang diajukan harus lebih dari Rp0.");
   const plafon = Number(grant.Plafon) || 0;
-  if (plafon && diminta > plafon) return fail_("Dana yang diajukan melebihi batas grant ini, yaitu " + rupiah_(plafon) + ".");
+  if (plafon && diminta > plafon) return fail_("Dana yang diajukan melebihi batas grant ini, yaitu " + rupiah_(plafon) + " termasuk dana kas.");
 
   const rekening = String(f.rekening || "").replace(/[\s.-]/g, "");
   if (!/^\d{5,20}$/.test(rekening)) return fail_("Nomor rekening harus berupa angka.");
@@ -375,6 +387,11 @@ function submit_(body, user) {
   return { ok: true, kode: kode };
 }
 
+/** Kebutuhan acara yang diajukan, di luar dana kas. */
+function eventNeed_(p) {
+  return Number(p.Total_RAB) - Number(p.Dana_Lain);
+}
+
 function cancel_(body, user) {
   const p = find_(body.kode);
   if (!p || p.Email !== user.email) return fail_("Pengajuan tidak ditemukan.");
@@ -400,14 +417,17 @@ function decide_(body, user) {
     const grant = rows_("Grant").filter(g => String(g.ID) === String(p.Grant_ID))[0];
     const sisa = grant && Number(grant.Total_Dana) ? Number(grant.Total_Dana) - (usedFunds_()[p.Grant_ID] || 0) : Infinity;
     if (jumlah > sisa) return fail_("Sisa dana grant ini tinggal " + rupiah_(Math.max(0, sisa)) + ".");
+    // Perbandingan saat diajukan yang dipakai, supaya perubahan Persen_Kas di sheet tidak mengubah proposal yang sudah masuk.
     values.Dana_Disetujui = jumlah;
+    values.Dana_Acara = Math.round(jumlah * eventNeed_(p) / diminta);
+    values.Dana_Kas = jumlah - values.Dana_Acara;
   }
   update_("Pengajuan", p._row, values);
-  const extra = danai ? rupiah_(values.Dana_Disetujui) + " dari " + rupiah_(diminta) : "";
+  const extra = danai ? rupiah_(values.Dana_Disetujui) + " dari " + rupiah_(diminta) + " (dana acara " + rupiah_(values.Dana_Acara) + ", dana kas " + rupiah_(values.Dana_Kas) + ")" : "";
   log_(p.Kode, user, status, [extra, catatan].filter(Boolean).join(". "));
   notifyPengaju_(p, "Proposal " + p.Kode + ": " + status, [extra && "Dana: " + extra, catatan && "Catatan: " + catatan,
     status === "Tawaran sebagian" && "Buka web untuk menerima atau menolak tawaran ini."].filter(Boolean).join("\n"));
-  if (status === "Disetujui") notifyReady_(p, values.Dana_Disetujui);
+  if (status === "Disetujui") notifyReady_(p, "dana acara", values.Dana_Acara);
   return { ok: true };
 }
 
@@ -419,28 +439,39 @@ function acceptOffer_(body, user) {
   const rencana = need_(body.rencana, "Rencana menutup kekurangan", 1000);
   update_("Pengajuan", p._row, { Status: "Disetujui", Rencana_Kekurangan: rencana });
   log_(p.Kode, user, "Tawaran diterima", rencana);
-  notifyReady_(p, p.Dana_Disetujui);
+  notifyReady_(p, "dana acara", p.Dana_Acara);
   return { ok: true };
 }
 
-function notifyReady_(p, jumlah) {
-  notifyPusat_(["Admin", "Bendahara"], "Siap dicairkan: " + p.Kode + " ISP " + p.Regional, p.Judul + "\nDana: " + rupiah_(jumlah));
+function notifyReady_(p, jenis, jumlah) {
+  notifyPusat_(["Admin", "Bendahara"], "Siap ditransfer: " + jenis + " " + p.Kode + " ISP " + p.Regional, p.Judul + "\nJumlah: " + rupiah_(jumlah));
 }
 
+/** Dua tahap: dana acara setelah proposal disetujui, lalu dana kas setelah report disetujui. */
 function disburse_(body, user) {
   if (!can_(user, "Bendahara")) return fail_("Anda tidak punya akses untuk mencatat pencairan.");
   const p = find_(body.kode);
-  if (!p || p.Status !== "Disetujui") return fail_("Pengajuan ini tidak sedang menunggu pencairan. Muat ulang halaman.");
+  const kas = Boolean(p) && p.Status === "Laporan disetujui";
+  if (!p || (p.Status !== "Disetujui" && !kas)) return fail_("Pengajuan ini tidak sedang menunggu pencairan. Muat ulang halaman.");
   const tanggal = validDay_(body.tanggal, "Tanggal transfer");
   if (tanggal > today_()) return fail_("Tanggal transfer tidak boleh di masa depan.");
-  const files = ownedFiles_(body.berkas, "", user).filter(f => f.Jenis === "Bukti transfer");
+  const jenis = kas ? "Bukti transfer kas" : "Bukti transfer";
+  const files = ownedFiles_(body.berkas, "", user).filter(f => f.Jenis === jenis);
   if (!files.length) return fail_("Unggah bukti transfer terlebih dahulu.");
-  const event = day_(p.Tanggal_Acara);
-  const batas = addDays_(tanggal > event ? tanggal : event, Number(settings_().Batas_Hari_Laporan) || 0);
-  update_("Pengajuan", p._row, { Status: "Dana cair", Tanggal_Cair: tanggal, Batas_Laporan: batas });
+  const jumlah = kas ? p.Dana_Kas : p.Dana_Acara;
+  let pesan = "Jumlah: " + rupiah_(jumlah);
+  if (kas) {
+    update_("Pengajuan", p._row, { Status: "Selesai", Tanggal_Kas: tanggal });
+  } else {
+    const event = day_(p.Tanggal_Acara);
+    const batas = addDays_(tanggal > event ? tanggal : event, Number(settings_().Batas_Hari_Laporan) || 0);
+    update_("Pengajuan", p._row, { Status: "Dana cair", Tanggal_Cair: tanggal, Batas_Laporan: batas });
+    pesan += "\nBatas kirim laporan: " + batas;
+    if (Number(p.Dana_Kas)) pesan += "\nDana kas " + rupiah_(p.Dana_Kas) + " ditransfer setelah report disetujui.";
+  }
   attachFiles_(files, p.Kode, []);
-  log_(p.Kode, user, "Dana cair", rupiah_(p.Dana_Disetujui) + " ditransfer " + tanggal);
-  notifyPengaju_(p, "Dana " + p.Kode + " sudah ditransfer", "Jumlah: " + rupiah_(p.Dana_Disetujui) + "\nBatas kirim laporan: " + batas);
+  log_(p.Kode, user, kas ? "Dana kas cair" : "Dana acara cair", rupiah_(jumlah) + " ditransfer " + tanggal);
+  notifyPengaju_(p, (kas ? "Dana kas " : "Dana acara ") + p.Kode + " sudah ditransfer", pesan);
   return { ok: true };
 }
 
@@ -450,17 +481,17 @@ function report_(body, user) {
   if (!p || p.Email !== user.email) return fail_("Hanya pengaju yang bisa mengirim laporan ini.");
   if (["Dana cair", "Laporan direvisi"].indexOf(p.Status) < 0) return fail_("Laporan untuk pengajuan ini sedang tidak bisa dikirim.");
 
-  // Baris boleh kosong jika acaranya batal. Seluruh dana lalu dihitung sebagai sisa.
+  // Baris boleh kosong jika acaranya batal. Seluruh dana acara lalu dihitung sebagai sisa.
   const items = budget_(f.realisasi, "pengeluaran");
   const total = sum_(items);
   const danaLain = amount_(f.danaLain, "Dana dari sumber lain");
-  const cair = Number(p.Dana_Disetujui);
+  const cair = Number(p.Dana_Acara);
   const sisa = Math.max(0, Math.min(cair, cair + danaLain - total));
   const files = ownedFiles_(f.berkas, p.Kode, user);
   const has = jenis => files.some(x => x.Jenis === jenis);
   if (total > 0 && !has("Nota")) return fail_("Unggah nota atau bukti pengeluaran terlebih dahulu.");
   if (total > 0 && !has("Foto kegiatan")) return fail_("Unggah minimal satu foto kegiatan.");
-  if (sisa > 0 && !has("Bukti pengembalian")) return fail_("Ada sisa dana " + rupiah_(sisa) + ". Unggah bukti pengembaliannya terlebih dahulu.");
+  if (sisa > 0 && !has("Bukti pengembalian")) return fail_("Ada sisa dana acara " + rupiah_(sisa) + ". Unggah bukti pengembaliannya terlebih dahulu.");
 
   update_("Pengajuan", p._row, {
     Status: "Laporan masuk", Lap_Peserta: count_(f.peserta, "Jumlah peserta"), Lap_Ringkasan: need_(f.ringkasan, "Ringkasan kegiatan", 3000),
@@ -479,10 +510,16 @@ function reviewReport_(body, user) {
   if (!p || p.Status !== "Laporan masuk") return fail_("Laporan ini sudah diproses. Muat ulang halaman.");
   const terima = body.keputusan === "terima";
   const catatan = terima ? text_(body.catatan, 1000) : need_(body.catatan, "Catatan untuk regional", 1000);
-  const status = terima ? "Selesai" : "Laporan direvisi";
-  update_("Pengajuan", p._row, { Status: status, Catatan_Pusat: catatan });
-  log_(p.Kode, user, terima ? "Report diterima" : "Report perlu revisi", catatan);
-  notifyPengaju_(p, "Report " + p.Kode + (terima ? " diterima" : " perlu direvisi"), catatan && "Catatan: " + catatan);
+  // Acara yang batal tidak punya pengeluaran, jadi dana kasnya tidak ikut cair.
+  const batal = terima && !Number(p.Lap_Realisasi);
+  const kas = terima && !batal ? Number(p.Dana_Kas) : 0;
+  const values = { Status: !terima ? "Laporan direvisi" : kas ? "Laporan disetujui" : "Selesai", Catatan_Pusat: catatan };
+  if (batal) values.Dana_Kas = 0;
+  update_("Pengajuan", p._row, values);
+  log_(p.Kode, user, terima ? "Report disetujui" : "Report perlu revisi", catatan);
+  notifyPengaju_(p, "Report " + p.Kode + (terima ? " disetujui" : " perlu direvisi"),
+    [kas && "Dana kas " + rupiah_(kas) + " akan ditransfer oleh ISP Nasional.", catatan && "Catatan: " + catatan].filter(Boolean).join("\n"));
+  if (kas) notifyReady_(p, "dana kas", kas);
   return { ok: true };
 }
 
@@ -492,7 +529,7 @@ function can_(user, role) {
 
 // ---------- Berkas ----------
 
-const FILE_KINDS = ["Proposal", "Lampiran", "Bukti transfer", "Nota", "Foto kegiatan", "Bukti pengembalian"];
+const FILE_KINDS = ["Proposal", "Lampiran", "Bukti transfer", "Bukti transfer kas", "Nota", "Foto kegiatan", "Bukti pengembalian"];
 
 function upload_(body, user) {
   if (FILE_KINDS.indexOf(body.jenis) < 0) return fail_("Jenis berkas tidak dikenal.");
