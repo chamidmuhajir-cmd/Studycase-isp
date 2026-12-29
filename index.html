@@ -348,7 +348,7 @@
       { label: "Form pengurus regional", url: "https://docs.google.com/forms/d/e/1FAIpQLSeHNgshfPflVZN0w7j50YsxzKPD2gfdBFNHd6StHfc0MJd_dg/viewform" },
       { label: "Form pengurus nasional", url: "https://docs.google.com/forms/d/e/1FAIpQLSftau_RXCznRt4aGx0AhJ6ojpsgoLQDsiWRiK4F-Izo0P8VNg/viewform" }
     ];
-    const ACCOUNT_ACTIONS = ["REGISTER", "LOGIN", "REQUEST_RESET", "CONFIRM_RESET", "SESSIONS", "RESULTS", "REQUEST_VERIFY", "CONFIRM_VERIFY",
+    const ACCOUNT_ACTIONS = ["REGISTER", "LOGIN", "REQUEST_RESET", "CONFIRM_RESET", "SESSIONS", "INVITE", "RESULTS", "REQUEST_VERIFY", "CONFIRM_VERIFY",
       "CHANGE_PIN", "REQUEST_EMAIL", "CONFIRM_EMAIL", "REVIEWS", "POST_REVIEW"];
     const POSTTEST_SHORT_URL = "https://bit.ly/PelatihanManajemenkonflik";
 
@@ -1310,6 +1310,7 @@
         <dl class="space-y-4">
           ${row("calendar-days", "Waktu sesi", scheduleText(s))}
           ${isFinished(s) ? "" : row("video", "Zoom / Meet", meetingInfo(s))}
+          ${!isFinished(s) && s.invitedEmail === currentUser?.email ? row("calendar-days", "Google Calendar", "Acaranya sudah masuk ke Calendar emailmu.") : ""}
           ${s.deadlineAt ? row("hourglass", "Tenggat tugas", `${zoneDate(s.deadlineAt, "Asia/Jakarta")}, ${zoneTime(s.deadlineAt, "Asia/Jakarta")} WIB`) : ""}
         </dl>
         ${countSlot(s, "mt-4 rounded-xl bg-brand-50 text-brand-700 text-sm px-3.5 py-2.5 w-fit")}
@@ -1656,6 +1657,16 @@
         </fieldset>`).join("");
     }
 
+    // Acara sesi masuk ke Google Calendar peserta. Kalau gagal, pendaftarannya tetap sah, jadi tidak ada pesan error.
+    async function inviteToCalendar(s) {
+      const email = currentUser.email;
+      let data;
+      try { data = await apiRequest({ action: "INVITE", session: s.code, email }); } catch (_) { return; }
+      if (!data?.invited) return;
+      s.invitedEmail = email;
+      if (currentSession === s) renderSessionHeader();
+    }
+
     // Satu ketukan untuk mendaftar. Setelah berhasil, peserta langsung dibawa ke Pre-Test.
     async function registerSession(code, btn) {
       const s = SESSIONS.find(item => item.code === code);
@@ -1667,6 +1678,7 @@
         currentUser.sessions = [...(currentUser.sessions || []), code];
         if (s.registered) s.registered++;
         try { localStorage.setItem("isp_hub_session_user", JSON.stringify(currentUser)); } catch (_) { /* diblokir */ }
+        inviteToCalendar(s);
         openSession(code); // sekaligus mengambil link Zoom/Meet yang hanya dikirim ke peserta terdaftar
         writeStored("done", "PENDAFTARAN", { at: new Date().toISOString() });
         if (s.pretest.length) switchTab("pretest");
