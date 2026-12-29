@@ -21,6 +21,8 @@ const PENGURUS_SPREADSHEETS = ["ID_SHEET_REGIONAL", "ID_SHEET_NASIONAL"];
 const REVIEWS_SHEET = "Ulasan_Sesi"; // dibuat otomatis. Tulis "Tidak" di kolom Tampilkan untuk menyembunyikan komentar
 const REVIEW_COLUMNS = ["Tanggal", "Kode_Sesi", "Bintang", "Komentar", "Nama", "Regional", "Tampilkan", "Penanda"];
 const MAX_COMMENT = 1000;
+const EVENT_COLUMN = "ID_Acara_Calendar"; // kolom di Master_Sesi. Kosong berarti sesi itu belum punya undangan otomatis
+const HR_EMAIL = "hr.ispnasional@gmail.com"; // tembusan email undangan
 const COL_EMAIL = 3;
 const COL_PIN = 5;
 const COL_VERIFIED = 8;
@@ -52,6 +54,7 @@ function doPost(e) {
       case "REQUEST_RESET": return json_(requestReset_(body));
       case "CONFIRM_RESET": return json_(confirmReset_(body));
       case "SESSIONS": return json_(sessions_(body));
+      case "INVITE": return json_(invite_(body));
       case "RESULTS": return json_(results_(body));
       case "REQUEST_VERIFY": return json_(requestVerify_(body));
       case "CONFIRM_VERIFY": return json_(confirmVerify_(body));
@@ -401,6 +404,62 @@ function sessions_(body) {
       };
     })
   };
+}
+
+/**
+ * Memasukkan acara sesi ke Google Calendar peserta yang baru mendaftar. Dipanggil halaman web setelah pendaftaran tersimpan.
+ * Hanya untuk akun yang memang terdaftar di sesi itu, dan satu email hanya diundang sekali.
+ */
+function invite_(body) {
+  const email = cleanEmail_(body.email);
+  const code = String(body.session || "");
+  const found = findUser_(email);
+  if (!found || registeredSessions_(email).indexOf(code) < 0) return { ok: false, message: "Email ini belum terdaftar di sesi itu." };
+
+  const session = rows_(SESSIONS_SHEET).filter(r => r.Kode_Sesi === code)[0];
+  const id = session ? String(session[EVENT_COLUMN] || "").trim() : "";
+  const event = id ? CalendarApp.getDefaultCalendar().getEventById(id) : null;
+  if (!event || event.getEndTime().getTime() < Date.now()) return { ok: true, invited: false };
+  const invited = event.getGuestList(true).some(g => cleanEmail_(g.getEmail()) === email);
+  if (invited) return { ok: true, invited: true };
+
+  event.addGuest(email);
+  try { // addGuest tidak mengirim email, jadi pemberitahuannya dikirim sendiri. Kalau gagal, acaranya tetap sudah masuk
+    sendInviteEmail_(email, found.values[1], event, String(session.Link_Zoom || "").trim());
+  } catch (err) {
+    console.error(err);
+  }
+  return { ok: true, invited: true };
+}
+
+function sendInviteEmail_(email, nama, event, meetingUrl) {
+  const utc = date => Utilities.formatDate(date, "UTC", "yyyyMMdd'T'HHmmss'Z'");
+  const wib = (date, format) => Utilities.formatDate(date, "Asia/Jakarta", format);
+  const start = event.getStartTime(), end = event.getEndTime();
+  const addLink = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(event.getTitle()) +
+    "&dates=" + utc(start) + "/" + utc(end) + "&location=" + encodeURIComponent(meetingUrl);
+  MailApp.sendEmail({
+    to: email,
+    cc: HR_EMAIL,
+    name: "HRD ISP Nasional",
+    subject: "Kamu terdaftar: " + event.getTitle(),
+    body: "Halo " + nama + ",\n\n" +
+      "Pendaftaran kamu sudah masuk, dan acaranya sudah ditambahkan ke Google Calendar kamu.\n\n" +
+      event.getTitle() + "\n" +
+      "Tanggal: " + wib(start, "dd/MM/yyyy") + "\n" +
+      "Jam: " + wib(start, "HH.mm") + " - " + wib(end, "HH.mm") + " WIB\n" +
+      (meetingUrl ? "Link: " + meetingUrl + "\n" : "") + "\n" +
+      "Kalau acaranya belum muncul di Calendar, tambahkan lewat link ini:\n" + addLink + "\n\n" +
+      "HRD ISP Nasional"
+  });
+}
+
+/** Jalankan sekali dari editor sebelum deploy, supaya Google meminta izin Calendar. Tidak mengundang siapa pun. */
+function cekCalendar() {
+  rows_(SESSIONS_SHEET).filter(r => r[EVENT_COLUMN]).forEach(r => {
+    const event = CalendarApp.getDefaultCalendar().getEventById(String(r[EVENT_COLUMN]).trim());
+    console.log(r.Kode_Sesi + ": " + (event ? "siap, " + event.getGuestList(true).length + " orang di undangan" : "acaranya tidak ditemukan"));
+  });
 }
 
 /** Ringkasan bintang satu sesi. Ulasan yang disembunyikan HRD tetap dihitung bintangnya, hanya komentarnya yang tidak tampil. */
