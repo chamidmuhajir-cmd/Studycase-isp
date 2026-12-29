@@ -1,5 +1,5 @@
 /**
- * Backend akun ISP Learning Hub: daftar, login, lupa PIN lewat kode email, serta profil dan nilai peserta.
+ * Backend akun ISP Learning Hub: daftar, login, lupa PIN lewat kode email, profil dan nilai peserta, serta ulasan sesi.
  *
  * Pasang sebagai project Apps Script BARU, terpisah dari script yang sudah ada:
  *   1. Buka https://script.new, hapus isinya, tempel seluruh file ini, lalu simpan.
@@ -18,6 +18,9 @@ const OLD_RESULTS_SHEET = "Riwayat_Lama"; // nilai pelatihan sebelum web ini dip
 // Sheet jawaban form data pengurus (regional dan nasional). Hanya email di sini yang bisa membuat akun, dan isian baru langsung terbaca.
 // ID aslinya tidak ditulis di repo publik karena sheet itu berisi data pribadi. Isi di Apps Script saat memasang.
 const PENGURUS_SPREADSHEETS = ["ID_SHEET_REGIONAL", "ID_SHEET_NASIONAL"];
+const REVIEWS_SHEET = "Ulasan_Sesi"; // dibuat otomatis. Tulis "Tidak" di kolom Tampilkan untuk menyembunyikan komentar
+const REVIEW_COLUMNS = ["Tanggal", "Kode_Sesi", "Bintang", "Komentar", "Nama", "Regional", "Tampilkan", "Penanda"];
+const MAX_COMMENT = 1000;
 const COL_EMAIL = 3;
 const COL_PIN = 5;
 const COL_VERIFIED = 8;
@@ -55,6 +58,8 @@ function doPost(e) {
       case "CHANGE_PIN": return json_(changePin_(body));
       case "REQUEST_EMAIL": return json_(requestEmail_(body));
       case "CONFIRM_EMAIL": return json_(confirmEmail_(body));
+      case "REVIEWS": return json_(reviews_(body));
+      case "POST_REVIEW": return json_(postReview_(body));
       default: return json_({ ok: false, message: "Aksi tidak dikenal." });
     }
   } catch (err) {
@@ -175,6 +180,7 @@ function confirmEmail_(body) {
   // Nilai lama hanya ikut pindah bila email lama sudah terbukti milik peserta ini.
   const keepsOld = !verified && rows_(OLD_RESULTS_SHEET).some(r => ownsRow_(r, oldEmail));
   if (verified) moveEmail_(OLD_RESULTS_SHEET, 3, oldEmail, newEmail);
+  moveReviews_(oldEmail, newEmail);
   usersSheet_().getRange(found.row, COL_EMAIL).setValue(safe_(newEmail));
   markVerified_(found.row);
 
@@ -372,6 +378,7 @@ function rows_(name) {
 function sessions_(body) {
   const rows = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName(SESSIONS_SHEET).getDataRange().getDisplayValues();
   const registered = registeredSessions_(cleanEmail_(body.email));
+  const reviews = readReviews_();
   const header = rows[0];
   const cell = (row, name) => {
     const i = header.indexOf(name);
@@ -380,10 +387,12 @@ function sessions_(body) {
   return {
     ok: true,
     profile: true, // memberi tahu halaman web bahwa halaman profil sudah didukung
+    reviews: true, // sama, untuk bintang dan komentar
     sessions: rows.slice(1).filter(row => cell(row, "Kode_Sesi")).map(row => {
       const code = cell(row, "Kode_Sesi");
       return {
         code: code,
+        rating: ratingSummary_(reviews.filter(r => r.code === code)),
         schedule: cell(row, "Tanggal_Waktu"),
         deadline: cell(row, "Deadline_Tugas"),
         materi: cell(row, "Ringkasan_Materi"),
@@ -392,6 +401,99 @@ function sessions_(body) {
       };
     })
   };
+}
+
+/** Ringkasan bintang satu sesi. Ulasan yang disembunyikan HRD tetap dihitung bintangnya, hanya komentarnya yang tidak tampil. */
+function ratingSummary_(reviews) {
+  const total = reviews.reduce((sum, r) => sum + r.stars, 0);
+  return {
+    count: reviews.length,
+    average: reviews.length ? Math.round(total / reviews.length * 10) / 10 : null,
+    spread: [1, 2, 3, 4, 5].map(n => reviews.filter(r => r.stars === n).length)
+  };
+}
+
+/** Bintang dan komentar satu sesi. Hanya untuk akun yang login, karena sebagian memakai nama. */
+function reviews_(body) {
+  const found = authorized_(body);
+  if (!found) return { ok: false, needLogin: true, message: "Masukkan PIN dulu untuk melihat ulasan." };
+  const code = String(body.session || "");
+  const all = readReviews_().filter(r => r.code === code);
+  const key = reviewKey_(cleanEmail_(body.email), code);
+  const mine = all.filter(r => r.key === key)[0];
+  return {
+    ok: true,
+    problem: reviewProblem_(cleanEmail_(body.email), code),
+    summary: ratingSummary_(all),
+    mine: mine ? { stars: mine.stars, comment: mine.comment, anonymous: !mine.name, hidden: mine.hidden } : null,
+    items: all.filter(r => !r.hidden).reverse()
+      .map(r => ({ stars: r.stars, comment: r.comment, name: r.name, regional: r.regional, date: r.date, mine: r.key === key }))
+  };
+}
+
+/** Satu peserta satu ulasan per sesi. Mengirim lagi berarti mengganti ulasan sebelumnya. */
+function postReview_(body) {
+  const found = authorized_(body);
+  if (!found) return { ok: false, needLogin: true, message: "Masukkan PIN dulu untuk mengirim ulasan." };
+  const email = cleanEmail_(body.email);
+  const code = String(body.session || "");
+  const stars = Number(body.stars);
+  if ([1, 2, 3, 4, 5].indexOf(stars) < 0) return { ok: false, message: "Pilih bintang 1 sampai 5 dulu." };
+  if (typeof body.anonymous !== "boolean") return { ok: false, message: "Pilih anonim atau pakai nama." };
+  if (reviewProblem_(email, code)) return { ok: false, message: "Ulasan belum bisa dikirim untuk sesi ini." };
+
+  const key = reviewKey_(email, code);
+  const old = readReviews_().filter(r => r.key === key)[0];
+  const sheet = reviewSheet_();
+  const range = sheet.getRange(old ? old.row : sheet.getLastRow() + 1, 1, 1, REVIEW_COLUMNS.length);
+  range.setNumberFormats([REVIEW_COLUMNS.map(() => "@")]);
+  // Ulasan anonim disimpan tanpa nama, regional, email, dan jam kirim, supaya tidak bisa dicocokkan dengan tab Logs.
+  range.setValues([[
+    Utilities.formatDate(new Date(), "Asia/Jakarta", "yyyy-MM-dd"), code, String(stars), safe_(body.comment, MAX_COMMENT),
+    body.anonymous ? "" : safe_(found.values[1]), body.anonymous ? "" : safe_(found.values[6]), old && old.hidden ? "Tidak" : "Ya", key
+  ]]);
+  return reviews_(body);
+}
+
+/** Alasan akun ini belum bisa mengulas: "early" (sesi belum mulai), "notParticipant", atau "" bila boleh. */
+function reviewProblem_(email, code) {
+  const rows = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName(SESSIONS_SHEET).getDataRange().getDisplayValues();
+  const row = rows.filter(r => r[rows[0].indexOf("Kode_Sesi")] === code)[0];
+  const time = row && String(row[rows[0].indexOf("Tanggal_Waktu")]).match(/(\d{4}-\d{2}-\d{2})\D+(\d{1,2})[.:](\d{2})/);
+  if (!time || Date.now() < new Date(time[1] + "T" + time[2].padStart(2, "0") + ":" + time[3] + ":00+07:00").getTime()) return "early";
+  const joined = registeredSessions_(email).indexOf(code) >= 0 || rows_(OLD_RESULTS_SHEET).some(r => r.Kode_Sesi === code && ownsRow_(r, email));
+  return joined ? "" : "notParticipant";
+}
+
+/** Penanda acak per akun per sesi. Dipakai supaya satu orang satu ulasan tanpa menyimpan emailnya. */
+function reviewKey_(email, code) {
+  return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature("review|" + email + "|" + code, tokenSecret_()));
+}
+
+function reviewSheet_() {
+  const book = SpreadsheetApp.openById(SPREADSHEET_ID);
+  let sheet = book.getSheetByName(REVIEWS_SHEET);
+  if (!sheet) {
+    sheet = book.insertSheet(REVIEWS_SHEET);
+    sheet.getRange(1, 1, 1, REVIEW_COLUMNS.length).setValues([REVIEW_COLUMNS]).setFontWeight("bold");
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function readReviews_() {
+  const sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName(REVIEWS_SHEET);
+  if (!sheet) return [];
+  return sheet.getDataRange().getDisplayValues().map((r, i) => ({
+    row: i + 1, date: r[0], code: r[1], stars: Number(r[2]), comment: r[3].trim(), name: r[4].trim(), regional: r[5].trim(),
+    hidden: r[6].trim().toLowerCase() === "tidak", key: r[7]
+  })).slice(1).filter(r => r.stars >= 1 && r.stars <= 5);
+}
+
+/** Email ikut membentuk penanda ulasan, jadi penandanya diperbarui saat email diganti. */
+function moveReviews_(oldEmail, newEmail) {
+  readReviews_().filter(r => r.key === reviewKey_(oldEmail, r.code))
+    .forEach(r => reviewSheet_().getRange(r.row, REVIEW_COLUMNS.length).setValue(reviewKey_(newEmail, r.code)));
 }
 
 /** Hanya kolom email yang dibaca, karena form pengurus juga berisi data pribadi. */
@@ -471,8 +573,8 @@ function cleanEmail_(email) {
 }
 
 /** Mencegah isian yang diawali "=" dijalankan sebagai rumus di sheet. */
-function safe_(value) {
-  const text = String(value == null ? "" : value).trim().slice(0, 200);
+function safe_(value, max) {
+  const text = String(value == null ? "" : value).trim().slice(0, max || 200);
   return text.charAt(0) === "=" ? " " + text : text;
 }
 
