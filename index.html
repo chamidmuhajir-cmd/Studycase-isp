@@ -49,6 +49,11 @@
     .opt input { position: absolute; opacity: 0; }
     .opt-key { width: 1.75rem; height: 1.75rem; flex: none; display: grid; place-items: center; border-radius: 9px; background: #eef7fa; color: #085372; font-weight: 700; font-size: .8125rem; }
     .opt:has(input:checked) .opt-key { background: #085372; color: #fff; }
+    .feed { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+    .feed::-webkit-scrollbar { display: none; }
+    .feed > li { scroll-snap-align: start; flex: none; width: 86%; }
+    @media (min-width: 640px) { .feed > li { width: calc((100% - 1rem) / 2); } }
+    @media (min-width: 1024px) { .feed > li { width: calc((100% - 2rem) / 3); } }
     .star { position: relative; display: grid; place-items: center; width: 48px; height: 48px; font-size: 2rem; border-radius: 12px; color: #a9bfc9; cursor: pointer; }
     .star input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
     .star:has(input:checked), .star:has(~ .star input:checked) { color: #f5ae1f; }
@@ -88,6 +93,8 @@
     <symbol id="i-mail" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /><rect x="2" y="4" width="20" height="16" rx="2" /></symbol>
     <symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></symbol>
     <symbol id="i-message-square-text" viewBox="0 0 24 24"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" /><path d="M7 11h10" /><path d="M7 15h6" /><path d="M7 7h8" /></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1" /><rect x="6" y="4" width="4" height="16" rx="1" /></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4v16l14-8z" /></symbol>
     <symbol id="i-phone" viewBox="0 0 24 24"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" /></symbol>
     <symbol id="i-presentation" viewBox="0 0 24 24"><path d="M2 3h20" /><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3" /><path d="m7 21 5-5 5 5" /></symbol>
     <symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></symbol>
@@ -256,6 +263,18 @@
       <div class="max-w-6xl mx-auto px-4 py-8 lg:py-12">
         <h2 class="text-2xl font-extrabold text-brand-900 mb-5">Semua pelatihan</h2>
         <div id="sessionGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        <!-- Komentar peserta dari semua sesi, berganti-ganti (lihat loadFeed) -->
+        <section id="feedBox" aria-labelledby="feedTitle" class="hidden mt-12">
+          <div class="flex items-center justify-between gap-4 mb-5">
+            <h2 id="feedTitle" class="text-2xl font-extrabold text-brand-900">Kata peserta</h2>
+            <div class="flex gap-1.5 shrink-0">
+              <button type="button" onclick="pauseFeed(true); moveFeed(-1)" aria-label="Komentar sebelumnya" class="btn btn-soft !px-3.5"><svg class="ico"><use href="#i-arrow-left"/></svg></button>
+              <button type="button" id="feedPause" onclick="pauseFeed(!feedPaused)" class="btn btn-soft !px-3.5"></button>
+              <button type="button" onclick="pauseFeed(true); moveFeed(1)" aria-label="Komentar berikutnya" class="btn btn-soft !px-3.5"><svg class="ico"><use href="#i-arrow-right"/></svg></button>
+            </div>
+          </div>
+          <ul id="feedList" class="feed" onpointerdown="pauseFeed(true)"></ul>
+        </section>
       </div>
     </section>
 
@@ -432,6 +451,8 @@
     let currentTab = "daftar";
     let reviewsReady = false; // backend akun sudah mendukung bintang dan komentar
     let reviewData = null;
+    let feedKey = ""; // penanda isi deretan komentar, supaya hanya diambil ulang bila ada ulasan baru
+    let feedPaused = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     function escapeHtml(value) {
       return String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -511,7 +532,10 @@
       });
       const reviewsJustReady = data.reviews && !reviewsReady;
       reviewsReady = Boolean(data.reviews);
-      if (!currentSession) return renderSessionGrid();
+      if (!currentSession) {
+        loadFeed();
+        return renderSessionGrid();
+      }
       renderSessionHeader();
       if (currentTab === "materi") switchTab("materi");
       if (reviewsJustReady) loadReviews();
@@ -831,6 +855,9 @@
       document.getElementById("resultList").innerHTML = "";
       document.getElementById("reviewBox").innerHTML = "";
       reviewData = null;
+      feedKey = "";
+      document.getElementById("feedList").innerHTML = "";
+      document.getElementById("feedBox").classList.add("hidden");
       currentUser = null;
       document.getElementById("userBadge").classList.add("hidden");
       document.getElementById("btnProfile").disabled = true;
@@ -1327,6 +1354,61 @@
         <button onclick="loadReviews()" class="btn btn-main mt-4">Coba Lagi</button>`);
     }
 
+    // Komentar semua sesi di bawah halaman depan. Hanya terbuka untuk yang login, sama seperti di halaman sesi.
+    async function loadFeed() {
+      const { email } = currentUser;
+      const token = localStorage.getItem("isp_hub_token") || "";
+      const rated = SESSIONS.filter(s => s.rating?.count);
+      const key = [email, token, ...rated.map(s => `${s.code}:${s.rating.count}:${s.rating.average}`)].join("|");
+      if (!reviewsReady || !token || key === feedKey) return;
+      feedKey = key;
+      const lists = await Promise.all(rated.map(async s => {
+        try {
+          const data = await apiRequest({ action: "REVIEWS", session: s.code, email, token });
+          return data.ok ? data.items.filter(r => r.comment).map(r => ({ ...r, session: s })) : [];
+        } catch (_) { return []; }
+      }));
+      if (feedKey !== key) return; // sudah keluar atau ada isi yang lebih baru
+      const items = lists.flat();
+      for (let i = items.length - 1; i > 0; i--) { // acak, supaya semua komentar dapat giliran di depan
+        const j = Math.floor(Math.random() * (i + 1));
+        [items[i], items[j]] = [items[j], items[i]];
+      }
+      if (!items.length) feedKey = "";
+      document.getElementById("feedBox").classList.toggle("hidden", !items.length);
+      document.getElementById("feedList").innerHTML = items.map(r => `
+        <li class="bg-white border border-brand-100 rounded-3xl p-5 flex flex-col">
+          ${starRow(r.stars)}
+          <p class="mt-3 flex-1 text-slate-700 leading-relaxed whitespace-pre-line break-words line-clamp-6">${escapeHtml(r.comment)}</p>
+          <p class="mt-4 text-sm font-bold text-brand-900 ${r.name ? "capitalize" : ""}">${escapeHtml(r.name || "Anonim")}${r.regional ? `, ${escapeHtml(r.regional)}` : ""}</p>
+          <button type="button" onclick="openSession('${r.session.code}')" class="min-h-[44px] -mb-2 text-left text-sm text-brand-600 hover:underline">Sesi ${r.session.title}, rata-rata ${starText(r.session.rating.average)}</button>
+        </li>`).join("");
+      pauseFeed(feedPaused);
+    }
+
+    function moveFeed(step) {
+      const list = document.getElementById("feedList");
+      const max = list.scrollWidth - list.clientWidth;
+      if (!list.firstElementChild || max <= 0) return;
+      const width = list.firstElementChild.offsetWidth + 16;
+      const atEnd = step > 0 && list.scrollLeft >= max - 4;
+      const atStart = step < 0 && list.scrollLeft <= 4;
+      const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+      list.scrollTo({ left: atEnd ? 0 : atStart ? max : (Math.round(list.scrollLeft / width) + step) * width, behavior });
+    }
+
+    function pauseFeed(paused) {
+      feedPaused = paused;
+      const btn = document.getElementById("feedPause");
+      btn.innerHTML = icon(paused ? "play" : "pause");
+      btn.setAttribute("aria-label", paused ? "Putar komentar otomatis" : "Hentikan pergantian komentar");
+    }
+
+    setInterval(() => {
+      const list = document.getElementById("feedList");
+      if (!feedPaused && !document.hidden && list.offsetParent && !list.matches(":hover, :focus-within")) moveFeed(1);
+    }, 5000);
+
     function unlockReviews(e) {
       runForm(e, "reviewStatus", { action: "LOGIN", pin: document.getElementById("reviewPin").value.trim() }, data => {
         saveToken(data.token);
@@ -1334,6 +1416,7 @@
       });
     }
 
+    const REVIEWS_SHOWN = 5; // sisanya dibuka lewat tombol
     const REVIEW_TITLE = `<h3 class="text-xl font-extrabold text-brand-900 mb-5">Bagaimana sesi ini menurutmu?</h3>`;
 
     function showReviews(data, message = "") {
@@ -1363,7 +1446,9 @@
                 ${[5, 4, 3, 2, 1].map(n => `<li class="flex items-center gap-2"><span class="w-3 text-right" aria-hidden="true">${n}</span><span class="flex-1 h-2 rounded-full bg-brand-50" aria-hidden="true"><span class="block h-full rounded-full bg-sun-500" style="width:${summary.spread[n - 1] / top * 100}%"></span></span><span class="w-6" aria-hidden="true">${summary.spread[n - 1]}</span><span class="sr-only">${n} bintang: ${summary.spread[n - 1]} ulasan</span></li>`).join("")}
               </ul>
             </div>` : `<p class="text-sm text-slate-600">Belum ada ulasan untuk sesi ini.</p>`}
-            <ul class="divide-y divide-brand-100 mt-4">${items.map(reviewItem).join("")}</ul>
+            <ul class="divide-y divide-brand-100 mt-4">${items.slice(0, REVIEWS_SHOWN).map(reviewItem).join("")}</ul>
+            ${items.length > REVIEWS_SHOWN ? `<ul id="moreReviews" class="hidden divide-y divide-brand-100 border-t border-brand-100">${items.slice(REVIEWS_SHOWN).map(reviewItem).join("")}</ul>
+            <button onclick="document.getElementById('moreReviews').classList.remove('hidden'); this.remove()" class="btn btn-soft w-full mt-2">Tampilkan ${items.length - REVIEWS_SHOWN} ulasan lainnya</button>` : ""}
           </div>
         </div>`;
       setStatus("reviewStatus", message);
