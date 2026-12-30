@@ -380,7 +380,7 @@
     });
 
     // Draf HRD, menunggu dicek pemateri (Thania Audrey). "ans": 0 = A, 1 = B, 2 = C, 3 = D.
-    // Soal dari Thania Audrey (email 31 Desember 2026). Kunci tidak ada di email, jadi disimpulkan dari isi soal.
+    // Soal dari Thania Audrey (email 31 Desember 2026). Kunci sudah dikonfirmasi.
     const SES04_PRETEST = [
       { q: "1. Apa pengertian leadership yang paling tepat?", opts: ["Kemampuan memberikan perintah kepada orang lain.", "Kemampuan memengaruhi, mengarahkan, dan menginspirasi orang lain untuk mencapai tujuan bersama.", "Kemampuan menyelesaikan seluruh pekerjaan seorang diri.", "Kemampuan mengontrol setiap tindakan anggota tim."], ans: 1 },
       { q: "2. Manakah yang merupakan karakteristik seorang pemimpin yang efektif?", opts: ["Selalu ingin pendapatnya diterima.", "Menghindari tanggung jawab ketika terjadi masalah.", "Mampu mendengarkan, berkomunikasi, dan bertanggung jawab.", "Menyerahkan seluruh keputusan kepada anggota."], ans: 2 },
@@ -425,7 +425,13 @@
         ["Effective Communication", "Menyampaikan gagasan atau mempresentasikan program kerja."],
         ["Teamwork & Collaboration", "Berkolaborasi, membantu anggota, dan menyelesaikan masalah bersama."]
       ],
-      note: "Foto tidak harus menunjukkan kamu sebagai ketua. Berani mengambil inisiatif, membantu tim, bertanggung jawab, atau memberi solusi juga termasuk kepemimpinan."
+      note: "Foto tidak harus menunjukkan kamu sebagai ketua. Berani mengambil inisiatif, membantu tim, bertanggung jawab, atau memberi solusi juga termasuk kepemimpinan.",
+      rubric: [
+        ["Kesesuaian materi", 35, "Refleksimu menjawab pertanyaan dan terhubung jelas dengan foto serta materi pelatihan."],
+        ["Kreativitas", 25, "Ceritanya khas dan nyata dari pengalamanmu, dengan penyajian yang menarik."],
+        ["Kerapian", 20, "Story mudah dibaca, dan foto, tag, serta hashtag lengkap."],
+        ["Ketepatan waktu", 20, "Tugas dikirim lewat portal sebelum tenggat."]
+      ]
     };
 
     // Satu sesi = satu objek. Kode, judul, dan urutan mengikuti tab Master_Sesi di sheet backend.
@@ -1583,7 +1589,11 @@
         <dl class="grid sm:grid-cols-2 gap-x-6 gap-y-3 text-sm max-w-3xl">
           ${t.examples.map(([name, text]) => `<div><dt class="font-semibold">${escapeHtml(name)}</dt><dd class="text-slate-600">${escapeHtml(text)}</dd></div>`).join("")}
         </dl>
-        <p class="mt-4 text-sm text-slate-600 max-w-prose">${escapeHtml(t.note)}</p>`;
+        <p class="mt-4 text-sm text-slate-600 max-w-prose">${escapeHtml(t.note)}</p>
+        <h4 class="font-bold text-brand-900 mt-6 mb-3">Penilaian</h4>
+        <ul class="space-y-3 text-sm max-w-prose">
+          ${t.rubric.map(([name, weight, text]) => `<li class="flex gap-3"><span class="w-11 shrink-0 font-extrabold text-base text-brand-700">${weight}%</span><span class="min-w-0"><span class="font-semibold">${escapeHtml(name)}</span><span class="block text-slate-600">${escapeHtml(text)}</span></span></li>`).join("")}
+        </ul>`;
     }
 
     function switchTab(tab) {
