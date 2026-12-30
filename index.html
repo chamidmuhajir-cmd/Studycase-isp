@@ -380,23 +380,60 @@
     });
 
     // Draf HRD, menunggu dicek pemateri (Thania Audrey). "ans": 0 = A, 1 = B, 2 = C, 3 = D.
+    // Soal dari Thania Audrey (email 31 Desember 2026). Kunci tidak ada di email, jadi disimpulkan dari isi soal.
     const SES04_PRETEST = [
-      { q: "1. Apa inti dari kepemimpinan yang efektif?", opts: ["Memegang jabatan tertinggi di tim", "Memengaruhi dan mengarahkan orang menuju tujuan bersama", "Mengerjakan semua tugas penting sendiri", "Memastikan semua anggota selalu setuju"], ans: 1 },
-      { q: "2. Pemimpin meminta masukan tim sebelum mengambil keputusan. Gaya apa ini?", opts: ["Otoriter", "Laissez-faire", "Demokratis (partisipatif)", "Transaksional"], ans: 2 },
-      { q: "3. Anggota baru semangat, tetapi belum paham tugasnya. Apa pendekatan awal yang paling tepat?", opts: ["Memberi arahan jelas dan memantau secara berkala", "Melepasnya bekerja sendiri agar mandiri", "Memindahkan tugasnya ke anggota senior", "Menunggu sampai ia bertanya"], ans: 0 },
-      { q: "4. Mana contoh delegasi yang baik?", opts: ["\"Tolong urus acaranya, ya.\"", "\"Kerjakan saja, nanti kukoreksi semuanya.\"", "\"Siapa saja yang sempat, tolong kerjakan.\"", "\"Tolong buat poster, selesai Jumat, dan tanya aku kalau ada kendala.\""], ans: 3 },
-      { q: "5. Seorang anggota bercerita bahwa ia kewalahan. Mana contoh mendengarkan aktif?", opts: ["Langsung memberi solusi sebelum ia selesai", "Menyimak, lalu merangkum ucapannya untuk memastikan paham", "Membandingkan dengan beban anggota lain", "Mengalihkan obrolan supaya ia tidak sedih"], ans: 1 },
-      { q: "6. Anggota terlambat mengirim laporan. Umpan balik mana yang paling membangun?", opts: ["\"Laporanmu telat dua hari, jadi rekap tertunda. Apa kendalanya?\"", "\"Kamu memang tidak bisa diandalkan.\"", "\"Tidak apa-apa, lupakan saja.\"", "\"Anggota lain bisa, kenapa kamu tidak?\""], ans: 0 },
-      { q: "7. Mana tujuan tim yang paling jelas dan terukur?", opts: ["Menjadi divisi yang lebih baik", "Meningkatkan semangat anggota", "Membuat lebih banyak kegiatan", "Mengadakan 2 kelas saham pemula sebelum 31 Maret"], ans: 3 },
-      { q: "8. Pemimpin menyadari ia sedang kesal, lalu menenangkan diri sebelum rapat. Kemampuan apa ini?", opts: ["Berpikir strategis", "Negosiasi", "Kecerdasan emosional", "Manajemen anggaran"], ans: 2 },
-      { q: "9. Program tim gagal mencapai target. Apa respons pemimpin yang bertanggung jawab?", opts: ["Mengakui hasilnya dan mengajak tim mengevaluasi penyebabnya", "Mencari anggota yang paling bersalah", "Menghapus target dari laporan", "Mengganti program tanpa membahasnya"], ans: 0 },
-      { q: "10. Relawan mulai kurang aktif. Apa langkah pertama yang paling tepat?", opts: ["Mengeluarkannya dari grup", "Menegurnya di grup besar", "Mengajaknya bicara pribadi untuk memahami kendalanya", "Menambah tugas supaya ia terlibat lagi"], ans: 2 }
+      { q: "1. Apa pengertian leadership yang paling tepat?", opts: ["Kemampuan memberikan perintah kepada orang lain.", "Kemampuan memengaruhi, mengarahkan, dan menginspirasi orang lain untuk mencapai tujuan bersama.", "Kemampuan menyelesaikan seluruh pekerjaan seorang diri.", "Kemampuan mengontrol setiap tindakan anggota tim."], ans: 1 },
+      { q: "2. Manakah yang merupakan karakteristik seorang pemimpin yang efektif?", opts: ["Selalu ingin pendapatnya diterima.", "Menghindari tanggung jawab ketika terjadi masalah.", "Mampu mendengarkan, berkomunikasi, dan bertanggung jawab.", "Menyerahkan seluruh keputusan kepada anggota."], ans: 2 },
+      { q: "3. Apa yang dimaksud dengan leadership style?", opts: ["Cara seseorang berpakaian ketika memimpin.", "Pendekatan atau gaya yang digunakan seseorang dalam memimpin tim.", "Jabatan seseorang dalam organisasi.", "Cara memberikan hukuman kepada anggota."], ans: 1 },
+      { q: "4. Seorang pemimpin memberikan kesempatan kepada anggota untuk menyampaikan pendapat dan terlibat dalam pengambilan keputusan. Gaya kepemimpinan tersebut disebut ...", opts: ["Autocratic Leadership.", "Democratic Leadership.", "Laissez-faire Leadership.", "Authoritarian Leadership."], ans: 1 },
+      { q: "5. Mengapa komunikasi efektif penting dalam kepemimpinan?", opts: ["Agar pemimpin selalu menjadi pusat perhatian.", "Agar anggota tidak mempertanyakan keputusan pemimpin.", "Agar tujuan, instruksi, dan harapan dapat dipahami dengan jelas.", "Agar komunikasi hanya berjalan satu arah."], ans: 2 },
+      { q: "6. Ketika terjadi perbedaan pendapat dalam tim, apa yang sebaiknya dilakukan seorang pemimpin?", opts: ["Mengabaikan perbedaan tersebut.", "Memaksakan pendapat pribadi.", "Mendengarkan setiap perspektif dan mencari solusi bersama.", "Membiarkan anggota menyelesaikan konflik sendiri."], ans: 2 },
+      { q: "7. Apa hal terpenting yang perlu dipertimbangkan ketika mengambil keputusan sebagai pemimpin?", opts: ["Keputusan yang paling menguntungkan diri sendiri.", "Keputusan yang paling cepat tanpa mempertimbangkan risiko.", "Informasi, dampak, risiko, dan tujuan bersama.", "Pendapat anggota yang paling dekat dengan pemimpin."], ans: 2 },
+      { q: "8. Apa yang dimaksud dengan teamwork?", opts: ["Setiap anggota bekerja secara individual.", "Kolaborasi antaranggota dengan tanggung jawab dan tujuan bersama.", "Seluruh pekerjaan diserahkan kepada ketua.", "Kompetisi antaranggota untuk mendapatkan pengakuan."], ans: 1 },
+      { q: "9. Bagaimana cara terbaik seorang pemimpin memotivasi anggota tim?", opts: ["Memberikan tekanan agar anggota selalu bekerja.", "Membandingkan kemampuan anggota satu sama lain.", "Mengapresiasi kontribusi, memberikan dukungan, dan menciptakan lingkungan positif.", "Hanya memberikan perhatian kepada anggota yang paling aktif."], ans: 2 },
+      { q: "10. Jika salah satu anggota tim tidak menjalankan tanggung jawabnya, tindakan terbaik seorang pemimpin adalah ...", opts: ["Langsung memberikan teguran di depan seluruh anggota.", "Mengabaikan permasalahan tersebut.", "Mengidentifikasi kendala, berkomunikasi secara personal, dan mencari solusi.", "Langsung mengeluarkan anggota dari tim."], ans: 2 }
     ];
+
+    const SES04_POSTTEST = [
+      { q: "1. Mengapa leadership tidak hanya berkaitan dengan jabatan atau posisi dalam organisasi?", opts: ["Karena setiap orang harus menjadi ketua.", "Karena kepemimpinan juga berkaitan dengan kemampuan mengambil inisiatif, memberikan pengaruh positif, dan bertanggung jawab.", "Karena jabatan tidak memiliki fungsi dalam organisasi.", "Karena pemimpin tidak membutuhkan anggota."], ans: 1 },
+      { q: "2. Seorang pemimpin mengetahui bahwa setiap anggota memiliki kemampuan dan karakter yang berbeda. Apa yang sebaiknya dilakukan?", opts: ["Menggunakan satu pendekatan yang sama untuk semua anggota.", "Mengabaikan perbedaan karakter anggota.", "Menyesuaikan pendekatan kepemimpinan dengan kebutuhan dan situasi tim.", "Hanya memberikan tanggung jawab kepada anggota terbaik."], ans: 2 },
+      { q: "3. Dalam situasi darurat, ketika keputusan harus segera diambil, gaya kepemimpinan yang lebih direktif dapat digunakan. Mengapa?", opts: ["Karena anggota tidak boleh memberikan pendapat.", "Karena situasi tertentu membutuhkan arahan dan keputusan yang cepat.", "Karena pemimpin selalu benar.", "Karena komunikasi tidak lagi diperlukan."], ans: 1 },
+      { q: "4. Apa contoh penerapan active listening dalam organisasi?", opts: ["Menyela pembicaraan anggota untuk memberikan pendapat.", "Mendengarkan sambil mempersiapkan argumen untuk membantah.", "Memberikan perhatian penuh, memahami pesan, dan mengonfirmasi pemahaman.", "Mengabaikan pendapat yang berbeda."], ans: 2 },
+      { q: "5. Ketika memberikan instruksi kepada anggota, seorang pemimpin sebaiknya ...", opts: ["Menggunakan instruksi yang ambigu agar anggota berinisiatif sendiri.", "Menjelaskan tujuan, tanggung jawab, dan ekspektasi secara jelas.", "Memberikan tugas tanpa tenggat waktu.", "Menghindari komunikasi lanjutan."], ans: 1 },
+      { q: "6. Tim kamu harus memilih satu dari beberapa alternatif program kerja. Langkah pengambilan keputusan yang paling tepat adalah ...", opts: ["Memilih ide pertama yang muncul.", "Mengikuti pendapat ketua tanpa diskusi.", "Mengidentifikasi masalah, mengevaluasi alternatif, mempertimbangkan risiko, lalu menentukan keputusan.", "Menunda keputusan sampai semua orang sepakat sepenuhnya."], ans: 2 },
+      { q: "7. Apa yang harus dilakukan pemimpin ketika hasil kerja tim tidak sesuai target?", opts: ["Menyalahkan anggota yang dianggap kurang kompeten.", "Mengevaluasi proses kerja, mengidentifikasi kendala, dan menyusun perbaikan.", "Mengabaikan hasil tersebut.", "Mengganti seluruh anggota tim."], ans: 1 },
+      { q: "8. Apa yang membuat teamwork berjalan efektif?", opts: ["Persaingan antaranggota.", "Pembagian tugas yang tidak jelas.", "Kepercayaan, komunikasi, kolaborasi, dan tanggung jawab bersama.", "Seluruh keputusan hanya ditentukan oleh satu orang."], ans: 2 },
+      { q: "9. Salah satu anggota tim kehilangan motivasi karena merasa kontribusinya tidak dihargai. Apa yang sebaiknya dilakukan pemimpin?", opts: ["Memberikan kritik agar anggota lebih bersemangat.", "Membandingkannya dengan anggota lain.", "Mengapresiasi kontribusinya, mendengarkan permasalahannya, dan memberikan dukungan.", "Mengurangi tanggung jawabnya tanpa komunikasi."], ans: 2 },
+      { q: "10. Seorang pemimpin yang efektif ketika menghadapi konflik internal tim seharusnya ...", opts: ["Menghindari konflik dalam segala situasi.", "Memihak anggota yang paling dekat dengannya.", "Bersikap objektif, mendengarkan pihak terkait, dan memfasilitasi penyelesaian masalah.", "Membiarkan konflik berkembang dengan sendirinya."], ans: 2 }
+    ];
+
+    const SES04_TASK = {
+      title: "Leadership Challenge: Show Your Leadership",
+      intro: "Leadership is not just a position. It's an action. Bagikan arti kepemimpinan menurutmu lewat Instagram Stories, disertai foto atau dokumentasi nyata saat kamu menunjukkan sikap kepemimpinan.",
+      steps: [
+        "Buat satu unggahan Instagram Stories.",
+        "Tulis refleksi pribadimu: \"What does leadership mean to you?\"",
+        "Sertakan minimal satu foto atau dokumentasi tindakan kepemimpinanmu.",
+        "Jelaskan hubungan dokumentasi itu dengan nilai kepemimpinan yang kamu miliki.",
+        "Tag @investorsahampemula dan pemateri @thaniaudreyy.",
+        "Pakai semua hashtag di bawah ini."
+      ],
+      tags: "#ShowYourLeadership #ISPLeadership #EffectiveLeadershipSkills #ISPNasional",
+      examples: [
+        ["Leading a Team", "Memimpin diskusi atau mengarahkan anggota dalam kegiatan organisasi."],
+        ["Taking Initiative", "Menginisiasi kegiatan atau mengambil tanggung jawab."],
+        ["Effective Communication", "Menyampaikan gagasan atau mempresentasikan program kerja."],
+        ["Teamwork & Collaboration", "Berkolaborasi, membantu anggota, dan menyelesaikan masalah bersama."]
+      ],
+      note: "Foto tidak harus menunjukkan kamu sebagai ketua. Berani mengambil inisiatif, membantu tim, bertanggung jawab, atau memberi solusi juga termasuk kepemimpinan."
+    };
 
     // Satu sesi = satu objek. Kode, judul, dan urutan mengikuti tab Master_Sesi di sheet backend.
     // openAt     : jam pendaftaran & Pre-Test dibuka. Hapus baris ini untuk langsung membuka.
     // startAt    : jam sesi dimulai. Sejak jam ini tab 1 berubah dari pendaftaran menjadi kehadiran.
-    // endAt      : jam sesi selesai, boleh dikosongkan.
+    // endAt      : jam sesi selesai, boleh dikosongkan. Post-Test baru terbuka sejak jam ini.
+    // quizVersion: naikkan saat soal diganti, supaya jawaban setengah jadi dari soal lama tidak terbawa.
+    // task       : tugas dengan instruksi sendiri. Untuk tugas memilih studi kasus, pakai cases.
     // deadlineAt : lewat jam ini status sesi menjadi "Selesai".
     // flyer      : gambar flyer tegak di halaman depan, kartu, dan halaman sesi. Tanpa flyer, yang tampil gambar sampul.
     // comingSoon : kartu tampil, tetapi sesi belum bisa dimasuki.
@@ -414,8 +451,12 @@
         flyer: "assets/flyer-ses-04.jpg",
         desc: "Pelatihan leadership untuk seluruh pengurus ISP Nasional dan Regional.",
         pretest: SES04_PRETEST,
-        posttest: [],
+        pretestTitle: "Understanding Your Leadership Potential",
+        posttest: SES04_POSTTEST,
+        posttestTitle: "Applying Effective Leadership Skills",
+        quizVersion: 2,
         cases: [],
+        task: SES04_TASK,
         materiTitle: "Materi",
         materi: "",
         slideUrl: "",
@@ -464,6 +505,10 @@
 
     function isOpen(s) {
       return !s.comingSoon && (!s.openAt || hasPassed(s.openAt));
+    }
+
+    function isPosttestOpen(s) {
+      return isOpen(s) && (!s.startAt || hasPassed(s.endAt || s.startAt));
     }
 
     function formatWIB(iso) {
@@ -1516,8 +1561,29 @@
         </div>`;
     }
 
-    function notOpenYet(what) {
-      return noticeBox(`${what} belum dibuka`, `Dibuka ${formatWIB(currentSession.openAt)}. Halaman ini terbuka otomatis saat waktunya tiba.`);
+    function notOpenYet(what, at = currentSession.openAt) {
+      return noticeBox(`${what} belum dibuka`, `Dibuka ${formatWIB(at)}. Halaman ini terbuka otomatis saat waktunya tiba.`);
+    }
+
+    function registerFirst(what) {
+      return `
+        ${noticeBox("Daftar dulu, ya", `${what} terbuka setelah kamu mendaftar di sesi ini.`, "lock")}
+        <button onclick="registerSession('${currentSession.code}', this)" class="btn btn-main mt-5 w-full sm:w-auto">Daftar Sesi Ini</button>
+        <p id="actionStatus" class="hidden"></p>`;
+    }
+
+    function taskBrief(t) {
+      return `
+        <p class="text-slate-700 leading-relaxed max-w-prose">${escapeHtml(t.intro)}</p>
+        <ol class="mt-5 space-y-3 max-w-prose">
+          ${t.steps.map((step, i) => `<li class="flex gap-3"><span class="opt-key">${i + 1}</span><span class="pt-0.5 min-w-0">${escapeHtml(step)}</span></li>`).join("")}
+        </ol>
+        <p class="mt-4 rounded-2xl bg-brand-50 p-4 text-sm font-semibold text-brand-700 break-words max-w-2xl select-all">${escapeHtml(t.tags)}</p>
+        <h4 class="font-bold text-brand-900 mt-6 mb-3">Contoh dokumentasi</h4>
+        <dl class="grid sm:grid-cols-2 gap-x-6 gap-y-3 text-sm max-w-3xl">
+          ${t.examples.map(([name, text]) => `<div><dt class="font-semibold">${escapeHtml(name)}</dt><dd class="text-slate-600">${escapeHtml(text)}</dd></div>`).join("")}
+        </dl>
+        <p class="mt-4 text-sm text-slate-600 max-w-prose">${escapeHtml(t.note)}</p>`;
     }
 
     function switchTab(tab) {
@@ -1544,10 +1610,8 @@
       } else if (tab === "pretest") {
         box.innerHTML = !isOpen(s) ? heading("Pre-Test") + notOpenYet("Pre-Test")
           : !s.pretest.length ? heading("Pre-Test") + noticeBox("Pre-Test belum tersedia", "Soal sedang disiapkan.")
-          : needsRegistration(s) ? heading("Pre-Test") + noticeBox("Daftar dulu, ya", "Pre-Test terbuka setelah kamu mendaftar di sesi ini.", "lock") + `
-            <button onclick="registerSession('${s.code}', this)" class="btn btn-main mt-5 w-full sm:w-auto">Daftar Sesi Ini</button>
-            <p id="actionStatus" class="hidden"></p>`
-          : heading("Pre-Test", `${s.pretest.length} soal untuk mengukur pemahaman awal.`) + quizSection("PRETEST");
+          : needsRegistration(s) ? heading("Pre-Test") + registerFirst("Pre-Test")
+          : heading("Pre-Test", `${s.pretestTitle ? `${s.pretestTitle}. ` : ""}${s.pretest.length} soal untuk mengukur pemahaman awal.`) + quizSection("PRETEST");
       } else if (tab === "materi") {
         const link = s.slideUrl ? `<a href="${s.slideUrl}" target="_blank" rel="noopener" class="btn btn-main mt-5 w-full sm:w-auto">${icon("presentation")}Buka Slide</a>` : "";
         box.innerHTML = heading(s.materiTitle) + (s.materi || link ? `
@@ -1555,7 +1619,21 @@
           : noticeBox("Materi belum tersedia", "Materi dan slide akan muncul di sini setelah diterima dari pemateri.", "book-open"));
       } else if (tab === "tugas") {
         const sent = readStored("done", "TUGAS");
-        box.innerHTML = !s.cases.length ? heading("Studi kasus") + noticeBox("Studi kasus belum tersedia", `Instruksi tugas akan muncul di sini. Tenggat pengumpulan: ${formatWIB(s.deadlineAt)}.`, "file-pen-line") : `
+        box.innerHTML = s.task ? heading(s.task.title, `Tenggat ${formatWIB(s.deadlineAt)}.`) + taskBrief(s.task) + `
+          <div class="border-t border-brand-100 mt-7 pt-6">
+            <h4 class="text-lg font-extrabold text-brand-900 mb-4">Kirim tugas</h4>
+            ${needsRegistration(s) ? registerFirst("Pengiriman tugas") : `
+            ${sent ? `<div class="mb-5">${noticeBox("Tugas kamu sudah terkirim", "Kalau ada perbaikan, kirim lagi lewat formulir di bawah.", "circle-check")}</div>` : ""}
+            <form onsubmit="submitCaseTask(event)" class="space-y-4 max-w-2xl">
+              ${field("taskLink", "Link unggahan", `type="url" placeholder="https://www.instagram.com/..."`, "link")}
+              <p class="text-sm text-slate-600">Story hilang setelah 24 jam. Simpan ke Sorotan, atau kirim link Google Drive berisi tangkapan layarnya dengan akses "Siapa saja yang memiliki link".</p>
+              <div><label for="taskNotes" class="label">Refleksi singkat (boleh dikosongkan)</label>
+                <textarea id="taskNotes" rows="4" class="input"></textarea></div>
+              <button type="submit" class="btn btn-main w-full sm:w-auto">${icon("send")}Kumpulkan Tugas</button>
+            </form>
+            <p id="taskStatus" class="hidden"></p>`}
+          </div>`
+          : !s.cases.length ? heading("Studi kasus") + noticeBox("Studi kasus belum tersedia", `Instruksi tugas akan muncul di sini. Tenggat pengumpulan: ${formatWIB(s.deadlineAt)}.`, "file-pen-line") : `
           ${heading("Kumpulkan studi kasus", `Pilih satu dari ${s.cases.length} kasus. Tenggat ${formatWIB(s.deadlineAt)}.`)}
           ${s.rubric ? `<p class="text-sm text-slate-600 mb-5 flex gap-2.5">${icon("target", "text-brand-500 mt-0.5")}<span>Penilaian: ${s.rubric}</span></p>` : ""}
           ${sent ? `<div class="mb-5">${noticeBox("Tugas kamu sudah terkirim", "Kalau ada perbaikan, kirim lagi lewat formulir di bawah.", "circle-check")}</div>` : ""}
@@ -1570,9 +1648,11 @@
           <p id="taskStatus" class="hidden"></p>
         `;
       } else if (tab === "posttest") {
-        box.innerHTML = !s.posttest.length ? heading("Post-Test") + noticeBox("Post-Test belum tersedia", "Soal akan muncul di sini setelah diterima dari pemateri.", "graduation-cap") : `
+        box.innerHTML = !s.posttest.length ? heading("Post-Test") + noticeBox("Post-Test belum tersedia", "Soal akan muncul di sini setelah diterima dari pemateri.", "graduation-cap")
+          : !isPosttestOpen(s) ? heading("Post-Test") + notOpenYet("Post-Test", s.endAt || s.startAt)
+          : needsRegistration(s) ? heading("Post-Test") + registerFirst("Post-Test") : `
           <div class="flex items-start justify-between gap-4">
-            ${heading("Post-Test", `${s.posttest.length} soal, batas lulus ${KKM}.${s.posttestUrl ? ` <a href="${s.posttestUrl}" target="_blank" rel="noopener" class="text-brand-600 underline break-all">${s.posttestUrl}</a>` : ""}`)}
+            ${heading("Post-Test", `${s.posttestTitle ? `${s.posttestTitle}. ` : ""}${s.posttest.length} soal, batas lulus ${KKM}.${s.posttestUrl ? ` <a href="${s.posttestUrl}" target="_blank" rel="noopener" class="text-brand-600 underline break-all">${s.posttestUrl}</a>` : ""}`)}
             ${s.posttestUrl ? `<img src="https://api.qrserver.com/v1/create-qr-code/?size=96x96&data=${encodeURIComponent(s.posttestUrl)}" alt="QR Post-Test" class="hidden sm:block w-20 h-20 rounded-xl border border-brand-100 p-1">` : ""}
           </div>
           ${quizSection("POSTTEST")}
@@ -1622,6 +1702,10 @@
       switchTab(currentTab);
     }
 
+    function draftKind() {
+      return `draft${currentSession.quizVersion || ""}`;
+    }
+
     function collectAnswers(type) {
       const list = type === "PRETEST" ? currentSession.pretest : currentSession.posttest;
       return list.map((_, idx) => {
@@ -1631,19 +1715,19 @@
     }
 
     function countAnswered(type) {
-      return (readStored("draft", type) || []).filter(a => a !== null).length;
+      return (readStored(draftKind(), type) || []).filter(a => a !== null).length;
     }
 
     function saveQuizDraft(type) {
       const answers = collectAnswers(type);
       const answered = answers.filter(a => a !== null).length;
-      writeStored("draft", type, answers);
+      writeStored(draftKind(), type, answers);
       document.getElementById("quizProgress").textContent = `${answered} dari ${answers.length} terjawab`;
       document.getElementById("quizBar").style.width = `${answered / answers.length * 100}%`;
     }
 
     function renderQuiz(list, type) {
-      const draft = readStored("draft", type) || [];
+      const draft = readStored(draftKind(), type) || [];
       return list.map((item, idx) => `
         <fieldset class="py-6 min-w-0">
           <legend class="float-left w-full mb-4 text-base md:text-lg font-bold text-brand-900 leading-snug">${escapeHtml(item.q)}</legend>
@@ -1717,7 +1801,7 @@
           answers: answers.map(a => "ABCD"[a]).join("")
         });
         writeStored("done", type, result);
-        clearStored("draft", type);
+        clearStored(draftKind(), type);
         switchTab(currentTab);
         document.getElementById("tabContent").scrollIntoView({ behavior: "smooth", block: "center" });
       } catch (err) {
@@ -1736,7 +1820,7 @@
           action: "TUGAS",
           session: currentSession.code,
           email: currentUser.email,
-          caseId: document.getElementById("caseSelect").value,
+          caseId: document.getElementById("caseSelect")?.value || currentSession.task.title,
           link: document.getElementById("taskLink").value.trim(),
           notes: document.getElementById("taskNotes").value.trim()
         });
@@ -1761,6 +1845,14 @@
         else if (currentUser && !currentSession) showDashboard();
       }, 5000);
     });
+
+    // Post-Test terbuka otomatis saat sesi selesai. Jamnya bisa berubah lewat sheet, jadi selalu dibaca ulang.
+    let posttestWaiting = false;
+    setInterval(() => {
+      const waiting = Boolean(currentSession && currentTab === "posttest" && !isPosttestOpen(currentSession));
+      if (posttestWaiting && !waiting && currentSession && currentTab === "posttest") switchTab("posttest");
+      posttestWaiting = waiting;
+    }, 5000);
 
     if (currentUser) {
       updateHeaderUser();
